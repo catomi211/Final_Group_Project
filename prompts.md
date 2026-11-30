@@ -37,8 +37,15 @@ Kyson Puzey | Asked to commit the current spec. | Confirmed spec.md was already 
 - **Asked:** Pull the GitHub repository before updating spec.md, then adjust the planned changes to account for incoming spec edits.
 - **Changed:** Pulled the latest origin/main and reconciled its scheduling and output requirements with the requested dashboard, project tabs, and employee features.
 - **Worked:** Yes. The pull succeeded and the documentation changes were merged; the spec's behavioral validation cases cannot be run without an app or test implementation.
-
 - **Entered by:** Kyson Puzey
 - **Asked:** Commit the Team Workflow section and push it.
 - **Changed:** Preserved the Team Workflow section while pulling the latest GitHub spec edits; cleaned trailing whitespace and recorded this request.
 - **Worked:** The documentation diff passed whitespace validation. The spec's behavioral validation cases cannot be run because the repository has no app or test harness.
+- **Entered by:** Brittney Simagna
+- **Asked:** Suggest additional validation cases and expand the existing ones without editing spec.md before approval.
+- **Changed:** Reviewed the validation section and provided proposed expanded cases; spec.md was not edited.
+- **Worked:** Yes. Suggestions were provided; the cases cannot be executed because the repository has no app or test implementation.
+- **Entered by:** Brittney Simagna
+- **Asked:** Pull from GitHub before adding the approved validation cases to spec.md.
+- **Changed:** Pulled the latest origin/main, then replaced the vague validation bullets with eight hand-worked cases covering hours, cost, dates, calendar exclusions, availability, dashboard windows, workload, and output consistency.
+- **Worked:** Yes. The pull succeeded; documentation checks passed. The repository has no app or test implementation to execute the behavioral cases.

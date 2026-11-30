@@ -44,10 +44,24 @@ and the control used to enter it (number box, slider, dropdown, button).
 - Make task and employee-assignment adjustments easy to find from the summary page.
 - Keep the dashboard, graphs, project views, and employee information readable on phones by adapting the layout to smaller screens.
 
-## Validation (three cases)
-1. Amount of hours works out to total hours 
-2. Total cost matches with our calculation
-3. Start and end date matches
+## Validation (eight cases)
+
+The following hand-worked cases define exact inputs and expected outputs.
+
+1. **Labor-hour reconciliation:** Task A requires 12 labor hours. Assign 8 hours to Employee A and 4 hours to Employee B, both of whom have the required capabilities and availability. The task and project totals must each be 12 labor hours, with no hours double-counted.
+2. **Project cost and budget:** Employee A works 8 hours at US$20 per hour, and Employee B works 4 hours at US$30 per hour. Delivery costs are US$50, the predetermined budget is US$350, and the entered phase cost estimate is US$400. Labor cost must be US$280, total project cost must be US$330, the project must show as US$20 under budget, and the phase estimate must be displayed separately without changing the total.
+3. **Project dates and dependencies:** The project starts Monday, December 7, 2026. One employee is available for 8 hours per workday. Task A requires 16 labor hours; Task B requires 8 labor hours and depends on Task A. Task A must run December 7–8, Task B must run December 9, and the project must finish December 9.
+4. **Weekends and federal holidays:** A task requires 16 labor hours, starts Thursday, December 24, 2026, and is assigned to an employee available for 8 hours per workday. The schedule must include work on December 24 and December 28, skip the federal holiday on December 25 and the weekend, and finish December 28.
+5. **Availability and task splitting:** An 8-hour task permits splitting across employees. Employee A has 5 available hours and Employee B has 3 available hours on the workday. The schedule must assign 5 hours to Employee A and 3 hours to Employee B without exceeding either employee's availability.
+6. **Summary dashboard windows and graphs:** For this test, the reference date is December 14, 2026. The previous 7 complete calendar dates are December 7–13, and the next 7 dates include December 14–20. Provide these tasks:
+   - Task A: done, high priority, updated December 7, due December 10.
+   - Task B: in progress, medium priority, updated December 6, due December 14.
+   - Task C: to do, high priority, updated December 13, due December 20.
+   - Task D: to do, low priority, updated November 30, due December 21.
+
+   The recent-updates list must contain Tasks A and C. The upcoming-due list must contain Tasks B and C. The status graph must show 1 task done, 1 task in progress, and 2 tasks to do. The priority breakdown must include only the 3 unfinished tasks: 1 high-priority task, 1 medium-priority task, and 1 low-priority task.
+7. **Weekly employee workload:** For the selected week, Employee A has 12 actual hours worked and 16 scheduled hours assigned across tasks. The employee view and workload monitor must show 12 actual hours and 16 scheduled hours separately, and the scheduled total must equal the sum of that employee's task assignments for the week.
+8. **View and download consistency:** Create an in-progress task named “Deliver draft,” assigned to Employee A, starting December 7 and finishing December 8, 2026. The task list, calendar, Gantt chart, and downloaded schedule must show the same task name, status, employee, and dates.
 
 ## Out of scope
 Will not create a budget for the project. 
