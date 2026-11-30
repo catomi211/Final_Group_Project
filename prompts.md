@@ -19,3 +19,5 @@ Kyson Puzey | Asked to pull the latest GitHub changes and summarize teammate wor
 Kyson Puzey | Asked to update the repository and show the most current version of each file. | Pulled origin/main (already up to date) and recorded this request; no application files changed. | The spec's three behavioral validation cases are not executable here because the repository has no app or test harness; the pull succeeded.
 
 Kyson Puzey | Asked to pull the repository. | Pulled origin/main and recorded this request. The latest teammate commit revised the purpose and inputs wording and simplified the Outputs requirements in spec.md. | The pull succeeded; the spec's behavioral validation cases cannot be run because there is no app or test harness.
+
+Kyson Puzey | Asked to go back to "Merge latest scheduling specification updates" after an issue. | Restored spec.md to the version at that merge commit while retaining later repository history and prompt-log entries. | The spec restoration succeeded; behavioral validation is not runnable because the repository has no app or test harness.
