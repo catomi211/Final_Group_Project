@@ -7,12 +7,9 @@ The purpose of our scheduling web app is to help employers schedule large scale 
 - Employee name, experience level, capabilities, available hours, hourly wage, and actual hours worked for each selected week
 - Project name, start and end dates, project phases and their durations, estimated cost for each phase, and predetermined project budget
 - Task status, priority, start and end dates, labor-hour requirements, dependencies, subtasks, assigned employees, and task-splitting settings
-
-Add a user manual to ensure inputs are compatible.
-
-Every value the user can enter or change, with units, reasonable ranges,
+- Add a user manual to ensure inputs are compatible.
+- Every value the user can enter or change, with units, reasonable ranges,
 and the control used to enter it (number box, slider, dropdown, button).
-
 - Employee information and budget can be entered with a text box.
 - Project start and end dates can be selected using an interactive calendar.
 
