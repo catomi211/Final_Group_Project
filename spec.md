@@ -10,7 +10,7 @@ The purpose of our scheduling web app is to help employers schedule large scale 
 - how much each phase will cost
 - predetermined budget
 
-** Ad a user manual essentially to ensure inputs are compatabile 
+** Add a user manual essentially to ensure inputs are compatabile 
 
 Every value the user can enter or change, with units, reasonable ranges,
 and the control used to enter it (number box, slider, dropdown, button).
