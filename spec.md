@@ -69,7 +69,7 @@ Will not create a budget for the project.
 ## Building Stages 
 
 ## Team Workflow
-- Building Stages 1 and 2
-- Building Stages 3 and 4
+- Building Stages 1 and 2 - Brittney
+- Building Stages 3 and 4 - Naomi
 - Building Stages 5 and 6 - Kyson
 - Finishing touches and revisions - everybody

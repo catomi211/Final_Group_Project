@@ -49,3 +49,8 @@ Kyson Puzey | Asked to commit the current spec. | Confirmed spec.md was already 
 - **Asked:** Pull from GitHub before adding the approved validation cases to spec.md.
 - **Changed:** Pulled the latest origin/main, then replaced the vague validation bullets with eight hand-worked cases covering hours, cost, dates, calendar exclusions, availability, dashboard windows, workload, and output consistency.
 - **Worked:** Yes. The pull succeeded; documentation checks passed. The repository has no app or test implementation to execute the behavioral cases.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Commit and push the updated team workflow.
+- **Changed:** Recorded the team assignments for Building Stages 1 and 2 (Brittney) and Stages 3 and 4 (Naomi) in spec.md; added this log entry.
+- **Worked:** Validation passed with `git diff --check`. The spec's behavioral validation cases cannot be run because the repository has no app or test harness.
