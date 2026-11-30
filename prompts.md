@@ -42,3 +42,8 @@ Kyson Puzey | Asked to commit the current spec. | Confirmed spec.md was already 
 - **Asked:** Commit the Team Workflow section and push it.
 - **Changed:** Preserved the Team Workflow section while pulling the latest GitHub spec edits; cleaned trailing whitespace and recorded this request.
 - **Worked:** The documentation diff passed whitespace validation. The spec's behavioral validation cases cannot be run because the repository has no app or test harness.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Commit and push the updated team workflow.
+- **Changed:** Recorded the team assignments for Building Stages 1 and 2 (Brittney) and Stages 3 and 4 (Naomi) in spec.md; added this log entry.
+- **Worked:** Validation passed with `git diff --check`. The spec's behavioral validation cases cannot be run because the repository has no app or test harness.
