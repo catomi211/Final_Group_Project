@@ -23,8 +23,6 @@ and the control used to enter it (number box, slider, dropdown, button).
 - Calculate total project cost as labor cost plus entered delivery costs. Compare this total with the predetermined budget, but do not create or change the budget.
 - Show assigned employee hours, task and project dates, labor cost, delivery cost, and total project cost. Label displayed numbers with their units.
 
-The user-entered task split settings determine how work can be distributed across employee-days.
-
 ## Outputs
 - **Summary:** Show tasks updated during the previous 7 days and tasks due during the next 7 days. Include a task-status graph for done, in-progress, and to-do tasks; task-completion graphs for the current day and week; a priority breakdown of tasks still to be done; and a table of important tasks that could affect project completion.
 - **Project and task breakdown:** Show projects, tasks, and subtasks with assigned employees.
@@ -51,12 +49,7 @@ The user-entered task split settings determine how work can be distributed acros
 2. Total cost matches with our calculation
 3. Start and end date matches
 
-At least one test case you have worked by hand: the exact inputs,
-and the outputs the app must produce.
-
 ## Out of scope
 Will not create a budget for the project. 
-
-Things the app will NOT do, so the agent doesn't add them.
 
 ## Building Stages 
