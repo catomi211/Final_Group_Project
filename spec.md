@@ -1,18 +1,22 @@
 # Scheduling Web App
 
 ## Purpose
-The purpose of our scheduling web app is to help employers schedule large scale projects including tasks, employee hours, and deliveries. 
+The purpose of our scheduling web app is to help employers schedule large scale projects which will include tasks, task assignments to employees based off hours, and tell the user if they are going over budget.
 
 ## Inputs
 - Employee names, capabilities, hours 
 - Project name, start and end date
-- Project phases and timelines
+- Project phases, and the lengths of them
+- how much each phase will cost
 - predetermined budget
 
 ** Ad a user manual essentially to ensure inputs are compatabile 
 
 Every value the user can enter or change, with units, reasonable ranges,
 and the control used to enter it (number box, slider, dropdown, button).
+
+- Employee information and budget can be entered with a text box
+- Project input should include a interative calendar allowing the user to click start dates, end dates, etc.
 
 ## Calculations
 - Use an 8-hour workday, Monday through Friday, excluding U.S. federal government holidays. Do not schedule work on excluded days.
