@@ -49,12 +49,25 @@ and the control used to enter it (number box, slider, dropdown, button).
 The following design questions remain unresolved:
 
 - **Scheduling availability:** Inputs describe employee available hours for a selected week, while calculations enforce daily limits. Define daily availability, how weekly totals constrain it, whether employees can work on multiple tasks in a day, and how to select among schedules with the same earliest finish date.
+- Clarify that 8 hours is the max per day
+
 - **Task splitting and dependencies:** Define permitted split sizes, whether a task can be assigned to multiple employees at once, and the dependency rules. Specify how dependency cycles and unschedulable tasks are reported.
+- When user inputs task, ask for specifications on if it can be split up
+
 - **Cost model:** Add delivery costs to the inputs. Clarify whether budget comparisons use scheduled or actual labor hours, how phase estimates relate to the calculated total, and the currency and rounding rules.
+- Just used scheduled hours for budget, ignore other suggestions
+
 - **Reproducible validation cases:** Some cases lack exact dates, availability, or other scheduling inputs. Give every case all inputs needed to reproduce its schedule and expected outputs.
+- Once inputs are established we will create validation cases
+
 - **Dashboard definitions:** Define what makes a task important, how completion graphs are calculated, and the timezone and inclusive boundaries for recent and upcoming date windows.
+- ignore suggestion
+
 - **Invalid and boundary inputs:** Specify behavior for zero or negative hours, missing hourly rates, invalid date ranges, weekend or holiday start dates, conflicting availability, tasks with no qualified employees, and costs at or over budget.
+- do not allow negative hours, add conflicting availability and tasks with no qualified employees
+
 - **Team handoffs:** Define the deliverables, dependencies, and acceptance owner for each stage, including final integration and review.
+- ignore this
 
 ## Validation (eight cases)
 

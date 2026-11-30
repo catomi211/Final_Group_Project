@@ -73,3 +73,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Add the identified problems to a Design Review section in spec.md.
 - **Changed:** Added the unresolved design questions from the review to spec.md; no code was written.
 - **Worked:** Documentation validation passed with `git diff --check`. Behavioral test cases cannot be run without an app or test harness.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Commit and push the current spec changes.
+- **Changed:** Recorded the user's Design Review decisions in spec.md, including the daily hour cap, task-splitting input, scheduled-hours budgeting, deferred validation cases, and invalid-hour/conflict handling.
+- **Worked:** Documentation validation passed with `git diff --check`; behavioral test cases cannot be run without an app or test harness.
