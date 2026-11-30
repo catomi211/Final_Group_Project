@@ -63,3 +63,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Pull from the repository and then write the approved six building stages in spec.md.
 - **Changed:** Pulled the latest origin/main and added six stages covering inputs, scheduling, cost monitoring, project workspaces, the dashboard and employee workload, and integration and validation.
 - **Worked:** Yes. The pull succeeded and documentation checks passed; the app's behavioral validation cases cannot be run because no app or test harness exists.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Read spec.md and review the design without writing code; point out problems and suggest improvements.
+- **Changed:** Reviewed the design and recorded the request; made no code or spec changes.
+- **Worked:** Yes. Review findings and improvement suggestions were provided; no implementation validation was needed.
