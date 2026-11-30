@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BuildPlan Scheduling</title>
+  <style>
+    :root {
+      --blue: #2f69b5;
+      --blue-dark: #1d4f8f;
+      --green: #3b9b73;
+      --green-light: #eaf5ef;
+      --ink: #18324a;
+      --muted: #66788a;
+      --line: #dbe4ec;
+      --surface: #ffffff;
+      --canvas: #f4f7fa;
+      --warning: #a66a12;
+      --danger: #bd3d4a;
+      --radius: 12px;
+      --shadow: 0 5px 18px rgba(24, 50, 74, .08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-width: 320px;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+    }
+
+    button, input, select, textarea { font: inherit; }
+
+    button {
+      cursor: pointer;
+    }
+
+    .app-shell {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 230px minmax(0, 1fr);
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 24px 16px;
+      background: var(--surface);
+      border-right: 1px solid var(--line);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 8px 24px;
+      color: var(--blue-dark);
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .nav-list, .project-list {
+      display: grid;
+      gap: 6px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .nav-button, .project-button {
+      width: 100%;
+      min-height: 44px;
+      border: 0;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--ink);
+      text-align: left;
+      padding: 10px 12px;
+    }
+
+    .nav-button.active, .project-button.active {
+      background: #edf4fb;
+      color: var(--blue-dark);
+      font-weight: 700;
+    }
+
+    .section-label {
+      margin: 24px 12px 8px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .main {
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 72px;
+      padding: 14px 28px;
+      background: rgba(255, 255, 255, .96);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .content {
+      width: min(1180px, calc(100% - 48px));
+      margin: 24px auto 48px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .subtabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+    }
+
+    .subtab {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--muted);
+      padding: 8px 14px;
+      white-space: nowrap;
+    }
+
+    .subtab.active {
+      border-color: var(--blue);
+      background: var(--blue);
+      color: #fff;
+    }
+
+    .subview { display: none; }
+    .subview.active { display: block; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .card-header h2, .card-header h3 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .card-body { padding: 20px; }
+    .span-12 { grid-column: span 12; }
+    .span-8 { grid-column: span 8; }
+    .span-6 { grid-column: span 6; }
+    .span-4 { grid-column: span 4; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      grid-column: span 6;
+      min-width: 0;
+    }
+
+    .field.full { grid-column: span 12; }
+    .field.third { grid-column: span 4; }
+    .field.quarter { grid-column: span 3; }
+
+    label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
+    .unit-label {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid #cbd7e2;
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 9px 11px;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(47, 105, 181, .12);
+    }
+
+    .checkbox-line {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-height: 42px;
+      margin-top: 25px;
+    }
+
+    .checkbox-line input {
+      width: 18px;
+      min-height: 18px;
+      accent-color: var(--blue);
+    }
+
+    .btn {
+      min-height: 40px;
+      border: 1px solid var(--blue);
+      border-radius: 8px;
+      background: var(--blue);
+      color: #fff;
+      padding: 8px 12px;
+      font-weight: 750;
+    }
+
+    .btn.secondary {
+      border-color: var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .btn.green {
+      border-color: var(--green);
+      background: var(--green);
+    }
+
+    .summary-metrics {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--canvas);
+      padding: 14px;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 20px;
+    }
+
+    .metric span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--line);
+      padding: 12px 10px;
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: .02em;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      background: #edf4fb;
+      color: var(--blue-dark);
+      padding: 5px 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .status.done {
+      background: var(--green-light);
+      color: #267757;
+    }
+
+    .status.todo {
+      background: #f1f3f5;
+      color: #526477;
+    }
+
+    .phase-row, .subtask-row, .employee-row {
+      display: grid;
+      grid-template-columns: 1.3fr .7fr .7fr .7fr 42px;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 8px;
+    }
+
+    .subtask-row { grid-template-columns: 1.4fr 1fr 42px; }
+    .employee-row { grid-template-columns: 1.4fr .8fr .8fr .8fr .8fr 42px; }
+
+    .remove-row {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--danger);
+      font-size: 18px;
+    }
+
+    .availability-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .availability-grid label {
+      margin: 0;
+    }
+
+    .calendar-preview {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .calendar-day {
+      min-height: 54px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px;
+      color: var(--muted);
+    }
+
+    .calendar-day.busy {
+      border-color: #b6d0ea;
+      background: #edf4fb;
+      color: var(--blue-dark);
+      font-weight: 700;
+    }
+
+    .help {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+    }
+
+    .toast {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 20;
+      max-width: 360px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      padding: 12px 16px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: .2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 900px) {
+      .app-shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: static;
+        height: auto;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        overflow-x: auto;
+        padding: 10px 14px;
+      }
+      .brand { margin: 0; }
+      .brand span:last-child { display: none; }
+      .nav-list { display: flex; }
+      .nav-button { width: auto; white-space: nowrap; }
+      .section-label, .project-list { display: none; }
+      .topbar { padding: 12px 18px; }
+      .content { width: calc(100% - 28px); }
+      .span-8, .span-6, .span-4 { grid-column: span 12; }
+      .summary-metrics { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 620px) {
+      .topbar-actions { display: none; }
+      .content { width: calc(100% - 20px); margin-top: 14px; }
+      .card-header, .card-body { padding: 14px; }
+      .field, .field.third, .field.quarter { grid-column: span 12; }
+      .phase-row, .subtask-row, .employee-row {
+        grid-template-columns: 1fr 42px;
+      }
+      .phase-row input, .subtask-row input, .employee-row input,
+      .phase-row select, .subtask-row select, .employee-row select {
+        grid-column: auto;
+      }
+      .availability-grid { grid-template-columns: repeat(2, 1fr); }
+      .summary-metrics { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand" aria-label="BuildPlan">
+        <div class="brand-mark">BP</div>
+        <span>BuildPlan</span>
+      </div>
+      <ul class="nav-list">
+        <li><button class="nav-button active" data-view="summary">Summary</button></li>
+        <li><button class="nav-button" data-view="projects">Projects</button></li>
+        <li><button class="nav-button" data-view="employees">Employees</button></li>
+      </ul>
+      <div class="section-label">Projects</div>
+      <ul class="project-list">
+        <li><button class="project-button active" data-project="Riverside">Riverside Office</button></li>
+        <li><button class="project-button" data-project="Warehouse">Warehouse Renovation</button></li>
+        <li><button class="project-button" data-project="Clinic">Northside Clinic</button></li>
+      </ul>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <h1 id="pageTitle">Project Summary</h1>
+        <div class="topbar-actions">
+          <button class="btn secondary" type="button" data-toast="User guide opened">User guide</button>
+          <button class="btn" type="button" data-toast="New Riverside Office draft added">+ Add project</button>
+        </div>
+      </header>
+
+      <div class="content">
+        <section class="view active" id="summary">
+          <div class="subtabs" role="tablist" aria-label="Summary sections">
+            <button class="subtab active" data-subview="overview">Overview</button>
+          </div>
+          <div class="subview active" id="overview">
+            <div class="grid">
+              <div class="card span-12">
+                <div class="card-header">
+                  <h2>Riverside Office</h2>
+                  <button class="btn green" type="button" data-toast="Mockup only; no calculations are run">Project snapshot</button>
+                </div>
+                <div class="card-body">
+                  <div class="summary-metrics">
+                    <div class="metric"><span>Project budget</span><strong>US$350,000</strong></div>
+                    <div class="metric"><span>Start date</span><strong>Dec 7, 2026</strong></div>
+                    <div class="metric"><span>Projected finish</span><strong>Jan 29, 2027</strong></div>
+                    <div class="metric"><span>Task status</span><strong>2 / 6 done</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card span-8">
+                <div class="card-header"><h3>Task status</h3></div>
+                <div class="card-body table-wrap">
+                  <table>
+                    <thead><tr><th>Task</th><th>Status</th><th>Priority</th><th>Due</th><th>Assigned</th></tr></thead>
+                    <tbody>
+                      <tr><td>Site survey</td><td><span class="status done">Done</span></td><td>High</td><td>Dec 10, 2026</td><td>Maya Chen</td></tr>
+                      <tr><td>Foundation layout</td><td><span class="status">In progress</span></td><td>Medium</td><td>Dec 14, 2026</td><td>Leo Martinez</td></tr>
+                      <tr><td>Electrical rough-in</td><td><span class="status todo">To do</span></td><td>High</td><td>Dec 20, 2026</td><td>Jordan Lee</td></tr>
+                      <tr><td>Interior finishes</td><td><span class="status todo">To do</span></td><td>Low</td><td>Dec 21, 2026</td><td>Samir Patel</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card span-4">
+                <div class="card-header"><h3>Team workload</h3></div>
+                <div class="card-body">
+                  <div class="metric"><span>Maya Chen</span><strong>32 / 40 h</strong></div>
+                  <div class="metric" style="margin-top:8px"><span>Leo Martinez</span><strong>36 / 40 h</strong></div>
+                  <div class="metric" style="margin-top:8px"><span>Jordan Lee</span><strong>28 / 32 h</strong></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="projects">
+          <div class="subtabs" role="tablist" aria-label="Project views">
+            <button class="subtab active" data-project-subview="projectDetails">Project details</button>
+            <button class="subtab" data-project-subview="taskList">Task list</button>
+            <button class="subtab" data-project-subview="calendarView">Calendar</button>
+            <button class="subtab" data-project-subview="ganttView">Timeline</button>
+          </div>
+
+          <div class="subview active" id="projectDetails">
+            <div class="grid">
+              <div class="card span-12">
+                <div class="card-header">
+                  <h2>Project details</h2>
+                  <button class="btn" type="button" data-toast="Project details saved as a mockup">Save project</button>
+                </div>
+                <div class="card-body">
+                  <form class="form-grid">
+                    <div class="field"><label for="projectName">Project name</label><input id="projectName" value="Riverside Office Build" placeholder="Enter project name"></div>
+                    <div class="field"><label for="projectBudget">Predetermined budget <span class="unit-label">(US$)</span></label><input id="projectBudget" type="number" min="0" step="100" value="350000"></div>
+                    <div class="field"><label for="deliveryCost">Delivery cost <span class="unit-label">(US$)</span></label><input id="deliveryCost" type="number" min="0" step="100" value="5000" placeholder="Enter delivery cost"></div>
+                    <div class="field"><label for="projectStart">Start date</label><input id="projectStart" type="date" value="2026-12-07"></div>
+                    <div class="field"><label for="projectEnd">End date</label><input id="projectEnd" type="date" value="2027-01-29"></div>
+                    <div class="field full"><label for="projectDescription">Project description</label><textarea id="projectDescription" placeholder="Describe the project scope">Three-story office renovation including site work, foundation, electrical, interior finishes, and delivery.</textarea></div>
+                  </form>
+                </div>
+              </div>
+
+              <div class="card span-12">
+                <div class="card-header">
+                  <h3>Project phases</h3>
+                  <button class="btn secondary" type="button" id="addPhase">+ Add phase</button>
+                </div>
+                <div class="card-body" id="phaseRows">
+                  <div class="phase-row">
+                    <div><label>Phase name</label><input value="Planning and site work" placeholder="Phase name"></div>
+                    <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="5"></div>
+                    <div><label>Start date</label><input type="date" value="2026-12-07"></div>
+                    <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="45000"></div>
+                    <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
+                  </div>
+                  <div class="phase-row">
+                    <div><label>Phase name</label><input value="Construction" placeholder="Phase name"></div>
+                    <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="30"></div>
+                    <div><label>Start date</label><input type="date" value="2026-12-14"></div>
+                    <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="240000"></div>
+                    <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
+                  </div>
+                  <div class="phase-row">
+                    <div><label>Phase name</label><input value="Finishes and handoff" placeholder="Phase name"></div>
+                    <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="12"></div>
+                    <div><label>Start date</label><input type="date" value="2027-01-11"></div>
+                    <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="65000"></div>
+                    <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subview" id="taskList">
+            <div class="grid">
+              <div class="card span-12">
+                <div class="card-header">
+                  <h2>Tasks and subtasks</h2>
+                  <button class="btn" type="button" id="addTask">+ Add task</button>
+                </div>
+                <div class="card-body" id="taskRows">
+                  <div class="card" style="margin-bottom:12px">
+                    <div class="card-body">
+                      <div class="form-grid">
+                        <div class="field"><label>Task name</label><input value="Deliver draft" placeholder="Task name"></div>
+                        <div class="field"><label>Status</label><select><option selected>In progress</option><option>To do</option><option>Done</option></select></div>
+                        <div class="field quarter"><label>Priority</label><select><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+                        <div class="field quarter"><label>Start date</label><input type="date" value="2026-12-07"></div>
+                        <div class="field quarter"><label>End date</label><input type="date" value="2026-12-08"></div>
+                        <div class="field quarter"><label>Labor <span class="unit-label">(hours)</span></label><input type="number" min="0" max="1000" step="0.5" value="12"></div>
+                        <div class="field"><label>Assigned employees</label><select multiple size="2"><option selected>Maya Chen</option><option selected>Leo Martinez</option><option>Jordan Lee</option><option>Samir Patel</option></select></div>
+                        <div class="field"><label>Task dependencies</label><select multiple size="2"><option>None</option><option selected>Site survey</option></select></div>
+                        <div class="field"><label>Required capability</label><input value="Project coordination" placeholder="Capability"></div>
+                        <div class="field"><label>Permitted task splitting</label><select><option selected>Split across employee-days</option><option>Keep on one employee</option><option>Do not split within a day</option></select></div>
+                        <div class="field"><label>Maximum split <span class="unit-label">(hours)</span></label><input type="number" min="0" max="8" step="0.5" value="8"></div>
+                        <div class="field"><label>Updated on</label><input type="date" value="2026-12-13"></div>
+                      </div>
+                      <div style="margin-top:16px">
+                        <h3>Subtasks</h3>
+                        <div class="subtask-row">
+                          <div><label>Subtask name</label><input value="Prepare layout" placeholder="Subtask name"></div>
+                          <div><label>Assigned employee</label><select><option selected>Maya Chen</option><option>Leo Martinez</option><option>Jordan Lee</option></select></div>
+                          <button class="remove-row" type="button" aria-label="Remove subtask">&times;</button>
+                        </div>
+                        <div class="subtask-row">
+                          <div><label>Subtask name</label><input value="Review draft" placeholder="Subtask name"></div>
+                          <div><label>Assigned employee</label><select><option>Maya Chen</option><option selected>Leo Martinez</option><option>Jordan Lee</option></select></div>
+                          <button class="remove-row" type="button" aria-label="Remove subtask">&times;</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subview" id="calendarView">
+            <div class="card">
+              <div class="card-header"><h2>December 2026</h2></div>
+              <div class="card-body">
+                <div class="calendar-preview" aria-label="December 2026 calendar preview">
+                  <div class="calendar-day">Sun 6</div>
+                  <div class="calendar-day busy">Mon 7</div>
+                  <div class="calendar-day busy">Tue 8</div>
+                  <div class="calendar-day">Wed 9</div>
+                  <div class="calendar-day busy">Thu 10</div>
+                  <div class="calendar-day">Fri 11</div>
+                  <div class="calendar-day">Sat 12</div>
+                  <div class="calendar-day">Sun 13</div>
+                  <div class="calendar-day busy">Mon 14</div>
+                  <div class="calendar-day busy">Tue 15</div>
+                  <div class="calendar-day">Wed 16</div>
+                  <div class="calendar-day">Thu 17</div>
+                  <div class="calendar-day">Fri 18</div>
+                  <div class="calendar-day">Sat 19</div>
+                </div>
+                <p class="help">Blue dates indicate scheduled work. Start and end dates are entered on the Task list.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="subview" id="ganttView">
+            <div class="card">
+              <div class="card-header"><h2>Project timeline</h2></div>
+              <div class="card-body table-wrap">
+                <table>
+                  <thead><tr><th>Task</th><th>Dec 7</th><th>Dec 14</th><th>Dec 21</th><th>Jan 11</th><th>Jan 18</th><th>Jan 25</th></tr></thead>
+                  <tbody>
+                    <tr><td>Deliver draft</td><td colspan="2">■ Assigned: Maya Chen / Leo Martinez</td><td></td><td></td><td></td><td></td></tr>
+                    <tr><td>Foundation layout</td><td></td><td colspan="2">■ Assigned: Leo Martinez</td><td></td><td></td><td></td></tr>
+                    <tr><td>Interior finishes</td><td></td><td></td><td></td><td colspan="3">■ Assigned: Samir Patel</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="employees">
+          <div class="subtabs" role="tablist" aria-label="Employee views">
+            <button class="subtab active" data-employee-subview="employeeList">Employee list</button>
+            <button class="subtab" data-employee-subview="employeeDetails">Employee details</button>
+          </div>
+
+          <div class="subview active" id="employeeList">
+            <div class="card">
+              <div class="card-header">
+                <h2>Employees</h2>
+                <button class="btn" type="button" id="addEmployee">+ Add employee</button>
+              </div>
+              <div class="card-body" id="employeeRows">
+                <div class="employee-row">
+                  <div><label>Name</label><input value="Maya Chen" placeholder="Employee name"></div>
+                  <div><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input type="number" min="0" step="0.01" value="32"></div>
+                  <div><label>Experience</label><select><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
+                  <div><label>Available <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="40"></div>
+                  <div><label>Actual <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="32"></div>
+                  <button class="remove-row" type="button" aria-label="Remove employee">&times;</button>
+                </div>
+                <div class="employee-row">
+                  <div><label>Name</label><input value="Leo Martinez" placeholder="Employee name"></div>
+                  <div><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input type="number" min="0" step="0.01" value="28"></div>
+                  <div><label>Experience</label><select><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
+                  <div><label>Available <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="40"></div>
+                  <div><label>Actual <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="36"></div>
+                  <button class="remove-row" type="button" aria-label="Remove employee">&times;</button>
+                </div>
+                <div class="employee-row">
+                  <div><label>Name</label><input value="Jordan Lee" placeholder="Employee name"></div>
+                  <div><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input type="number" min="0" step="0.01" value="38"></div>
+                  <div><label>Experience</label><select><option>Entry</option><option>Intermediate</option><option selected>Advanced</option><option>Expert</option></select></div>
+                  <div><label>Available <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="32"></div>
+                  <div><label>Actual <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="28"></div>
+                  <button class="remove-row" type="button" aria-label="Remove employee">&times;</button>
+                </div>
+                <div class="employee-row">
+                  <div><label>Name</label><input value="Samir Patel" placeholder="Employee name"></div>
+                  <div><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input type="number" min="0" step="0.01" value="26"></div>
+                  <div><label>Experience</label><select><option selected>Entry</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
+                  <div><label>Available <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="40"></div>
+                  <div><label>Actual <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="24"></div>
+                  <button class="remove-row" type="button" aria-label="Remove employee">&times;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subview" id="employeeDetails">
+            <div class="card">
+              <div class="card-header">
+                <h2>Maya Chen</h2>
+                <button class="btn" type="button" data-toast="Employee details saved as a mockup">Save employee</button>
+              </div>
+              <div class="card-body">
+                <form class="form-grid">
+                  <div class="field"><label for="employeeName">Employee name</label><input id="employeeName" value="Maya Chen" placeholder="Employee name"></div>
+                  <div class="field"><label for="employeeWage">Hourly wage <span class="unit-label">(US$/hour)</span></label><input id="employeeWage" type="number" min="0" step="0.01" value="32"></div>
+                  <div class="field"><label for="employeeExperience">Experience level</label><select id="employeeExperience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
+                  <div class="field"><label for="employeeCapabilities">Capabilities</label><input id="employeeCapabilities" value="Project coordination, surveying, reporting" placeholder="Separate capabilities with commas"></div>
+                  <div class="field"><label for="employeeWeek">Week starting</label><input id="employeeWeek" type="date" value="2026-12-07"></div>
+                  <div class="field"><label for="employeeAvailable">Available <span class="unit-label">(hours/week)</span></label><input id="employeeAvailable" type="number" min="0" max="168" step="0.5" value="40"></div>
+                  <div class="field"><label for="employeeScheduled">Scheduled <span class="unit-label">(hours/week)</span></label><input id="employeeScheduled" type="number" min="0" max="168" step="0.5" value="32"></div>
+                  <div class="field"><label for="employeeActual">Actual <span class="unit-label">(hours/week)</span></label><input id="employeeActual" type="number" min="0" max="168" step="0.5" value="32"></div>
+                  <div class="field full">
+                    <label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label>
+                    <div class="availability-grid">
+                      <label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label>
+                      <label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label>
+                      <label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label>
+                      <label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label>
+                      <label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label>
+                    </div>
+                  </div>
+                  <div class="field full"><label for="employeeNotes">Notes</label><textarea id="employeeNotes" placeholder="Availability notes or qualifications">Lead coordinator for planning and survey work.</textarea></div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const mainViews = document.querySelectorAll(".view");
+    const navButtons = document.querySelectorAll(".nav-button");
+    const pageTitle = document.getElementById("pageTitle");
+    const toast = document.getElementById("toast");
+
+    const titles = {
+      summary: "Project Summary",
+      projects: "Riverside Office",
+      employees: "Employees"
+    };
+
+    navButtons.forEach((button) => {
+      button.addEventListener("click", () => {
+        navButtons.forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        mainViews.forEach((view) => view.classList.remove("active"));
+        document.getElementById(button.dataset.view).classList.add("active");
+        pageTitle.textContent = titles[button.dataset.view];
+      });
+    });
+
+    document.querySelectorAll(".subtab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const container = tab.parentElement;
+        container.querySelectorAll(".subtab").forEach((item) => item.classList.remove("active"));
+        tab.classList.add("active");
+
+        const section = tab.closest(".view");
+        section.querySelectorAll(".subview").forEach((view) => view.classList.remove("active"));
+        const target = tab.dataset.projectSubview || tab.dataset.employeeSubview || tab.dataset.subview;
+        if (target) document.getElementById(target)?.classList.add("active");
+      });
+    });
+
+    document.querySelectorAll("[data-toast]").forEach((button) => {
+      button.addEventListener("click", () => showToast(button.dataset.toast));
+    });
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      window.clearTimeout(showToast.timeout);
+      showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    document.querySelectorAll(".project-button").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".project-button").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        pageTitle.textContent = button.textContent;
+        navButtons.forEach((item) => item.classList.toggle("active", item.dataset.view === "projects"));
+        mainViews.forEach((view) => view.classList.toggle("active", view.id === "projects"));
+      });
+    });
+
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest(".remove-row");
+      if (!button) return;
+      const row = button.closest(".phase-row, .subtask-row, .employee-row");
+      if (row) row.remove();
+    });
+
+    document.getElementById("addPhase").addEventListener("click", () => {
+      const row = document.createElement("div");
+      row.className = "phase-row";
+      row.innerHTML = `
+        <div><label>Phase name</label><input value="New phase" placeholder="Phase name"></div>
+        <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="5"></div>
+        <div><label>Start date</label><input type="date" value="2027-01-29"></div>
+        <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="10000"></div>
+        <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>`;
+      document.getElementById("phaseRows").appendChild(row);
+      showToast("New phase row added");
+    });
+
+    document.getElementById("addTask").addEventListener("click", () => {
+      showToast("Use the task form template to enter a new task");
+    });
+
+    document.getElementById("addEmployee").addEventListener("click", () => {
+      const row = document.createElement("div");
+      row.className = "employee-row";
+      row.innerHTML = `
+        <div><label>Name</label><input value="New Employee" placeholder="Employee name"></div>
+        <div><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input type="number" min="0" step="0.01" value="25"></div>
+        <div><label>Experience</label><select><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
+        <div><label>Available <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="40"></div>
+        <div><label>Actual <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="0"></div>
+        <button class="remove-row" type="button" aria-label="Remove employee">&times;</button>`;
+      document.getElementById("employeeRows").appendChild(row);
+      showToast("New employee row added");
+    });
+  </script>
+</body>
+</html>

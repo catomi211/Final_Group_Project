@@ -78,3 +78,7 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Commit and push the current spec changes.
 - **Changed:** Recorded the user's Design Review decisions in spec.md, including the daily hour cap, task-splitting input, scheduled-hours budgeting, deferred validation cases, and invalid-hour/conflict handling.
 - **Worked:** Documentation validation passed with `git diff --check`; behavioral test cases cannot be run without an app or test harness.
+- **Entered by:** Brittney Simagna
+- **Asked:** Build Stage 1 as a single-file `index.html` app mockup showing every spec input with realistic placeholder values, without calculations.
+- **Changed:** Added a responsive plain HTML/CSS/JavaScript mockup with summary, project, task, calendar, timeline, and employee views and interactive navigation.
+- **Worked:** The mockup loaded successfully over a local HTTP server. Browser checks confirmed the Summary, Projects, Task list, Employee list, and Employee details views. The Stage 1 mockup includes no scheduling or cost calculations.
