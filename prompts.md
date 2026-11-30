@@ -68,3 +68,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Read spec.md and review the design without writing code; point out problems and suggest improvements.
 - **Changed:** Reviewed the design and recorded the request; made no code or spec changes.
 - **Worked:** Yes. Review findings and improvement suggestions were provided; no implementation validation was needed.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Add the identified problems to a Design Review section in spec.md.
+- **Changed:** Added the unresolved design questions from the review to spec.md; no code was written.
+- **Worked:** Documentation validation passed with `git diff --check`. Behavioral test cases cannot be run without an app or test harness.

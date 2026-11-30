@@ -44,6 +44,18 @@ and the control used to enter it (number box, slider, dropdown, button).
 - Make task and employee-assignment adjustments easy to find from the summary page.
 - Keep the dashboard, graphs, project views, and employee information readable on phones by adapting the layout to smaller screens.
 
+## Design Review
+
+The following design questions remain unresolved:
+
+- **Scheduling availability:** Inputs describe employee available hours for a selected week, while calculations enforce daily limits. Define daily availability, how weekly totals constrain it, whether employees can work on multiple tasks in a day, and how to select among schedules with the same earliest finish date.
+- **Task splitting and dependencies:** Define permitted split sizes, whether a task can be assigned to multiple employees at once, and the dependency rules. Specify how dependency cycles and unschedulable tasks are reported.
+- **Cost model:** Add delivery costs to the inputs. Clarify whether budget comparisons use scheduled or actual labor hours, how phase estimates relate to the calculated total, and the currency and rounding rules.
+- **Reproducible validation cases:** Some cases lack exact dates, availability, or other scheduling inputs. Give every case all inputs needed to reproduce its schedule and expected outputs.
+- **Dashboard definitions:** Define what makes a task important, how completion graphs are calculated, and the timezone and inclusive boundaries for recent and upcoming date windows.
+- **Invalid and boundary inputs:** Specify behavior for zero or negative hours, missing hourly rates, invalid date ranges, weekend or holiday start dates, conflicting availability, tasks with no qualified employees, and costs at or over budget.
+- **Team handoffs:** Define the deliverables, dependencies, and acceptance owner for each stage, including final integration and review.
+
 ## Validation (eight cases)
 
 The following hand-worked cases define exact inputs and expected outputs.
