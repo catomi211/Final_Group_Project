@@ -5,3 +5,7 @@
 - **Asked:** Pull the latest changes from GitHub and summarize what teammates changed since the last session.
 - **Changed:** Pulled `origin/main`; it was already up to date. Added this prompt-log entry.
 - **Worked:** Yes. The previous checkpoint matches `origin/main`, so no teammate changes arrived since that session. The spec's behavioral validation cases could not be run because the repository contains no app or test implementation.
+
+Naomi Catalan | Asked to commit spec.md and AGENTS.md with a message about creating the initial spec and initializing agent rules, then push. | No project files changed for this request; documented validation is not executable because the repository has no app or test harness. | Committed and pushed as 89bdecf.
+
+Naomi Catalan | Asked to add an 8-hour Monday-Friday schedule excluding government holidays, no overtime, and user-configured task splitting across employee-days to the Calculations section. | Updated only the Calculations section in spec.md; interpreted government holidays as U.S. federal holidays based on the U.S. customary-units instruction. | The three spec validation cases are non-executable descriptions; no app or test harness exists to rerun them.
