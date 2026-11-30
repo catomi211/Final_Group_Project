@@ -70,6 +70,13 @@ The following hand-worked cases define exact inputs and expected outputs.
 
 ## Building Stages 
 
+1. **Inputs and project data:** Define project, phase, task, subtask, and employee records. Build forms for project dates, phase durations and cost estimates, predetermined budgets, employee details and weekly hours, task priorities and status, dependencies, assignments, and task-splitting settings. Include input guidance and the interactive date calendar.
+2. **Scheduling engine:** Implement the weekday and federal-holiday work calendar, employee availability and capability checks, task splitting, dependency handling, earliest-finish scheduling, and conflict reporting. Validate labor-hour totals, dependencies, holiday handling, and availability.
+3. **Cost and budget monitoring:** Calculate labor and delivery costs, display phase estimates separately, and compare project cost with the user-entered budget. Do not create or change budgets or approve expenses. Validate cost totals and budget comparisons.
+4. **Project workspaces:** Build project tabs with task lists, daily and calendar views, Gantt timelines, employee-grouped schedules, task editing, and schedule downloads. Verify that task details are consistent across views and exports.
+5. **Dashboard and employee workload:** Build the summary page, recent and upcoming task lists, status and priority graphs, important-task list, employee profiles, weekly actual-versus-scheduled hours, workload monitors, and dashboard task and assignment editing.
+6. **Integration and final validation:** Run all eight validation cases. Complete the user manual, missing-input and conflict messages, units and date formatting, accessible status and priority indicators, and responsive phone layouts.
+
 ## Team Workflow
 - Building Stages 1 and 2 - Brittney
 - Building Stages 3 and 4 - Naomi

@@ -54,5 +54,12 @@ Kyson Puzey | Asked to commit the current spec. | Confirmed spec.md was already 
 - **Asked:** Commit and push the updated team workflow.
 - **Changed:** Recorded the team assignments for Building Stages 1 and 2 (Brittney) and Stages 3 and 4 (Naomi) in spec.md; added this log entry.
 - **Worked:** Validation passed with `git diff --check`. The spec's behavioral validation cases cannot be run because the repository has no app or test harness.
-
 Kyson Puzey | Asked to add more detail to Out of Scope with three simple statements, including that the app should not calculate a project budget. | Replaced the single out-of-scope line with three statements covering budget creation/calculation, changing the budget, and financial actions. | The spec's eight hand-worked validation cases cannot be run because this repository has no app or test harness; inspected the change and ran git diff --check.
+- **Entered by:** Brittney Simagna
+- **Asked:** Suggest six building stages based on the rest of spec.md without editing it before approval.
+- **Changed:** Prepared a six-stage proposal spanning inputs, scheduling, costs, project views, dashboard/workload, and final integration; spec.md was not edited.
+- **Worked:** Yes. The proposal maps to the stated requirements and validation cases.
+- **Entered by:** Brittney Simagna
+- **Asked:** Pull from the repository and then write the approved six building stages in spec.md.
+- **Changed:** Pulled the latest origin/main and added six stages covering inputs, scheduling, cost monitoring, project workspaces, the dashboard and employee workload, and integration and validation.
+- **Worked:** Yes. The pull succeeded and documentation checks passed; the app's behavioral validation cases cannot be run because no app or test harness exists.
