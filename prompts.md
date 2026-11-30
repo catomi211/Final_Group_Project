@@ -23,3 +23,17 @@ Kyson Puzey | Asked to pull the repository. | Pulled origin/main and recorded th
 Kyson Puzey | Asked to go back to "Merge latest scheduling specification updates" after an issue. | Restored spec.md to the version at that merge commit while retaining later repository history and prompt-log entries. | The spec restoration succeeded; behavioral validation is not runnable because the repository has no app or test harness.
 
 Kyson Puzey | Asked to commit the current spec. | Confirmed spec.md was already committed as 2b30f95 and the worktree had no pending changes; recorded this request. | No new spec commit was needed. Behavioral validation remains unavailable because the repository has no app or test harness.
+
+## November 30, 2026
+- **Entered by:** Brittney Simagna
+- **Asked:** Pull the latest changes from GitHub and summarize what teammates changed since my last session.
+- **Changed:** Pulled `origin/main`, fast-forwarding from `89bdecf` to `080871e`; recorded this request.
+- **Worked:** Yes. Reviewed commits `957767c` and `080871e`. The spec's three behavioral validation cases could not be run because the repository contains no app or test implementation.
+- **Entered by:** Brittney Simagna
+- **Asked:** Add a summary dashboard, project and employee tabs, workload and budget monitors, and task-assignment editing; show both actual and scheduled weekly hours.
+- **Changed:** Updated the Inputs, Outputs, and Look and feel sections of spec.md to describe these requirements.
+- **Worked:** Yes. Documentation updated; the spec's behavioral validation cases are not executable because there is no app or test implementation.
+- **Entered by:** Brittney Simagna
+- **Asked:** Pull the GitHub repository before updating spec.md, then adjust the planned changes to account for incoming spec edits.
+- **Changed:** Pulled the latest origin/main and reconciled its scheduling and output requirements with the requested dashboard, project tabs, and employee features.
+- **Worked:** Yes. The pull succeeded and the documentation changes were merged; the spec's behavioral validation cases cannot be run without an app or test implementation.

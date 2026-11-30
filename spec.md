@@ -4,19 +4,17 @@
 The purpose of our scheduling web app is to help employers schedule large scale projects which will include tasks, task assignments to employees based off hours, and tell the user if they are going over budget.
 
 ## Inputs
-- Employee names, capabilities, hours 
-- Project name, start and end date
-- Project phases, and the lengths of them
-- how much each phase will cost
-- predetermined budget
+- Employee name, experience level, capabilities, available hours, hourly wage, and actual hours worked for each selected week
+- Project name, start and end dates, project phases and their durations, estimated cost for each phase, and predetermined project budget
+- Task status, priority, start and end dates, labor-hour requirements, dependencies, subtasks, assigned employees, and task-splitting settings
 
-** Add a user manual essentially to ensure inputs are compatabile 
+Add a user manual to ensure inputs are compatible.
 
 Every value the user can enter or change, with units, reasonable ranges,
 and the control used to enter it (number box, slider, dropdown, button).
 
-- Employee information and budget can be entered with a text box
-- Project input should include a interative calendar allowing the user to click start dates, end dates, etc.
+- Employee information and budget can be entered with a text box.
+- Project start and end dates can be selected using an interactive calendar.
 
 ## Calculations
 - Use an 8-hour workday, Monday through Friday, excluding U.S. federal government holidays. Do not schedule work on excluded days.
@@ -31,27 +29,25 @@ and the control used to enter it (number box, slider, dropdown, button).
 The user-entered task split settings determine how work can be distributed across employee-days.
 
 ## Outputs
-- **Project schedule:** Show a Gantt chart with each task's name, assigned employees, start date, finish date, and duration in workdays. Show task dependencies and distinguish completed, in-progress, and upcoming tasks.
-- **Daily and calendar views:** Let users view tasks as widgets in a daily view, in a calendar, or grouped by assigned employee.
-- **Task completion:** Show graphs summarizing task completion for the current day and week.
-- **Important tasks:** Show a simple table of tasks that have a large effect on project completion.
-- **Employee workload:** Show each employee's assigned hours by task and total assigned hours. Flag assignments that exceed an employee's availability or the 8-hour workday limit.
-- **Project dates:** Show the project start date and projected finish date, using the work calendar defined in Calculations.
-- **Cost summary:** Show labor cost, delivery cost, and total project cost separately. If a predetermined budget is entered, show the budget and whether the calculated total is within it.
-- **Schedule options:** When the user requests adjustments, show feasible alternatives, such as changing employee assignments or task timing, and their effects on the project finish date, employee hours, and total cost. Identify which assumptions changed.
+- **Summary:** Show tasks updated during the previous 7 days and tasks due during the next 7 days. Include a task-status graph for done, in-progress, and to-do tasks; task-completion graphs for the current day and week; a priority breakdown of tasks still to be done; and a table of important tasks that could affect project completion.
+- **Project and task breakdown:** Show projects, tasks, and subtasks with assigned employees.
+- **Project schedule:** Show a Gantt chart with each task's name, assigned employees, start date, finish date, duration in workdays, and dependencies. Distinguish completed, in-progress, and upcoming tasks. Show the project start date and projected finish date using the work calendar defined in Calculations.
+- **Daily and calendar views:** Let users view tasks in a daily view, calendar, or grouped by assigned employee.
+- **Employee workload:** Show each employee's assigned hours by task and total assigned hours. Compare actual hours worked with scheduled hours for the selected week, and flag assignments that exceed employee availability or the 8-hour workday limit.
+- **Cost summary and budget:** Show labor cost, delivery cost, and total project cost separately. Show entered phase cost estimates separately from the calculated project total, and compare the calculated project cost with the predetermined budget.
+- **Adjustments:** Let users adjust tasks and employee assignments from the summary. When users request schedule adjustments, show feasible alternatives and their effects on project finish date, employee hours, and total cost; identify changed assumptions.
+- **Project tabs:** Provide a separate tab for each project, with subtabs for its task list, a calendar of task start and end dates, and a Gantt chart.
+- **Employees tab:** Let users add and open a tab for each employee, showing the employee's name, hourly wage, experience level, capabilities, and actual and scheduled hours for the selected week.
 - **Downloads:** Let users download the schedule and cost summary as a spreadsheet-friendly table, and download or print the Gantt chart.
-- **Units and dates:** Label every number with its unit, such as hours, workdays, or dollars. Display dates in a consistent format and identify the applicable work calendar.
+- **Units and dates:** Label every displayed number with its unit, such as hours, workdays, or dollars. Display dates consistently and identify the applicable work calendar.
 - **Missing information and conflicts:** Explain what information is missing when a schedule or cost cannot be calculated. Identify conflicting availability, task requirements, or dependencies when no feasible schedule can be produced.
 
-What the app shows: numbers (with units), tables, plots, diagrams,
-colors, animations.
-
 ## Look and feel
-- Blue and green accents 
-- User friendly and easily readable 
-
-How the app looks and is laid out, what it shows when it first opens,
-and how it works on a phone.
+- Use blue and green accents, readable text, and clear labels; do not rely on color alone to communicate task status or priority.
+- Open to a summary dashboard with recent changes, upcoming due dates, status and priority graphs, project and task assignments, team workload, and budget information.
+- Keep project tabs and their task-list, calendar, and timeline subtabs distinct and easy to navigate. Provide a separate Employees tab with an individual tab for each employee.
+- Make task and employee-assignment adjustments easy to find from the summary page.
+- Keep the dashboard, graphs, project views, and employee information readable on phones by adapting the layout to smaller screens.
 
 ## Validation (three cases)
 1. Amount of hours works out to total hours 
