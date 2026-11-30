@@ -21,3 +21,5 @@ Kyson Puzey | Asked to update the repository and show the most current version o
 Kyson Puzey | Asked to pull the repository. | Pulled origin/main and recorded this request. The latest teammate commit revised the purpose and inputs wording and simplified the Outputs requirements in spec.md. | The pull succeeded; the spec's behavioral validation cases cannot be run because there is no app or test harness.
 
 Kyson Puzey | Asked to go back to "Merge latest scheduling specification updates" after an issue. | Restored spec.md to the version at that merge commit while retaining later repository history and prompt-log entries. | The spec restoration succeeded; behavioral validation is not runnable because the repository has no app or test harness.
+
+Kyson Puzey | Asked to commit the current spec. | Confirmed spec.md was already committed as 2b30f95 and the worktree had no pending changes; recorded this request. | No new spec commit was needed. Behavioral validation remains unavailable because the repository has no app or test harness.
