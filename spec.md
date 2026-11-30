@@ -1,22 +1,18 @@
 # Scheduling Web App
 
 ## Purpose
-The purpose of our scheduling web app is to help employers schedule large scale projects which will include tasks, task assignments to employees based off hours, and tell the user if they are going over budget.
+The purpose of our scheduling web app is to help employers schedule large scale projects including tasks, employee hours, and deliveries. 
 
 ## Inputs
 - Employee names, capabilities, hours 
 - Project name, start and end date
-- Project phases, and the lengths of them
-- how much each phase will cost
+- Project phases and timelines
 - predetermined budget
 
 ** Ad a user manual essentially to ensure inputs are compatabile 
 
 Every value the user can enter or change, with units, reasonable ranges,
 and the control used to enter it (number box, slider, dropdown, button).
-
-- Employee information and budget can be entered with a text box
-- Project input should include a interative calendar allowing the user to click start dates, end dates, etc.
 
 ## Calculations
 - Use an 8-hour workday, Monday through Friday, excluding U.S. federal government holidays. Do not schedule work on excluded days.
@@ -28,20 +24,14 @@ and the control used to enter it (number box, slider, dropdown, button).
 - Calculate total project cost as labor cost plus entered delivery costs. Compare this total with the predetermined budget, but do not create or change the budget.
 - Show assigned employee hours, task and project dates, labor cost, delivery cost, and total project cost. Label displayed numbers with their units.
 
-The user-entered task split settings determine how work can be distributed across employee-days.
-
 ## Outputs
-- **Project schedule:** Show a Gantt chart with each task's name, assigned employees, start date, finish date, and duration in workdays. Show task dependencies and distinguish completed, in-progress, and upcoming tasks.
-- **Daily and calendar views:** Let users view tasks as widgets in a daily view, in a calendar, or grouped by assigned employee.
-- **Task completion:** Show graphs summarizing task completion for the current day and week.
-- **Important tasks:** Show a simple table of tasks that have a large effect on project completion.
-- **Employee workload:** Show each employee's assigned hours by task and total assigned hours. Flag assignments that exceed an employee's availability or the 8-hour workday limit.
-- **Project dates:** Show the project start date and projected finish date, using the work calendar defined in Calculations.
-- **Cost summary:** Show labor cost, delivery cost, and total project cost separately. If a predetermined budget is entered, show the budget and whether the calculated total is within it.
-- **Schedule options:** When the user requests adjustments, show feasible alternatives, such as changing employee assignments or task timing, and their effects on the project finish date, employee hours, and total cost. Identify which assumptions changed.
-- **Downloads:** Let users download the schedule and cost summary as a spreadsheet-friendly table, and download or print the Gantt chart.
-- **Units and dates:** Label every number with its unit, such as hours, workdays, or dollars. Display dates in a consistent format and identify the applicable work calendar.
-- **Missing information and conflicts:** Explain what information is missing when a schedule or cost cannot be calculated. Identify conflicting availability, task requirements, or dependencies when no feasible schedule can be produced.
+- Gnatt chart with visual timeline
+- Option to view tasks as widgets in a day, calendar style, tasks assigned by employee
+- Show graphs of task completion for the day and week
+- Show a simple table of important tasks that largely affect project completion 
+- Total cost 
+- Possible options for adjustment 
+- Downloadable feature of gnatt chart or other table info
 
 What the app shows: numbers (with units), tables, plots, diagrams,
 colors, animations.
