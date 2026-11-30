@@ -54,3 +54,5 @@ Kyson Puzey | Asked to commit the current spec. | Confirmed spec.md was already 
 - **Asked:** Commit and push the updated team workflow.
 - **Changed:** Recorded the team assignments for Building Stages 1 and 2 (Brittney) and Stages 3 and 4 (Naomi) in spec.md; added this log entry.
 - **Worked:** Validation passed with `git diff --check`. The spec's behavioral validation cases cannot be run because the repository has no app or test harness.
+
+Kyson Puzey | Asked to add more detail to Out of Scope with three simple statements, including that the app should not calculate a project budget. | Replaced the single out-of-scope line with three statements covering budget creation/calculation, changing the budget, and financial actions. | The spec's eight hand-worked validation cases cannot be run because this repository has no app or test harness; inspected the change and ran git diff --check.

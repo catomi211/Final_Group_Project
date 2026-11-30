@@ -64,7 +64,9 @@ The following hand-worked cases define exact inputs and expected outputs.
 8. **View and download consistency:** Create an in-progress task named “Deliver draft,” assigned to Employee A, starting December 7 and finishing December 8, 2026. The task list, calendar, Gantt chart, and downloaded schedule must show the same task name, status, employee, and dates.
 
 ## Out of scope
-Will not create a budget for the project. 
+- The app must not calculate or create a budget for a project; users provide the predetermined budget.
+- The app must not change a project's budget automatically.
+- The app must not approve expenses, make purchases, or move money on behalf of the user.
 
 ## Building Stages 
 
