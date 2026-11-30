@@ -307,6 +307,274 @@
       font-size: 12px;
     }
 
+    .project-color {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .project-color::before {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--project-color, var(--blue));
+      content: "";
+      flex: 0 0 auto;
+    }
+
+    .project-riverside { --project-color: #3478c8; }
+    .project-warehouse { --project-color: #c17b20; }
+    .project-clinic { --project-color: #8057ad; }
+    .project-hidden { display: none !important; }
+
+    .project-list .project-button::before {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      margin-right: 9px;
+      border-radius: 50%;
+      background: var(--project-color, var(--blue));
+      content: "";
+    }
+
+    .project-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .project-summary-card {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--project-color);
+      border-radius: 10px;
+      background: #fff;
+      padding: 14px;
+    }
+
+    .project-summary-card h3 {
+      margin: 0 0 8px;
+      font-size: 14px;
+    }
+
+    .project-summary-card p {
+      margin: 4px 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .task-project-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    .project-task-row td:first-child {
+      border-left: 4px solid var(--project-color);
+    }
+
+    .display-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .display-value {
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: var(--canvas);
+    }
+
+    .display-value span {
+      display: block;
+      margin-bottom: 5px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .display-value strong {
+      overflow-wrap: anywhere;
+    }
+
+    .phase-display-list, .employee-cards {
+      display: grid;
+      gap: 12px;
+    }
+
+    .phase-display-row {
+      display: grid;
+      grid-template-columns: 1.5fr .7fr .8fr .9fr;
+      gap: 10px;
+      align-items: center;
+      padding: 12px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .task-display-card, .employee-card {
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--project-color, var(--line));
+      border-radius: 10px;
+      background: #fff;
+      padding: 16px;
+    }
+
+    .task-display-card header, .employee-card header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .task-display-card h3, .employee-card h3 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+
+    .task-display-card p, .employee-card p {
+      margin: 4px 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .display-only { display: block; }
+    .edit-only { display: none; }
+    .is-editing > .display-only { display: none; }
+    .is-editing > .edit-only { display: block; }
+    .employee-card.is-editing { border-color: var(--blue); }
+    .employee-card.is-editing .employee-display { display: none; }
+    .employee-card.is-editing .employee-edit { display: block; }
+    #projectDetails.is-editing .project-display { display: none; }
+
+    .task-edit-panel, .project-edit-panel {
+      display: none;
+      margin-top: 16px;
+    }
+
+    .task-edit-panel.active, .project-edit-panel.active { display: block; }
+    .task-edit-card { display: none; margin-top: 12px; }
+
+    .capability-editor {
+      display: grid;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .capability-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 42px;
+      gap: 8px;
+    }
+
+    .capability-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .capability-tag {
+      border-radius: 999px;
+      background: #edf4fb;
+      color: var(--blue-dark);
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .employee-cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .employee-card {
+      border-left-color: var(--green);
+    }
+
+    .gantt-scroll {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .gantt {
+      min-width: 1600px;
+    }
+
+    .gantt-header, .gantt-row {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr);
+      gap: 12px;
+    }
+
+    .gantt-header {
+      margin-bottom: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .gantt-weeks, .gantt-track {
+      display: grid;
+      grid-template-columns: repeat(29, minmax(0, 1fr));
+    }
+
+    .gantt-weeks span {
+      padding: 8px 4px;
+      border-bottom: 1px solid var(--line);
+      text-align: center;
+    }
+
+    .gantt-row {
+      min-height: 48px;
+      align-items: center;
+      border-bottom: 1px solid #edf1f5;
+    }
+
+    .gantt-task-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .gantt-track {
+      position: relative;
+      min-height: 36px;
+      align-items: center;
+      background: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(3.4483% - 1px),
+        #e7edf3 calc(3.4483% - 1px),
+        #e7edf3 3.4483%
+      );
+    }
+
+    .gantt-bar {
+      z-index: 1;
+      min-width: 26px;
+      overflow: hidden;
+      border-radius: 7px;
+      background: var(--project-color);
+      color: #fff;
+      padding: 7px 9px;
+      font-size: 11px;
+      font-weight: 750;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(24, 50, 74, .16);
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
     .table-wrap {
       overflow-x: auto;
     }
@@ -455,6 +723,9 @@
       .content { width: calc(100% - 28px); }
       .span-8, .span-6, .span-4 { grid-column: span 12; }
       .summary-metrics { grid-template-columns: repeat(2, 1fr); }
+      .project-summary-grid { grid-template-columns: 1fr; }
+      .employee-cards { grid-template-columns: 1fr; }
+      .display-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     @media (max-width: 620px) {
@@ -471,6 +742,8 @@
       }
       .availability-grid { grid-template-columns: repeat(2, 1fr); }
       .summary-metrics { grid-template-columns: 1fr 1fr; }
+      .display-grid { grid-template-columns: 1fr; }
+      .phase-display-row { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -488,9 +761,9 @@
       </ul>
       <div class="section-label">Projects</div>
       <ul class="project-list">
-        <li><button class="project-button active" data-project="Riverside">Riverside Office</button></li>
-        <li><button class="project-button" data-project="Warehouse">Warehouse Renovation</button></li>
-        <li><button class="project-button" data-project="Clinic">Northside Clinic</button></li>
+        <li><button class="project-button active project-riverside" data-project="Riverside">Riverside Office</button></li>
+        <li><button class="project-button project-warehouse" data-project="Warehouse">Warehouse Renovation</button></li>
+        <li><button class="project-button project-clinic" data-project="Clinic">Northside Clinic</button></li>
       </ul>
     </aside>
 
@@ -512,29 +785,40 @@
             <div class="grid">
               <div class="card span-12">
                 <div class="card-header">
-                  <h2>Riverside Office</h2>
+                  <h2>All-project snapshot</h2>
                   <button class="btn green" type="button" data-toast="Mockup only; no calculations are run">Project snapshot</button>
                 </div>
                 <div class="card-body">
-                  <div class="summary-metrics">
-                    <div class="metric"><span>Project budget</span><strong>US$350,000</strong></div>
-                    <div class="metric"><span>Start date</span><strong>Dec 7, 2026</strong></div>
-                    <div class="metric"><span>Projected finish</span><strong>Jan 29, 2027</strong></div>
-                    <div class="metric"><span>Task status</span><strong>2 / 6 done</strong></div>
+                  <div class="project-summary-grid">
+                    <article class="project-summary-card project-riverside" data-project-summary="Riverside">
+                      <h3 class="project-color">Riverside Office</h3>
+                      <p>Budget: US$350,000</p><p>Dec 7, 2026 – Jan 29, 2027</p><p>2 of 6 tasks done</p>
+                    </article>
+                    <article class="project-summary-card project-warehouse" data-project-summary="Warehouse">
+                      <h3 class="project-color">Warehouse Renovation</h3>
+                      <p>Budget: US$185,000</p><p>Dec 14, 2026 – Mar 5, 2027</p><p>1 of 5 tasks done</p>
+                    </article>
+                    <article class="project-summary-card project-clinic" data-project-summary="Clinic">
+                      <h3 class="project-color">Northside Clinic</h3>
+                      <p>Budget: US$520,000</p><p>Jan 4, 2027 – Jun 18, 2027</p><p>3 of 8 tasks done</p>
+                    </article>
                   </div>
                 </div>
               </div>
 
               <div class="card span-8">
-                <div class="card-header"><h3>Task status</h3></div>
+                <div class="card-header"><h3>Tasks across all projects</h3></div>
                 <div class="card-body table-wrap">
                   <table>
-                    <thead><tr><th>Task</th><th>Status</th><th>Priority</th><th>Due</th><th>Assigned</th></tr></thead>
+                    <thead><tr><th>Project</th><th>Task</th><th>Status</th><th>Priority</th><th>Due</th><th>Assigned</th></tr></thead>
                     <tbody>
-                      <tr><td>Site survey</td><td><span class="status done">Done</span></td><td>High</td><td>Dec 10, 2026</td><td>Maya Chen</td></tr>
-                      <tr><td>Foundation layout</td><td><span class="status">In progress</span></td><td>Medium</td><td>Dec 14, 2026</td><td>Leo Martinez</td></tr>
-                      <tr><td>Electrical rough-in</td><td><span class="status todo">To do</span></td><td>High</td><td>Dec 20, 2026</td><td>Jordan Lee</td></tr>
-                      <tr><td>Interior finishes</td><td><span class="status todo">To do</span></td><td>Low</td><td>Dec 21, 2026</td><td>Samir Patel</td></tr>
+                      <tr class="project-task-row project-riverside"><td><span class="task-project-label project-color">Riverside Office</span></td><td>Site survey</td><td><span class="status done">Done</span></td><td>High</td><td>Dec 10, 2026</td><td>Maya Chen</td></tr>
+                      <tr class="project-task-row project-riverside"><td><span class="task-project-label project-color">Riverside Office</span></td><td>Foundation layout</td><td><span class="status">In progress</span></td><td>Medium</td><td>Dec 14, 2026</td><td>Leo Martinez</td></tr>
+                      <tr class="project-task-row project-riverside"><td><span class="task-project-label project-color">Riverside Office</span></td><td>Electrical rough-in</td><td><span class="status todo">To do</span></td><td>High</td><td>Dec 20, 2026</td><td>Jordan Lee</td></tr>
+                      <tr class="project-task-row project-warehouse"><td><span class="task-project-label project-color">Warehouse Renovation</span></td><td>Clear loading bay</td><td><span class="status done">Done</span></td><td>Medium</td><td>Dec 16, 2026</td><td>Samir Patel</td></tr>
+                      <tr class="project-task-row project-warehouse"><td><span class="task-project-label project-color">Warehouse Renovation</span></td><td>Replace dock doors</td><td><span class="status">In progress</span></td><td>High</td><td>Dec 22, 2026</td><td>Jordan Lee</td></tr>
+                      <tr class="project-task-row project-clinic"><td><span class="task-project-label project-color">Northside Clinic</span></td><td>Review room plan</td><td><span class="status done">Done</span></td><td>High</td><td>Jan 12, 2027</td><td>Maya Chen</td></tr>
+                      <tr class="project-task-row project-clinic"><td><span class="task-project-label project-color">Northside Clinic</span></td><td>Order imaging equipment</td><td><span class="status todo">To do</span></td><td>High</td><td>Feb 2, 2027</td><td>Leo Martinez</td></tr>
                     </tbody>
                   </table>
                 </div>
@@ -564,47 +848,70 @@
             <div class="grid">
               <div class="card span-12">
                 <div class="card-header">
-                  <h2>Project details</h2>
-                  <button class="btn" type="button" data-toast="Project details saved as a mockup">Save project</button>
+                  <h2 id="projectDetailsHeading">Project details · Riverside Office</h2>
+                  <button class="btn edit-toggle" type="button" data-edit-target="projectEditPanel">Edit project</button>
                 </div>
                 <div class="card-body">
-                  <form class="form-grid">
-                    <div class="field"><label for="projectName">Project name</label><input id="projectName" value="Riverside Office Build" placeholder="Enter project name"></div>
-                    <div class="field"><label for="projectBudget">Predetermined budget <span class="unit-label">(US$)</span></label><input id="projectBudget" type="number" min="0" step="100" value="350000"></div>
-                    <div class="field"><label for="deliveryCost">Delivery cost <span class="unit-label">(US$)</span></label><input id="deliveryCost" type="number" min="0" step="100" value="5000" placeholder="Enter delivery cost"></div>
-                    <div class="field"><label for="projectStart">Start date</label><input id="projectStart" type="date" value="2026-12-07"></div>
-                    <div class="field"><label for="projectEnd">End date</label><input id="projectEnd" type="date" value="2027-01-29"></div>
-                    <div class="field full"><label for="projectDescription">Project description</label><textarea id="projectDescription" placeholder="Describe the project scope">Three-story office renovation including site work, foundation, electrical, interior finishes, and delivery.</textarea></div>
-                  </form>
-                </div>
-              </div>
-
-              <div class="card span-12">
-                <div class="card-header">
-                  <h3>Project phases</h3>
-                  <button class="btn secondary" type="button" id="addPhase">+ Add phase</button>
-                </div>
-                <div class="card-body" id="phaseRows">
-                  <div class="phase-row">
-                    <div><label>Phase name</label><input value="Planning and site work" placeholder="Phase name"></div>
-                    <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="5"></div>
-                    <div><label>Start date</label><input type="date" value="2026-12-07"></div>
-                    <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="45000"></div>
-                    <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
+                  <div class="project-display display-mode">
+                    <div class="display-grid">
+                      <div class="display-value"><span>Project name</span><strong id="projectDisplayName">Riverside Office Build</strong></div>
+                      <div class="display-value"><span>Predetermined budget</span><strong id="projectDisplayBudget">US$350,000</strong></div>
+                      <div class="display-value"><span>Delivery cost</span><strong id="projectDisplayDelivery">US$5,000</strong></div>
+                      <div class="display-value"><span>Start date</span><strong id="projectDisplayStart">December 7, 2026</strong></div>
+                      <div class="display-value"><span>End date</span><strong id="projectDisplayEnd">January 29, 2027</strong></div>
+                      <div class="display-value"><span>Description</span><strong id="projectDisplayDescription">Three-story office renovation including site work, foundation, electrical, interior finishes, and delivery.</strong></div>
+                    </div>
+                    <h3 style="margin:22px 0 8px">Project phases</h3>
+                    <div class="phase-display-list" id="phaseDisplayList">
+                      <div class="phase-display-row"><strong>Planning and site work</strong><span>5 workdays</span><span>Dec 7, 2026</span><span>US$45,000 estimate</span></div>
+                      <div class="phase-display-row"><strong>Construction</strong><span>30 workdays</span><span>Dec 14, 2026</span><span>US$240,000 estimate</span></div>
+                      <div class="phase-display-row"><strong>Finishes and handoff</strong><span>12 workdays</span><span>Jan 11, 2027</span><span>US$65,000 estimate</span></div>
+                    </div>
                   </div>
-                  <div class="phase-row">
-                    <div><label>Phase name</label><input value="Construction" placeholder="Phase name"></div>
-                    <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="30"></div>
-                    <div><label>Start date</label><input type="date" value="2026-12-14"></div>
-                    <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="240000"></div>
-                    <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
-                  </div>
-                  <div class="phase-row">
-                    <div><label>Phase name</label><input value="Finishes and handoff" placeholder="Phase name"></div>
-                    <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="12"></div>
-                    <div><label>Start date</label><input type="date" value="2027-01-11"></div>
-                    <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="65000"></div>
-                    <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
+                  <div class="project-edit-panel" id="projectEditPanel">
+                    <form id="projectEditForm">
+                      <div class="form-grid">
+                        <div class="field"><label for="projectName">Project name</label><input id="projectName" value="Riverside Office Build" placeholder="Enter project name"></div>
+                        <div class="field"><label for="projectBudget">Predetermined budget <span class="unit-label">(US$)</span></label><input id="projectBudget" type="number" min="0" step="100" value="350000"></div>
+                        <div class="field"><label for="deliveryCost">Delivery cost <span class="unit-label">(US$)</span></label><input id="deliveryCost" type="number" min="0" step="100" value="5000"></div>
+                        <div class="field"><label for="projectStart">Start date</label><input id="projectStart" type="date" value="2026-12-07"></div>
+                        <div class="field"><label for="projectEnd">End date</label><input id="projectEnd" type="date" value="2027-01-29"></div>
+                        <div class="field full"><label for="projectDescription">Project description</label><textarea id="projectDescription">Three-story office renovation including site work, foundation, electrical, interior finishes, and delivery.</textarea></div>
+                      </div>
+                      <div class="card" style="margin-top:16px">
+                        <div class="card-header">
+                          <h3>Project phases</h3>
+                          <button class="btn secondary" type="button" id="addPhase">+ Add phase</button>
+                        </div>
+                        <div class="card-body" id="phaseRows">
+                          <div class="phase-row">
+                            <div><label>Phase name</label><input value="Planning and site work" placeholder="Phase name"></div>
+                            <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="5"></div>
+                            <div><label>Start date</label><input type="date" value="2026-12-07"></div>
+                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="45000"></div>
+                            <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
+                          </div>
+                          <div class="phase-row">
+                            <div><label>Phase name</label><input value="Construction" placeholder="Phase name"></div>
+                            <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="30"></div>
+                            <div><label>Start date</label><input type="date" value="2026-12-14"></div>
+                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="240000"></div>
+                            <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
+                          </div>
+                          <div class="phase-row">
+                            <div><label>Phase name</label><input value="Finishes and handoff" placeholder="Phase name"></div>
+                            <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="12"></div>
+                            <div><label>Start date</label><input type="date" value="2027-01-11"></div>
+                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="65000"></div>
+                            <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="form-actions">
+                        <button class="btn secondary cancel-edit" type="button" data-edit-target="projectEditPanel">Cancel</button>
+                        <button class="btn" type="submit">Save project details</button>
+                      </div>
+                    </form>
                   </div>
                 </div>
               </div>
@@ -612,48 +919,92 @@
           </div>
 
           <div class="subview" id="taskList">
-            <div class="grid">
-              <div class="card span-12">
-                <div class="card-header">
-                  <h2>Tasks and subtasks</h2>
-                  <button class="btn" type="button" id="addTask">+ Add task</button>
-                </div>
-                <div class="card-body" id="taskRows">
-                  <div class="card" style="margin-bottom:12px">
-                    <div class="card-body">
-                      <div class="form-grid">
-                        <div class="field"><label>Task name</label><input value="Deliver draft" placeholder="Task name"></div>
-                        <div class="field"><label>Status</label><select><option selected>In progress</option><option>To do</option><option>Done</option></select></div>
-                        <div class="field quarter"><label>Priority</label><select><option>Low</option><option selected>Medium</option><option>High</option></select></div>
-                        <div class="field quarter"><label>Start date</label><input type="date" value="2026-12-07"></div>
-                        <div class="field quarter"><label>End date</label><input type="date" value="2026-12-08"></div>
-                        <div class="field quarter"><label>Labor <span class="unit-label">(hours)</span></label><input type="number" min="0" max="1000" step="0.5" value="12"></div>
-                        <div class="field"><label>Assigned employees</label><select multiple size="2"><option selected>Maya Chen</option><option selected>Leo Martinez</option><option>Jordan Lee</option><option>Samir Patel</option></select></div>
-                        <div class="field"><label>Task dependencies</label><select multiple size="2"><option>None</option><option selected>Site survey</option></select></div>
-                        <div class="field"><label>Required capability</label><input value="Project coordination" placeholder="Capability"></div>
-                        <div class="field"><label>Permitted task splitting</label><select><option selected>Split across employee-days</option><option>Keep on one employee</option><option>Do not split within a day</option></select></div>
-                        <div class="field"><label>Maximum split <span class="unit-label">(hours)</span></label><input type="number" min="0" max="8" step="0.5" value="8"></div>
-                        <div class="field"><label>Updated on</label><input type="date" value="2026-12-13"></div>
+                <div class="card">
+                  <div class="card-header">
+                    <h2 id="taskListHeading">Riverside Office tasks</h2>
+                    <button class="btn" type="button" id="addTask">+ Add task</button>
+                  </div>
+                  <div class="card-body" id="taskRows">
+                    <article class="task-display-card project-riverside" data-task-name="Deliver draft" data-task-status="In progress" data-task-priority="Medium" data-task-start="2026-12-07" data-task-end="2026-12-08" data-task-hours="12" data-task-assignees="Maya Chen, Leo Martinez" data-task-dependency="Site survey" data-task-capability="Project coordination" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13" data-task-subtasks="Prepare layout|Review draft">
+                      <header>
+                        <div><h3>Deliver draft</h3><span class="status">In progress</span></div>
+                        <button class="btn secondary edit-task" type="button">Edit task</button>
+                      </header>
+                      <div class="display-grid">
+                        <div class="display-value"><span>Priority</span><strong>Medium</strong></div>
+                        <div class="display-value"><span>Dates</span><strong>Dec 7–8, 2026</strong></div>
+                        <div class="display-value"><span>Labor requirement</span><strong>12 hours</strong></div>
+                        <div class="display-value"><span>Assigned employees</span><strong>Maya Chen, Leo Martinez</strong></div>
+                        <div class="display-value"><span>Dependency</span><strong>Site survey</strong></div>
+                        <div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div>
                       </div>
-                      <div style="margin-top:16px">
-                        <h3>Subtasks</h3>
-                        <div class="subtask-row">
-                          <div><label>Subtask name</label><input value="Prepare layout" placeholder="Subtask name"></div>
-                          <div><label>Assigned employee</label><select><option selected>Maya Chen</option><option>Leo Martinez</option><option>Jordan Lee</option></select></div>
-                          <button class="remove-row" type="button" aria-label="Remove subtask">&times;</button>
-                        </div>
-                        <div class="subtask-row">
-                          <div><label>Subtask name</label><input value="Review draft" placeholder="Subtask name"></div>
-                          <div><label>Assigned employee</label><select><option>Maya Chen</option><option selected>Leo Martinez</option><option>Jordan Lee</option></select></div>
-                          <button class="remove-row" type="button" aria-label="Remove subtask">&times;</button>
-                        </div>
+                      <p>Required capability: Project coordination · Updated Dec 13, 2026</p>
+                      <div class="task-edit-panel">
+                        <form class="task-edit-form">
+                          <div class="form-grid">
+                            <div class="field"><label>Task name</label><input name="name" value="Deliver draft"></div>
+                            <div class="field"><label>Status</label><select name="status"><option>To do</option><option selected>In progress</option><option>Done</option></select></div>
+                            <div class="field quarter"><label>Priority</label><select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
+                            <div class="field quarter"><label>Start date</label><input name="start" type="date" value="2026-12-07"></div>
+                            <div class="field quarter"><label>End date</label><input name="end" type="date" value="2026-12-08"></div>
+                            <div class="field quarter"><label>Labor requirement <span class="unit-label">(hours)</span></label><input name="hours" type="number" min="0" step="0.5" value="12"></div>
+                            <div class="field"><label>Assigned employees</label><select name="assignees" multiple size="3"><option selected>Maya Chen</option><option selected>Leo Martinez</option><option>Jordan Lee</option><option>Samir Patel</option></select></div>
+                            <div class="field"><label>Dependencies</label><input name="dependency" value="Site survey" placeholder="Task names"></div>
+                            <div class="field"><label>Required capability</label><input name="capability" value="Project coordination"></div>
+                            <div class="field"><label>Permitted task splitting</label><select name="splitting"><option selected>Split across employee-days</option><option>Keep on one employee</option><option>Do not split within a day</option></select></div>
+                            <div class="field"><label>Maximum split <span class="unit-label">(hours)</span></label><input name="maxSplit" type="number" min="0" max="8" step="0.5" value="8"></div>
+                            <div class="field"><label>Updated on</label><input name="updated" type="date" value="2026-12-13"></div>
+                          </div>
+                          <div style="margin-top:16px">
+                            <h3>Subtasks</h3>
+                            <div class="subtask-list">
+                              <div class="subtask-row"><div><label>Subtask name</label><input value="Prepare layout"></div><div><label>Assigned employee</label><select><option selected>Maya Chen</option><option>Leo Martinez</option><option>Jordan Lee</option></select></div><button class="remove-row" type="button" aria-label="Remove subtask">&times;</button></div>
+                              <div class="subtask-row"><div><label>Subtask name</label><input value="Review draft"></div><div><label>Assigned employee</label><select><option>Maya Chen</option><option selected>Leo Martinez</option><option>Jordan Lee</option></select></div><button class="remove-row" type="button" aria-label="Remove subtask">&times;</button></div>
+                            </div>
+                            <button class="btn secondary add-subtask" type="button">+ Add subtask</button>
+                          </div>
+                          <div class="form-actions"><button class="btn secondary cancel-task-edit" type="button">Cancel</button><button class="btn" type="submit">Save task</button></div>
+                        </form>
                       </div>
-                    </div>
+                    </article>
+                    <article class="task-display-card project-riverside" data-task-name="Foundation layout" data-task-status="In progress" data-task-priority="Medium" data-task-start="2026-12-14" data-task-end="2026-12-18" data-task-hours="24" data-task-assignees="Leo Martinez" data-task-dependency="Site survey" data-task-capability="Site planning" data-task-splitting="Split across employee-days" data-task-updated="2026-12-12">
+                      <header><div><h3>Foundation layout</h3><span class="status">In progress</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
+                      <div class="display-grid">
+                        <div class="display-value"><span>Priority</span><strong>Medium</strong></div><div class="display-value"><span>Dates</span><strong>Dec 14–18, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>24 hours</strong></div><div class="display-value"><span>Assigned employees</span><strong>Leo Martinez</strong></div><div class="display-value"><span>Dependency</span><strong>Site survey</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div>
+                      </div>
+                      <p>Required capability: Site planning · Updated Dec 12, 2026</p>
+                    </article>
+                    <article class="task-display-card project-riverside" data-task-name="Electrical rough-in" data-task-status="To do" data-task-priority="High" data-task-start="2026-12-21" data-task-end="2026-12-29" data-task-hours="40" data-task-assignees="Jordan Lee" data-task-dependency="Foundation layout" data-task-capability="Electrical" data-task-splitting="Split across employee-days" data-task-updated="2026-12-11">
+                      <header><div><h3>Electrical rough-in</h3><span class="status todo">To do</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
+                      <div class="display-grid">
+                        <div class="display-value"><span>Priority</span><strong>High</strong></div><div class="display-value"><span>Dates</span><strong>Dec 21–29, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>40 hours</strong></div><div class="display-value"><span>Assigned employees</span><strong>Jordan Lee</strong></div><div class="display-value"><span>Dependency</span><strong>Foundation layout</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div>
+                      </div>
+                      <p>Required capability: Electrical · Updated Dec 11, 2026</p>
+                    </article>
+                    <article class="task-display-card project-warehouse project-hidden" data-task-name="Replace dock doors" data-task-status="In progress" data-task-priority="High" data-task-start="2026-12-14" data-task-end="2026-12-22" data-task-hours="32" data-task-assignees="Jordan Lee" data-task-dependency="Clear loading bay" data-task-capability="Installation" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13">
+                      <header><div><h3>Replace dock doors</h3><span class="status">In progress</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
+                      <div class="display-grid"><div class="display-value"><span>Priority</span><strong>High</strong></div><div class="display-value"><span>Dates</span><strong>Dec 14–22, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>32 hours</strong></div><div class="display-value"><span>Assigned employees</span><strong>Jordan Lee</strong></div><div class="display-value"><span>Dependency</span><strong>Clear loading bay</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div></div>
+                      <p>Required capability: Installation · Updated Dec 13, 2026</p>
+                    </article>
+                    <article class="task-display-card project-warehouse project-hidden" data-task-name="Inspect loading equipment" data-task-status="To do" data-task-priority="Medium" data-task-start="2026-12-23" data-task-end="2026-12-29" data-task-hours="16" data-task-assignees="Samir Patel" data-task-dependency="Replace dock doors" data-task-capability="Equipment inspection" data-task-splitting="Split across employee-days" data-task-updated="2026-12-12">
+                      <header><div><h3>Inspect loading equipment</h3><span class="status todo">To do</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
+                      <div class="display-grid"><div class="display-value"><span>Priority</span><strong>Medium</strong></div><div class="display-value"><span>Dates</span><strong>Dec 23–29, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>16 hours</strong></div><div class="display-value"><span>Assigned employees</span><strong>Samir Patel</strong></div><div class="display-value"><span>Dependency</span><strong>Replace dock doors</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div></div>
+                      <p>Required capability: Equipment inspection · Updated Dec 12, 2026</p>
+                    </article>
+                    <article class="task-display-card project-clinic project-hidden" data-task-name="Order imaging equipment" data-task-status="To do" data-task-priority="High" data-task-start="2027-01-18" data-task-end="2027-02-02" data-task-hours="24" data-task-assignees="Leo Martinez" data-task-dependency="Review room plan" data-task-capability="Procurement coordination" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13">
+                      <header><div><h3>Order imaging equipment</h3><span class="status todo">To do</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
+                      <div class="display-grid"><div class="display-value"><span>Priority</span><strong>High</strong></div><div class="display-value"><span>Dates</span><strong>Jan 18–Feb 2, 2027</strong></div><div class="display-value"><span>Labor requirement</span><strong>24 hours</strong></div><div class="display-value"><span>Assigned employees</span><strong>Leo Martinez</strong></div><div class="display-value"><span>Dependency</span><strong>Review room plan</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div></div>
+                      <p>Required capability: Procurement coordination · Updated Dec 13, 2026</p>
+                    </article>
+                    <article class="task-display-card project-clinic project-hidden" data-task-name="Prepare clinic rooms" data-task-status="In progress" data-task-priority="Medium" data-task-start="2027-02-08" data-task-end="2027-03-05" data-task-hours="64" data-task-assignees="Maya Chen, Samir Patel" data-task-dependency="Order imaging equipment" data-task-capability="Project coordination" data-task-splitting="Split across employee-days" data-task-updated="2026-12-11">
+                      <header><div><h3>Prepare clinic rooms</h3><span class="status">In progress</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
+                      <div class="display-grid"><div class="display-value"><span>Priority</span><strong>Medium</strong></div><div class="display-value"><span>Dates</span><strong>Feb 8–Mar 5, 2027</strong></div><div class="display-value"><span>Labor requirement</span><strong>64 hours</strong></div><div class="display-value"><span>Assigned employees</span><strong>Maya Chen, Samir Patel</strong></div><div class="display-value"><span>Dependency</span><strong>Order imaging equipment</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div></div>
+                      <p>Required capability: Project coordination · Updated Dec 11, 2026</p>
+                    </article>
+                    <p class="help">Project task details are shown read-only by default. Select Edit task to change an entry.</p>
                   </div>
                 </div>
               </div>
-            </div>
-          </div>
 
           <div class="subview" id="calendarView">
             <div class="card">
@@ -682,98 +1033,76 @@
 
           <div class="subview" id="ganttView">
             <div class="card">
-              <div class="card-header"><h2>Project timeline</h2></div>
-              <div class="card-body table-wrap">
-                <table>
-                  <thead><tr><th>Task</th><th>Dec 7</th><th>Dec 14</th><th>Dec 21</th><th>Jan 11</th><th>Jan 18</th><th>Jan 25</th></tr></thead>
-                  <tbody>
-                    <tr><td>Deliver draft</td><td colspan="2">■ Assigned: Maya Chen / Leo Martinez</td><td></td><td></td><td></td><td></td></tr>
-                    <tr><td>Foundation layout</td><td></td><td colspan="2">■ Assigned: Leo Martinez</td><td></td><td></td><td></td></tr>
-                    <tr><td>Interior finishes</td><td></td><td></td><td></td><td colspan="3">■ Assigned: Samir Patel</td></tr>
-                  </tbody>
-                </table>
+              <div class="card-header"><h2 id="ganttHeading">Riverside Office Gantt chart</h2><span class="help">Weeks beginning Dec 7, 2026</span></div>
+              <div class="card-body gantt-scroll">
+                <div class="gantt" role="img" aria-label="Gantt chart showing task durations across project weeks">
+                  <div class="gantt-header"><span>Task / assignees</span><div class="gantt-weeks"><span>Dec 7</span><span>Dec 14</span><span>Dec 21</span><span>Dec 28</span><span>Jan 4</span><span>Jan 11</span><span>Jan 18</span><span>Jan 25</span><span>Feb 1</span><span>Feb 8</span><span>Feb 15</span><span>Feb 22</span><span>Mar 1</span><span>Mar 8</span><span>Mar 15</span><span>Mar 22</span><span>Mar 29</span><span>Apr 5</span><span>Apr 12</span><span>Apr 19</span><span>Apr 26</span><span>May 3</span><span>May 10</span><span>May 17</span><span>May 24</span><span>May 31</span><span>Jun 7</span><span>Jun 14</span><span>Jun 21</span></div></div>
+                  <div class="gantt-row project-riverside"><span class="gantt-task-name">Deliver draft · Maya Chen, Leo Martinez</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 1 / 2">Dec 7–8</span></div></div>
+                  <div class="gantt-row project-riverside"><span class="gantt-task-name">Foundation layout · Leo Martinez</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 2 / 3">Dec 14–18</span></div></div>
+                  <div class="gantt-row project-riverside"><span class="gantt-task-name">Electrical rough-in · Jordan Lee</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 3 / 5">Dec 21–29</span></div></div>
+                  <div class="gantt-row project-riverside"><span class="gantt-task-name">Interior finishes · Samir Patel</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 6 / 8">Jan 11–22</span></div></div>
+                  <div class="gantt-row project-riverside"><span class="gantt-task-name">Final inspection · Maya Chen</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 8 / 9">Jan 25–29</span></div></div>
+                  <div class="gantt-row project-warehouse project-hidden"><span class="gantt-task-name">Clear loading bay · Samir Patel</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 1 / 2">Dec 7–11</span></div></div>
+                  <div class="gantt-row project-warehouse project-hidden"><span class="gantt-task-name">Replace dock doors · Jordan Lee</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 2 / 4">Dec 14–22</span></div></div>
+                  <div class="gantt-row project-warehouse project-hidden"><span class="gantt-task-name">Inspect loading equipment · Samir Patel</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 3 / 4">Dec 23–29</span></div></div>
+                  <div class="gantt-row project-clinic project-hidden"><span class="gantt-task-name">Review room plan · Maya Chen</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 1 / 3">Jan 4–12</span></div></div>
+                  <div class="gantt-row project-clinic project-hidden"><span class="gantt-task-name">Order imaging equipment · Leo Martinez</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 7 / 10">Jan 18–Feb 2</span></div></div>
+                  <div class="gantt-row project-clinic project-hidden"><span class="gantt-task-name">Prepare clinic rooms · Maya Chen, Samir Patel</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 10 / 14">Feb 8–Mar 5</span></div></div>
+                  <div class="gantt-row project-clinic project-hidden"><span class="gantt-task-name">Install clinic equipment · Jordan Lee</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 14 / 20">Mar 8–Apr 16</span></div></div>
+                  <div class="gantt-row project-clinic project-hidden"><span class="gantt-task-name">Inspection and readiness · Maya Chen</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 22 / 27">May 3–Jun 4</span></div></div>
+                  <div class="gantt-row project-clinic project-hidden"><span class="gantt-task-name">Clinic handoff · Team</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 27 / 29">Jun 7–18</span></div></div>
+                </div>
               </div>
             </div>
           </div>
         </section>
 
         <section class="view" id="employees">
-          <div class="subtabs" role="tablist" aria-label="Employee views">
-            <button class="subtab active" data-employee-subview="employeeList">Employee list</button>
-            <button class="subtab" data-employee-subview="employeeDetails">Employee details</button>
-          </div>
-
-          <div class="subview active" id="employeeList">
-            <div class="card">
-              <div class="card-header">
-                <h2>Employees</h2>
-                <button class="btn" type="button" id="addEmployee">+ Add employee</button>
-              </div>
-              <div class="card-body" id="employeeRows">
-                <div class="employee-row">
-                  <div><label>Name</label><input value="Maya Chen" placeholder="Employee name"></div>
-                  <div><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input type="number" min="0" step="0.01" value="32"></div>
-                  <div><label>Experience</label><select><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
-                  <div><label>Available <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="40"></div>
-                  <div><label>Actual <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="32"></div>
-                  <button class="remove-row" type="button" aria-label="Remove employee">&times;</button>
-                </div>
-                <div class="employee-row">
-                  <div><label>Name</label><input value="Leo Martinez" placeholder="Employee name"></div>
-                  <div><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input type="number" min="0" step="0.01" value="28"></div>
-                  <div><label>Experience</label><select><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
-                  <div><label>Available <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="40"></div>
-                  <div><label>Actual <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="36"></div>
-                  <button class="remove-row" type="button" aria-label="Remove employee">&times;</button>
-                </div>
-                <div class="employee-row">
-                  <div><label>Name</label><input value="Jordan Lee" placeholder="Employee name"></div>
-                  <div><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input type="number" min="0" step="0.01" value="38"></div>
-                  <div><label>Experience</label><select><option>Entry</option><option>Intermediate</option><option selected>Advanced</option><option>Expert</option></select></div>
-                  <div><label>Available <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="32"></div>
-                  <div><label>Actual <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="28"></div>
-                  <button class="remove-row" type="button" aria-label="Remove employee">&times;</button>
-                </div>
-                <div class="employee-row">
-                  <div><label>Name</label><input value="Samir Patel" placeholder="Employee name"></div>
-                  <div><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input type="number" min="0" step="0.01" value="26"></div>
-                  <div><label>Experience</label><select><option selected>Entry</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
-                  <div><label>Available <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="40"></div>
-                  <div><label>Actual <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="24"></div>
-                  <button class="remove-row" type="button" aria-label="Remove employee">&times;</button>
-                </div>
-              </div>
+          <div class="card">
+            <div class="card-header">
+              <div><h2>Employees</h2><p class="help">All employee profiles are shown together. Select Edit to change profile details.</p></div>
+              <button class="btn" type="button" id="addEmployee">+ Add employee</button>
             </div>
-          </div>
-
-          <div class="subview" id="employeeDetails">
-            <div class="card">
-              <div class="card-header">
-                <h2>Maya Chen</h2>
-                <button class="btn" type="button" data-toast="Employee details saved as a mockup">Save employee</button>
-              </div>
-              <div class="card-body">
-                <form class="form-grid">
-                  <div class="field"><label for="employeeName">Employee name</label><input id="employeeName" value="Maya Chen" placeholder="Employee name"></div>
-                  <div class="field"><label for="employeeWage">Hourly wage <span class="unit-label">(US$/hour)</span></label><input id="employeeWage" type="number" min="0" step="0.01" value="32"></div>
-                  <div class="field"><label for="employeeExperience">Experience level</label><select id="employeeExperience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
-                  <div class="field"><label for="employeeCapabilities">Capabilities</label><input id="employeeCapabilities" value="Project coordination, surveying, reporting" placeholder="Separate capabilities with commas"></div>
-                  <div class="field"><label for="employeeWeek">Week starting</label><input id="employeeWeek" type="date" value="2026-12-07"></div>
-                  <div class="field"><label for="employeeAvailable">Available <span class="unit-label">(hours/week)</span></label><input id="employeeAvailable" type="number" min="0" max="168" step="0.5" value="40"></div>
-                  <div class="field"><label for="employeeScheduled">Scheduled <span class="unit-label">(hours/week)</span></label><input id="employeeScheduled" type="number" min="0" max="168" step="0.5" value="32"></div>
-                  <div class="field"><label for="employeeActual">Actual <span class="unit-label">(hours/week)</span></label><input id="employeeActual" type="number" min="0" max="168" step="0.5" value="32"></div>
-                  <div class="field full">
-                    <label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label>
-                    <div class="availability-grid">
-                      <label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label>
-                      <label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label>
-                      <label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label>
-                      <label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label>
-                      <label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label>
+            <div class="card-body">
+              <div class="employee-cards" id="employeeCards">
+                <article class="employee-card" data-employee-name="Maya Chen">
+                  <header><div><h3>Maya Chen</h3><span class="status">Intermediate experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
+                  <div class="employee-display">
+                    <div class="display-grid">
+                      <div class="display-value"><span>Hourly wage</span><strong>US$32/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>32 / 32 hours this week</strong></div>
                     </div>
+                    <p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Project coordination</span><span class="capability-tag">Surveying</span><span class="capability-tag">Reporting</span></div>
+                    <p>Daily availability: Monday–Friday, 8 hours/day</p>
                   </div>
-                  <div class="field full"><label for="employeeNotes">Notes</label><textarea id="employeeNotes" placeholder="Availability notes or qualifications">Lead coordinator for planning and survey work.</textarea></div>
-                </form>
+                  <div class="employee-edit edit-only">
+                    <form class="employee-edit-form">
+                      <div class="form-grid">
+                        <div class="field"><label>Employee name</label><input name="name" value="Maya Chen"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="32"></div>
+                        <div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div>
+                        <div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="32"></div>
+                        <div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="32"></div>
+                        <div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Project coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Surveying"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Reporting"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div>
+                        <div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div>
+                      </div>
+                      <div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div>
+                    </form>
+                  </div>
+                </article>
+                <article class="employee-card" data-employee-name="Leo Martinez">
+                  <header><div><h3>Leo Martinez</h3><span class="status">Intermediate experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
+                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$28/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>36 / 36 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Site planning</span><span class="capability-tag">Drafting</span><span class="capability-tag">Coordination</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
+                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Leo Martinez"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="28"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Site planning"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Drafting"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
+                </article>
+                <article class="employee-card" data-employee-name="Jordan Lee">
+                  <header><div><h3>Jordan Lee</h3><span class="status">Advanced experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
+                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$38/hour</strong></div><div class="display-value"><span>Availability</span><strong>32 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>28 / 28 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Electrical</span><span class="capability-tag">Inspection</span><span class="capability-tag">Safety review</span></div><p>Daily availability: Monday–Thursday, 8 hours/day</p></div>
+                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Jordan Lee"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="38"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option>Intermediate</option><option selected>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="32"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="28"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="28"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Electrical"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Inspection"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Safety review"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="0"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
+                </article>
+                <article class="employee-card" data-employee-name="Samir Patel">
+                  <header><div><h3>Samir Patel</h3><span class="status">Entry experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
+                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$26/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>24 / 24 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Finishes</span><span class="capability-tag">Materials handling</span><span class="capability-tag">Site support</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
+                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Samir Patel"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="26"></div><div class="field"><label>Experience level</label><select name="experience"><option selected>Entry</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Finishes"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Materials handling"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Site support"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
+                </article>
               </div>
             </div>
           </div>
@@ -795,6 +1124,115 @@
       projects: "Riverside Office",
       employees: "Employees"
     };
+    const projectInfo = {
+      Riverside: {
+        name: "Riverside Office Build", budget: 350000, delivery: 5000,
+        start: "2026-12-07", end: "2027-01-29",
+        description: "Three-story office renovation including site work, foundation, electrical, interior finishes, and delivery.",
+        phases: [
+          ["Planning and site work", 5, "2026-12-07", 45000],
+          ["Construction", 30, "2026-12-14", 240000],
+          ["Finishes and handoff", 12, "2027-01-11", 65000]
+        ]
+      },
+      Warehouse: {
+        name: "Warehouse Renovation", budget: 185000, delivery: 3200,
+        start: "2026-12-14", end: "2027-03-05",
+        description: "Loading bay improvements, dock door replacement, and equipment inspection.",
+        phases: [
+          ["Loading bay preparation", 5, "2026-12-07", 28000],
+          ["Dock door replacement", 15, "2026-12-14", 112000],
+          ["Inspection and handoff", 5, "2027-02-22", 44800]
+        ]
+      },
+      Clinic: {
+        name: "Northside Clinic", budget: 520000, delivery: 8800,
+        start: "2027-01-04", end: "2027-06-18",
+        description: "Clinic room planning, imaging equipment coordination, and room preparation.",
+        phases: [
+          ["Room planning", 7, "2027-01-04", 72000],
+          ["Equipment ordering", 12, "2027-01-18", 235000],
+          ["Room preparation", 20, "2027-02-08", 204200]
+        ]
+      }
+    };
+    let selectedProject = "Riverside";
+
+    function phaseInputField(labelText, value, type, attributes = {}) {
+      const wrapper = document.createElement("div");
+      const label = document.createElement("label");
+      const input = document.createElement("input");
+      label.textContent = labelText;
+      input.type = type;
+      input.value = value;
+      Object.entries(attributes).forEach(([name, attributeValue]) => input.setAttribute(name, attributeValue));
+      wrapper.append(label, input);
+      return wrapper;
+    }
+
+    function renderProject(key) {
+      selectedProject = key;
+      const project = projectInfo[key];
+      const colorClass = `project-${key.toLowerCase()}`;
+      const projectLabel = key === "Riverside" ? "Riverside Office" : project.name;
+
+      document.getElementById("projectDetailsHeading").textContent = `Project details · ${projectLabel}`;
+      document.getElementById("taskListHeading").textContent = `${projectLabel} tasks`;
+      document.getElementById("ganttHeading").textContent = `${projectLabel} Gantt chart`;
+      document.getElementById("projectDisplayName").textContent = project.name;
+      document.getElementById("projectDisplayBudget").textContent = formatMoney(project.budget);
+      document.getElementById("projectDisplayDelivery").textContent = formatMoney(project.delivery);
+      document.getElementById("projectDisplayStart").textContent = formatDate(project.start);
+      document.getElementById("projectDisplayEnd").textContent = formatDate(project.end);
+      document.getElementById("projectDisplayDescription").textContent = project.description;
+      document.getElementById("projectName").value = project.name;
+      document.getElementById("projectBudget").value = project.budget;
+      document.getElementById("deliveryCost").value = project.delivery;
+      document.getElementById("projectStart").value = project.start;
+      document.getElementById("projectEnd").value = project.end;
+      document.getElementById("projectDescription").value = project.description;
+      const summaryCard = document.querySelector(`[data-project-summary="${key}"]`);
+      if (summaryCard) {
+        summaryCard.querySelector("h3").textContent = project.name;
+        const summaryLines = summaryCard.querySelectorAll("p");
+        summaryLines[0].textContent = `Budget: ${formatMoney(project.budget)}`;
+        summaryLines[1].textContent = `${formatDate(project.start)} – ${formatDate(project.end)}`;
+      }
+
+      const phaseDisplay = document.getElementById("phaseDisplayList");
+      phaseDisplay.replaceChildren(...project.phases.map((phase) => {
+        const row = document.createElement("div");
+        row.className = "phase-display-row";
+        [phase[0], `${phase[1]} workdays`, formatDate(phase[2]), `${formatMoney(phase[3])} estimate`].forEach((value) => {
+          const item = document.createElement("span");
+          item.textContent = value;
+          row.appendChild(item);
+        });
+        return row;
+      }));
+      const phaseRows = document.getElementById("phaseRows");
+      phaseRows.replaceChildren(...project.phases.map((phase) => {
+        const row = document.createElement("div");
+        row.className = "phase-row";
+        row.append(
+          phaseInputField("Phase name", phase[0], "text"),
+          phaseInputField("Duration (workdays)", phase[1], "number", { min: "0", step: "1" }),
+          phaseInputField("Start date", phase[2], "date"),
+          phaseInputField("Estimated cost (US$)", phase[3], "number", { min: "0", step: "100" })
+        );
+        const remove = document.createElement("button");
+        remove.className = "remove-row";
+        remove.type = "button";
+        remove.setAttribute("aria-label", "Remove phase");
+        remove.textContent = "×";
+        row.appendChild(remove);
+        return row;
+      }));
+
+      document.querySelectorAll(".task-display-card, .gantt-row").forEach((item) => {
+        item.classList.toggle("project-hidden", !item.classList.contains(colorClass));
+      });
+    }
 
     navButtons.forEach((button) => {
       button.addEventListener("click", () => {
@@ -834,17 +1272,275 @@
       button.addEventListener("click", () => {
         document.querySelectorAll(".project-button").forEach((item) => item.classList.remove("active"));
         button.classList.add("active");
-        pageTitle.textContent = button.textContent;
+        const projectKey = button.dataset.project;
+        pageTitle.textContent = projectKey === "Riverside" ? "Riverside Office" : projectInfo[projectKey].name;
+        renderProject(projectKey);
+        setProjectEdit(false);
+        taskEditorPanel.classList.remove("active");
+        taskEditorCard.style.display = "none";
+        activeTaskCard = null;
         navButtons.forEach((item) => item.classList.toggle("active", item.dataset.view === "projects"));
         mainViews.forEach((view) => view.classList.toggle("active", view.id === "projects"));
       });
     });
 
+    const projectDetails = document.getElementById("projectDetails");
+    const projectEditPanel = document.getElementById("projectEditPanel");
+    const projectEditButton = document.querySelector(".edit-toggle");
+    const taskEditorForm = document.querySelector(".task-edit-form");
+    const taskEditorPanel = document.querySelector(".task-edit-panel");
+    const taskEditorCard = document.createElement("div");
+    taskEditorCard.className = "card task-edit-card";
+    taskEditorCard.appendChild(taskEditorPanel);
+    document.getElementById("taskRows").appendChild(taskEditorCard);
+    let activeTaskCard = null;
+
+    function formatDate(value, options = { month: "short", day: "numeric", year: "numeric" }) {
+      if (!value) return "Not set";
+      const date = new Date(`${value}T12:00:00`);
+      return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-US", options);
+    }
+
+    function formatMoney(value) {
+      const amount = Number(value);
+      return Number.isFinite(amount)
+        ? `US$${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount)}`
+        : "Not set";
+    }
+
+    function setProjectEdit(open) {
+      projectDetails.classList.toggle("is-editing", open);
+      projectEditPanel.classList.toggle("active", open);
+      projectEditButton.textContent = open ? "Close editor" : "Edit project";
+    }
+
+    function renderTaskSubtasks(card) {
+      const list = taskEditorForm.querySelector(".subtask-list");
+      const names = (card.dataset.taskSubtasks || "").split("|").filter(Boolean);
+      list.replaceChildren(...names.map((name, index) => {
+        const row = document.createElement("div");
+        row.className = "subtask-row";
+        const nameField = document.createElement("div");
+        const nameLabel = document.createElement("label");
+        const nameInput = document.createElement("input");
+        nameLabel.textContent = "Subtask name";
+        nameInput.value = name;
+        nameField.append(nameLabel, nameInput);
+        const employeeField = document.createElement("div");
+        const employeeLabel = document.createElement("label");
+        const employeeSelect = document.createElement("select");
+        employeeLabel.textContent = "Assigned employee";
+        ["Maya Chen", "Leo Martinez", "Jordan Lee", "Samir Patel"].forEach((employee, employeeIndex) => {
+          const option = document.createElement("option");
+          option.value = employee;
+          option.textContent = employee;
+          option.selected = employeeIndex === index % 2;
+          employeeSelect.appendChild(option);
+        });
+        employeeField.append(employeeLabel, employeeSelect);
+        const remove = document.createElement("button");
+        remove.className = "remove-row";
+        remove.type = "button";
+        remove.setAttribute("aria-label", "Remove subtask");
+        remove.textContent = "×";
+        row.append(nameField, employeeField, remove);
+        return row;
+      }));
+    }
+
+    function openTaskEditor(card) {
+      activeTaskCard = card;
+      renderTaskSubtasks(card);
+      const values = {
+        name: card.dataset.taskName || "New task",
+        status: card.dataset.taskStatus || "To do",
+        priority: card.dataset.taskPriority || "Medium",
+        start: card.dataset.taskStart || "",
+        end: card.dataset.taskEnd || "",
+        hours: card.dataset.taskHours || "8",
+        dependency: card.dataset.taskDependency || "",
+        capability: card.dataset.taskCapability || "",
+        splitting: card.dataset.taskSplitting || "Split across employee-days",
+        updated: card.dataset.taskUpdated || ""
+      };
+      Object.entries(values).forEach(([name, value]) => {
+        const field = taskEditorForm.elements.namedItem(name);
+        if (field && field.tagName !== "SELECT") field.value = value;
+      });
+      taskEditorForm.elements.namedItem("assignees").querySelectorAll("option").forEach((option) => {
+        option.selected = (card.dataset.taskAssignees || "").split(",").map((name) => name.trim()).includes(option.value);
+      });
+      taskEditorForm.elements.namedItem("status").value = values.status;
+      taskEditorForm.elements.namedItem("priority").value = values.priority;
+      taskEditorForm.elements.namedItem("splitting").value = values.splitting;
+      taskEditorCard.style.display = "block";
+      taskEditorPanel.classList.add("active");
+      taskEditorCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function updateTaskDisplay(card, form) {
+      const oldName = card.dataset.taskName || "";
+      const name = form.elements.namedItem("name").value.trim() || "Untitled task";
+      const status = form.elements.namedItem("status").value;
+      const priority = form.elements.namedItem("priority").value;
+      const start = form.elements.namedItem("start").value;
+      const end = form.elements.namedItem("end").value;
+      const hours = form.elements.namedItem("hours").value;
+      const assignees = Array.from(form.elements.namedItem("assignees").selectedOptions).map((option) => option.value);
+      const dependency = form.elements.namedItem("dependency").value.trim() || "None";
+      const capability = form.elements.namedItem("capability").value.trim() || "Not specified";
+      const splitting = form.elements.namedItem("splitting").value;
+      const updated = form.elements.namedItem("updated").value;
+
+      card.dataset.taskName = name;
+      card.dataset.taskStatus = status;
+      card.dataset.taskPriority = priority;
+      card.dataset.taskStart = start;
+      card.dataset.taskEnd = end;
+      card.dataset.taskHours = hours;
+      card.dataset.taskAssignees = assignees.join(", ");
+      card.dataset.taskDependency = dependency;
+      card.dataset.taskCapability = capability;
+      card.dataset.taskSplitting = splitting;
+      card.dataset.taskUpdated = updated;
+
+      card.querySelector("h3").textContent = name;
+      const badge = card.querySelector(".status");
+      badge.textContent = status;
+      badge.classList.remove("done", "todo");
+      if (status === "Done") badge.classList.add("done");
+      if (status === "To do") badge.classList.add("todo");
+      const values = card.querySelectorAll(".display-grid .display-value strong");
+      values[0].textContent = priority;
+      values[1].textContent = `${formatDate(start, { month: "short", day: "numeric" })}–${formatDate(end, { month: "short", day: "numeric", year: "numeric" })}`;
+      values[2].textContent = `${hours || 0} hours`;
+      values[3].textContent = assignees.join(", ") || "Unassigned";
+      values[4].textContent = dependency;
+      values[5].textContent = splitting;
+      const note = card.querySelector("p");
+      if (note) note.textContent = `Required capability: ${capability} · Updated ${formatDate(updated)}`;
+
+      document.querySelectorAll(".project-task-row").forEach((row) => {
+        if (row.children[1]?.textContent.trim() !== oldName && row.children[1]?.textContent.trim() !== name) return;
+        row.children[1].textContent = name;
+        const summaryBadge = row.children[2].querySelector(".status");
+        if (summaryBadge) {
+          summaryBadge.textContent = status;
+          summaryBadge.classList.remove("done", "todo");
+          if (status === "Done") summaryBadge.classList.add("done");
+          if (status === "To do") summaryBadge.classList.add("todo");
+        }
+        row.children[3].textContent = priority;
+        row.children[4].textContent = formatDate(end);
+        row.children[5].textContent = assignees.join(", ") || "Unassigned";
+      });
+      card.dataset.originalName = name;
+    }
+
+    function updateEmployeeDisplay(card, form) {
+      const name = form.elements.namedItem("name").value.trim() || "New employee";
+      const wage = form.elements.namedItem("wage").value;
+      const experience = form.elements.namedItem("experience").value;
+      const available = form.elements.namedItem("available").value;
+      const scheduled = form.elements.namedItem("scheduled").value;
+      const actual = form.elements.namedItem("actual").value;
+      const capabilities = Array.from(card.querySelectorAll(".capability-editor input"))
+        .map((input) => input.value.trim()).filter(Boolean);
+
+      card.dataset.employeeName = name;
+      card.querySelector("h3").textContent = name;
+      card.querySelector("header .status").textContent = `${experience} experience`;
+      const values = card.querySelectorAll(".employee-display .display-value strong");
+      values[0].textContent = `${formatMoney(wage)}/hour`;
+      values[1].textContent = `${available || 0} hours/week`;
+      values[2].textContent = `${scheduled || 0} / ${actual || 0} hours this week`;
+      const tags = card.querySelector(".capability-tags");
+      tags.replaceChildren(...capabilities.map((capability) => {
+        const tag = document.createElement("span");
+        tag.className = "capability-tag";
+        tag.textContent = capability;
+        return tag;
+      }));
+      showToast(`${name} details updated in this mockup`);
+    }
+
     document.addEventListener("click", (event) => {
-      const button = event.target.closest(".remove-row");
+      const button = event.target.closest("button");
       if (!button) return;
-      const row = button.closest(".phase-row, .subtask-row, .employee-row");
-      if (row) row.remove();
+
+      if (button.matches(".remove-row")) {
+        button.closest(".phase-row, .subtask-row, .employee-row, .capability-row")?.remove();
+      }
+
+      if (button.matches(".edit-toggle")) setProjectEdit(true);
+      if (button.matches(".cancel-edit")) setProjectEdit(false);
+
+      if (button.matches(".edit-task")) openTaskEditor(button.closest(".task-display-card"));
+      if (button.matches(".cancel-task-edit")) {
+        taskEditorPanel.classList.remove("active");
+        taskEditorCard.style.display = "none";
+        activeTaskCard = null;
+      }
+
+      if (button.matches(".edit-employee")) button.closest(".employee-card").classList.add("is-editing");
+      if (button.matches(".cancel-employee-edit")) button.closest(".employee-card").classList.remove("is-editing");
+
+      if (button.matches(".add-capability")) {
+        const row = document.createElement("div");
+        row.className = "capability-row";
+        row.innerHTML = '<input aria-label="Capability"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button>';
+        button.previousElementSibling.appendChild(row);
+        row.querySelector("input").focus();
+      }
+
+      if (button.matches(".add-subtask")) {
+        const row = document.createElement("div");
+        row.className = "subtask-row";
+        row.innerHTML = '<div><label>Subtask name</label><input placeholder="Subtask name"></div><div><label>Assigned employee</label><select><option>Maya Chen</option><option>Leo Martinez</option><option>Jordan Lee</option><option>Samir Patel</option></select></div><button class="remove-row" type="button" aria-label="Remove subtask">&times;</button>';
+        button.previousElementSibling.appendChild(row);
+      }
+    });
+
+    document.getElementById("projectEditForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const readValue = (id) => document.getElementById(id).value;
+      projectInfo[selectedProject] = {
+        ...projectInfo[selectedProject],
+        name: readValue("projectName"),
+        budget: readValue("projectBudget"),
+        delivery: readValue("deliveryCost"),
+        start: readValue("projectStart"),
+        end: readValue("projectEnd"),
+        description: readValue("projectDescription"),
+        phases: Array.from(document.querySelectorAll("#phaseRows .phase-row")).map((row) => {
+          const inputs = row.querySelectorAll("input");
+          return [inputs[0].value, inputs[1].value, inputs[2].value, inputs[3].value];
+        })
+      };
+      renderProject(selectedProject);
+      pageTitle.textContent = selectedProject === "Riverside" ? "Riverside Office" : projectInfo[selectedProject].name;
+      setProjectEdit(false);
+      showToast("Project details updated in this mockup");
+    });
+
+    taskEditorForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (!activeTaskCard) return;
+      updateTaskDisplay(activeTaskCard, taskEditorForm);
+      taskEditorPanel.classList.remove("active");
+      taskEditorCard.style.display = "none";
+      activeTaskCard = null;
+      showToast("Task details updated in this mockup");
+    });
+
+    document.addEventListener("submit", (event) => {
+      if (!event.target.matches(".employee-edit-form")) return;
+      event.preventDefault();
+      const form = event.target;
+      const card = form.closest(".employee-card");
+      updateEmployeeDisplay(card, form);
+      card.classList.remove("is-editing");
     });
 
     document.getElementById("addPhase").addEventListener("click", () => {
@@ -861,21 +1557,54 @@
     });
 
     document.getElementById("addTask").addEventListener("click", () => {
-      showToast("Use the task form template to enter a new task");
+      const template = document.querySelector(".task-display-card");
+      const card = template.cloneNode(true);
+      card.classList.remove("project-riverside", "project-warehouse", "project-clinic", "project-hidden");
+      card.classList.add(`project-${selectedProject.toLowerCase()}`);
+      card.dataset.taskName = "New task";
+      card.dataset.taskStatus = "To do";
+      card.dataset.taskPriority = "Medium";
+      card.dataset.taskStart = "";
+      card.dataset.taskEnd = "";
+      card.dataset.taskHours = "8";
+      card.dataset.taskAssignees = "";
+      card.dataset.taskDependency = "";
+      card.dataset.taskCapability = "";
+      card.dataset.taskSplitting = "Split across employee-days";
+      card.dataset.taskUpdated = "";
+      card.dataset.originalName = "";
+      card.querySelector(".task-edit-panel")?.remove();
+      card.querySelector("h3").textContent = "New task";
+      card.querySelector(".status").textContent = "To do";
+      card.querySelector(".status").classList.add("todo");
+      card.querySelectorAll(".display-grid .display-value strong").forEach((value, index) => {
+        value.textContent = ["Medium", "Dates not set", "8 hours", "Unassigned", "None", "Split across employee-days"][index];
+      });
+      document.getElementById("taskRows").insertBefore(card, document.querySelector("#taskRows .help"));
+      openTaskEditor(card);
     });
 
     document.getElementById("addEmployee").addEventListener("click", () => {
-      const row = document.createElement("div");
-      row.className = "employee-row";
-      row.innerHTML = `
-        <div><label>Name</label><input value="New Employee" placeholder="Employee name"></div>
-        <div><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input type="number" min="0" step="0.01" value="25"></div>
-        <div><label>Experience</label><select><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
-        <div><label>Available <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="40"></div>
-        <div><label>Actual <span class="unit-label">(hours/week)</span></label><input type="number" min="0" max="168" step="0.5" value="0"></div>
-        <button class="remove-row" type="button" aria-label="Remove employee">&times;</button>`;
-      document.getElementById("employeeRows").appendChild(row);
-      showToast("New employee row added");
+      const template = document.querySelector(".employee-card");
+      const card = template.cloneNode(true);
+      card.dataset.employeeName = "New Employee";
+      card.querySelector("h3").textContent = "New Employee";
+      const form = card.querySelector(".employee-edit-form");
+      form.elements.namedItem("name").value = "New Employee";
+      form.elements.namedItem("wage").value = "25";
+      form.elements.namedItem("experience").value = "Entry";
+      form.elements.namedItem("available").value = "40";
+      form.elements.namedItem("scheduled").value = "0";
+      form.elements.namedItem("actual").value = "0";
+      card.querySelector(".employee-display .display-value strong").textContent = "US$25/hour";
+      card.querySelectorAll(".employee-display .display-value strong")[1].textContent = "40 hours/week";
+      card.querySelectorAll(".employee-display .display-value strong")[2].textContent = "0 / 0 hours this week";
+      card.querySelector("header .status").textContent = "Entry experience";
+      card.querySelector(".capability-tags").replaceChildren();
+      card.querySelector(".capability-editor").innerHTML = '<div class="capability-row"><input placeholder="Enter capability"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div>';
+      document.getElementById("employeeCards").appendChild(card);
+      card.classList.add("is-editing");
+      card.scrollIntoView({ behavior: "smooth", block: "center" });
     });
   </script>
 </body>

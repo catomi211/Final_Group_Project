@@ -82,3 +82,7 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Build Stage 1 as a single-file `index.html` app mockup showing every spec input with realistic placeholder values, without calculations.
 - **Changed:** Added a responsive plain HTML/CSS/JavaScript mockup with summary, project, task, calendar, timeline, and employee views and interactive navigation.
 - **Worked:** The mockup loaded successfully over a local HTTP server. Browser checks confirmed the Summary, Projects, Task list, Employee list, and Employee details views. The Stage 1 mockup includes no scheduling or cost calculations.
+- **Entered by:** Brittney Simagna
+- **Asked:** Combine projects on Summary, color-code project tasks, make project/task/employee details display-first with edit controls, improve the timeline to a Gantt chart, and show employee capabilities as separate entries.
+- **Changed:** Updated `index.html` with a cross-project snapshot and task list, project-colored tasks, editable project/task/employee details, a wider project-selectable Gantt view, and individually entered employee capabilities. Fixed project-view HTML nesting and kept edited currency values formatted as `US$`.
+- **Worked:** Yes. Browser checks confirmed all three main views and project subtabs display correctly, project task filtering works, project/task/employee edits save, and no browser errors occur. The spec's eight scheduling and cost validation cases cannot run because this Stage 1 mockup intentionally has no calculation logic.
