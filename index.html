@@ -21,7 +21,12 @@
       --shadow: 0 5px 18px rgba(24, 50, 74, .08);
     }
 
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+      overflow-wrap: normal;
+      word-break: normal;
+      hyphens: none;
+    }
 
     body {
       margin: 0;
@@ -394,7 +399,7 @@
     }
 
     .summary-task-table th, .summary-task-table td {
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
       white-space: normal;
     }
 
@@ -525,7 +530,7 @@
       color: var(--ink);
       font-size: 10px;
       line-height: 1.25;
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
     }
 
     .summary-gantt {
@@ -553,7 +558,7 @@
       font-size: 11px;
       font-weight: 800;
       text-align: center;
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
     }
 
     .summary-gantt-row {
@@ -562,7 +567,7 @@
     }
 
     .summary-gantt-label {
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
       font-size: 12px;
       font-weight: 700;
     }
@@ -609,6 +614,57 @@
       gap: 10px;
     }
 
+    .past-due-panel {
+      margin-top: 16px;
+      border: 1px solid #f0c4c8;
+      border-radius: 10px;
+      background: #fffafa;
+      padding: 14px;
+    }
+
+    .past-due-panel h3 {
+      margin: 0 0 10px;
+      color: var(--danger);
+      font-size: 15px;
+    }
+
+    .past-due-items {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .past-due-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      border-left: 4px solid var(--project-color, var(--danger));
+      border-radius: 6px;
+      background: #fff;
+      padding: 10px 12px;
+    }
+
+    .past-due-item strong,
+    .past-due-item span {
+      display: block;
+    }
+
+    .past-due-item span {
+      margin-top: 3px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .past-due-date {
+      flex: 0 0 auto;
+      color: var(--danger) !important;
+      font-weight: 700;
+      text-align: right;
+    }
+
     .task-project-label {
       display: inline-flex;
       align-items: center;
@@ -643,7 +699,14 @@
     }
 
     .display-value strong {
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
+    }
+
+    .task-display-card .display-grid { gap: 8px; }
+    .task-display-card .display-value { padding: 8px; }
+    .task-display-card .display-value span {
+      margin-bottom: 3px;
+      font-size: 11px;
     }
 
     .phase-display-list, .employee-cards {
@@ -836,7 +899,7 @@
       border-bottom: 1px solid var(--line);
       padding: 12px 10px;
       text-align: left;
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
     }
 
     th {
@@ -1042,6 +1105,15 @@
 
               <div class="card span-12">
                 <div class="card-header">
+                  <h3>Past-due tasks across all projects <span id="summaryPastDueCount"></span></h3>
+                </div>
+                <div class="card-body">
+                  <div id="summaryPastDueList" aria-live="polite"></div>
+                </div>
+              </div>
+
+              <div class="card span-12">
+                <div class="card-header">
                   <h3>All-project calendar</h3>
                   <div class="calendar-controls" aria-label="Calendar month controls">
                     <button class="btn secondary" type="button" data-calendar-shift="-1" data-calendar-target="summary" aria-label="Previous month">&lt;</button>
@@ -1233,7 +1305,7 @@
                             <div class="field quarter"><label>Start date</label><input name="start" type="date" value="2026-12-07"></div>
                             <div class="field quarter"><label>End date</label><input name="end" type="date" value="2026-12-08"></div>
                             <div class="field quarter"><label>Labor requirement <span class="unit-label">(hours)</span></label><input name="hours" type="number" min="0" step="0.5" value="12"></div>
-                            <div class="field"><label>Assigned employees</label><select name="assignees" multiple size="3"><option selected>Maya Chen</option><option selected>Leo Martinez</option><option>Jordan Lee</option><option>Samir Patel</option></select></div>
+                            <div class="field"><label>Assigned employees <span class="unit-label">(select all that apply)</span></label><select name="assignees" multiple size="4"><option selected>Maya Chen</option><option selected>Leo Martinez</option><option>Jordan Lee</option><option>Samir Patel</option></select></div>
                             <div class="field"><label>Dependencies</label><input name="dependency" value="Site survey" placeholder="Task names"></div>
                             <div class="field"><label>Required capability</label><input name="capability" value="Project coordination"></div>
                             <div class="field"><label>Permitted task splitting</label><select name="splitting"><option selected>Split across employee-days</option><option>Keep on one employee</option><option>Do not split within a day</option></select></div>
@@ -1287,6 +1359,10 @@
                       <p>Required capability: Project coordination · Updated Dec 11, 2026</p>
                     </article>
                     <p class="help">Project task details are shown read-only by default. Select Edit task to change an entry.</p>
+                    <section class="past-due-panel" aria-labelledby="projectPastDueHeading">
+                      <h3 id="projectPastDueHeading">Past-due tasks in this project <span id="projectPastDueCount"></span></h3>
+                      <div id="projectPastDueList" aria-live="polite"></div>
+                    </section>
                   </div>
                 </div>
               </div>
@@ -1533,6 +1609,7 @@
         item.classList.toggle("project-hidden", !item.classList.contains(colorClass));
       });
       updateTaskGroupCounts();
+      renderPastDueTasks();
       renderMonthCalendar("project", key);
     }
 
@@ -1793,7 +1870,7 @@
       header.className = "summary-gantt-header";
       const taskHeading = document.createElement("strong");
       taskHeading.className = "summary-gantt-label";
-      taskHeading.textContent = "Task · assigned employees";
+      taskHeading.textContent = "Task";
       const months = document.createElement("div");
       months.className = "summary-gantt-months";
       buckets.forEach((bucket) => {
@@ -1817,7 +1894,7 @@
         row.className = `summary-gantt-row${project ? ` project-${project}` : ""}`;
         const label = document.createElement("span");
         label.className = "summary-gantt-label";
-        label.textContent = `${card.dataset.taskName} · ${card.dataset.taskAssignees || "Unassigned"}`;
+        label.textContent = card.dataset.taskName;
         const track = document.createElement("div");
         track.className = "summary-gantt-track";
         track.style.gridTemplateColumns = `repeat(${buckets.length}, minmax(0, 1fr))`;
@@ -1893,6 +1970,13 @@
       container.append(...cards);
     }
 
+    function updateEmployeeSortOrderLabels() {
+      const sortByName = document.getElementById("employeeSort").value === "name";
+      const options = document.getElementById("employeeSortOrder").options;
+      options[0].textContent = sortByName ? "A to Z" : "Least to greatest";
+      options[1].textContent = sortByName ? "Z to A" : "Greatest to least";
+    }
+
     function renderTeamWorkload() {
       const workload = document.getElementById("teamWorkload");
       workload.replaceChildren();
@@ -1941,6 +2025,56 @@
         item.append(heading, chartRow, actualLabel);
         workload.appendChild(item);
       });
+    }
+
+    function renderPastDueList(container, tasks, includeProjectName) {
+      container.replaceChildren();
+      if (!tasks.length) {
+        const emptyState = document.createElement("p");
+        emptyState.className = "help";
+        emptyState.textContent = "No past-due tasks.";
+        container.appendChild(emptyState);
+        return;
+      }
+
+      const list = document.createElement("ul");
+      list.className = "past-due-items";
+      tasks.forEach((card) => {
+        const projectKey = ["Riverside", "Warehouse", "Clinic"]
+          .find((key) => card.classList.contains(`project-${key.toLowerCase()}`));
+        const item = document.createElement("li");
+        item.className = `past-due-item${projectKey ? ` project-${projectKey.toLowerCase()}` : ""}`;
+        const details = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = card.dataset.taskName;
+        const meta = document.createElement("span");
+        meta.textContent = includeProjectName && projectKey
+          ? `${projectInfo[projectKey].name} · ${card.dataset.taskStatus}`
+          : card.dataset.taskStatus;
+        const dueDate = document.createElement("span");
+        dueDate.className = "past-due-date";
+        dueDate.textContent = `Due ${formatDate(card.dataset.taskEnd)}`;
+        details.append(name, meta);
+        item.append(details, dueDate);
+        list.appendChild(item);
+      });
+      container.appendChild(list);
+    }
+
+    function renderPastDueTasks() {
+      const today = calendarDateKey(new Date());
+      const tasks = Array.from(document.querySelectorAll(".task-display-card"))
+        .filter((card) => card.dataset.taskEnd
+          && card.dataset.taskEnd < today
+          && card.dataset.taskStatus !== "Done")
+        .sort((a, b) => a.dataset.taskEnd.localeCompare(b.dataset.taskEnd));
+      const projectTasks = tasks.filter((card) => card.classList.contains(`project-${selectedProject.toLowerCase()}`));
+      document.getElementById("summaryPastDueCount").textContent =
+        `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`;
+      document.getElementById("projectPastDueCount").textContent =
+        `${projectTasks.length} ${projectTasks.length === 1 ? "task" : "tasks"}`;
+      renderPastDueList(document.getElementById("summaryPastDueList"), tasks, true);
+      renderPastDueList(document.getElementById("projectPastDueList"), projectTasks, false);
     }
 
     function formatMoney(value) {
@@ -2079,6 +2213,7 @@
       moveTaskCardToGroup(card, status);
       updateTaskGroupCounts();
       sortSummaryTasks(document.getElementById("summaryTaskSort").value);
+      renderPastDueTasks();
       renderSummaryGantt();
       renderMonthCalendar("summary");
       renderMonthCalendar("project", selectedProject);
@@ -2199,7 +2334,10 @@
     document.getElementById("summaryTaskSortOrder").addEventListener("change", () => {
       sortSummaryTasks(document.getElementById("summaryTaskSort").value);
     });
-    document.getElementById("employeeSort").addEventListener("change", sortEmployeeCards);
+    document.getElementById("employeeSort").addEventListener("change", () => {
+      updateEmployeeSortOrderLabels();
+      sortEmployeeCards();
+    });
     document.getElementById("employeeSortOrder").addEventListener("change", sortEmployeeCards);
     document.getElementById("summaryGanttRange").addEventListener("change", (event) => {
       renderSummaryGantt(event.currentTarget.value);
@@ -2282,6 +2420,7 @@
     });
 
     sortSummaryTasks("due");
+    updateEmployeeSortOrderLabels();
     sortEmployeeCards();
     renderTeamWorkload();
     renderMonthCalendar("summary");

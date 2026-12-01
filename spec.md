@@ -6,7 +6,7 @@ The purpose of our scheduling web app is to help employers schedule large scale 
 ## Inputs
 - Employee name, experience level, capabilities, available hours, hourly wage, and actual hours worked for each selected week
 - Project name, start and end dates, project phases and their durations, estimated cost for each phase, and predetermined project budget
-- Task status, priority, start and end dates, labor-hour requirements, dependencies, subtasks, assigned employees, and task-splitting settings
+- Task status, priority, start and end dates, labor-hour requirements, dependencies, subtasks, one or more assigned employees, and task-splitting settings
 - Add a user manual to ensure inputs are compatible.
 - Every value the user can enter or change, with units, reasonable ranges,
 and the control used to enter it (number box, slider, dropdown, button).
@@ -24,14 +24,14 @@ and the control used to enter it (number box, slider, dropdown, button).
 - Show assigned employee hours, task and project dates, labor cost, delivery cost, and total project cost. Label displayed numbers with their units.
 
 ## Outputs
-- **Summary:** Show tasks updated during the previous 7 days and tasks due during the next 7 days. Include a task-status graph for done, in-progress, and to-do tasks; task-completion graphs for the current day and week; a priority breakdown of tasks still to be done; and a table of important tasks that could affect project completion.
+- **Summary:** Show past-due tasks, tasks updated during the previous 7 days, and tasks due during the next 7 days. Include a task-status graph for done, in-progress, and to-do tasks; task-completion graphs for the current day and week; a priority breakdown of tasks still to be done; and a table of important tasks that could affect project completion.
 - **Project and task breakdown:** Show projects, tasks, and subtasks with assigned employees.
 - **Project schedule:** Show a Gantt chart with each task's name, assigned employees, start date, finish date, duration in workdays, and dependencies. Distinguish completed, in-progress, and upcoming tasks. Show the project start date and projected finish date using the work calendar defined in Calculations.
 - **Daily and calendar views:** Let users view tasks in a daily view, calendar, or grouped by assigned employee.
 - **Employee workload:** Show each employee's assigned hours by task and total assigned hours. Compare actual hours worked with scheduled hours for the selected week, and flag assignments that exceed employee availability or the 8-hour workday limit.
 - **Cost summary and budget:** Show labor cost, delivery cost, and total project cost separately. Show entered phase cost estimates separately from the calculated project total, and compare the calculated project cost with the predetermined budget.
 - **Adjustments:** Let users adjust tasks and employee assignments from the summary. When users request schedule adjustments, show feasible alternatives and their effects on project finish date, employee hours, and total cost; identify changed assumptions.
-- **Project tabs:** Provide a separate tab for each project, with subtabs for its task list, a calendar of task start and end dates, and a Gantt chart.
+- **Project tabs:** Provide a separate tab for each project, with subtabs for its task list (including a past-due task list), a calendar of task start and end dates, and a Gantt chart.
 - **Employees tab:** Let users add and open a tab for each employee, showing the employee's name, hourly wage, experience level, capabilities, and actual and scheduled hours for the selected week.
 - **Downloads:** Let users download the schedule and cost summary as a spreadsheet-friendly table, and download or print the Gantt chart.
 - **Units and dates:** Label every displayed number with its unit, such as hours, workdays, or dollars. Display dates consistently and identify the applicable work calendar.
@@ -39,7 +39,7 @@ and the control used to enter it (number box, slider, dropdown, button).
 
 ## Look and feel
 - Use blue and green accents, readable text, and clear labels; do not rely on color alone to communicate task status or priority.
-- Open to a summary dashboard with recent changes, upcoming due dates, status and priority graphs, project and task assignments, team workload, and budget information.
+- Open to a summary dashboard with past-due tasks, recent changes, upcoming due dates, status and priority graphs, project and task assignments, team workload, and budget information.
 - Keep project tabs and their task-list, calendar, and timeline subtabs distinct and easy to navigate. Provide a separate Employees tab with an individual tab for each employee.
 - Make task and employee-assignment adjustments easy to find from the summary page.
 - Keep the dashboard, graphs, project views, and employee information readable on phones by adapting the layout to smaller screens.
@@ -51,7 +51,8 @@ The following design questions remain unresolved:
 - **Scheduling availability:** Inputs describe employee available hours for a selected week, while calculations enforce daily limits. Define daily availability, how weekly totals constrain it, whether employees can work on multiple tasks in a day, and how to select among schedules with the same earliest finish date.
 - Clarify that 8 hours is the max per day
 
-- **Task splitting and dependencies:** Define permitted split sizes, whether a task can be assigned to multiple employees at once, and the dependency rules. Specify how dependency cycles and unschedulable tasks are reported.
+- **Task splitting and dependencies:** Define permitted split sizes and dependency rules. Specify how dependency cycles and unschedulable tasks are reported.
+- Tasks may be assigned to more than one employee.
 - When user inputs task, ask for specifications on if it can be split up
 
 - **Cost model:** Add delivery costs to the inputs. Clarify whether budget comparisons use scheduled or actual labor hours, how phase estimates relate to the calculated total, and the currency and rounding rules.
@@ -98,8 +99,8 @@ The following hand-worked cases define exact inputs and expected outputs.
 1. **Inputs and project data:** Define project, phase, task, subtask, and employee records. Build forms for project dates, phase durations and cost estimates, predetermined budgets, employee details and weekly hours, task priorities and status, dependencies, assignments, and task-splitting settings. Include input guidance and the interactive date calendar.
 2. **Scheduling engine:** Implement the weekday and federal-holiday work calendar, employee availability and capability checks, task splitting, dependency handling, earliest-finish scheduling, and conflict reporting. Validate labor-hour totals, dependencies, holiday handling, and availability.
 3. **Cost and budget monitoring:** Calculate labor and delivery costs, display phase estimates separately, and compare project cost with the user-entered budget. Do not create or change budgets or approve expenses. Validate cost totals and budget comparisons.
-4. **Project workspaces:** Build project tabs with task lists, daily and calendar views, Gantt timelines, employee-grouped schedules, task editing, and schedule downloads. Verify that task details are consistent across views and exports.
-5. **Dashboard and employee workload:** Build the summary page, recent and upcoming task lists, status and priority graphs, important-task list, employee profiles, weekly actual-versus-scheduled hours, workload monitors, and dashboard task and assignment editing.
+4. **Project workspaces:** Build project tabs with task lists and past-due task lists, daily and calendar views, Gantt timelines, employee-grouped schedules, task editing, and schedule downloads. Verify that task details are consistent across views and exports.
+5. **Dashboard and employee workload:** Build the summary page, past-due, recent, and upcoming task lists, status and priority graphs, important-task list, employee profiles, weekly actual-versus-scheduled hours, workload monitors, and dashboard task and assignment editing.
 6. **Integration and final validation:** Run all eight validation cases. Complete the user manual, missing-input and conflict messages, units and date formatting, accessible status and priority indicators, and responsive phone layouts.
 
 ## Team Workflow
