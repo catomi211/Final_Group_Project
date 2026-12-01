@@ -362,6 +362,201 @@
       font-size: 12px;
     }
 
+    .sort-control, .card-header-actions, .calendar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sort-control {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .sort-control select {
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      padding: 6px 10px;
+      font: inherit;
+    }
+
+    .summary-task-table {
+      table-layout: fixed;
+    }
+
+    .summary-task-table th, .summary-task-table td {
+      overflow-wrap: anywhere;
+      white-space: normal;
+    }
+
+    .summary-task-table th:first-child { width: 18%; }
+    .summary-task-table th:nth-child(2) { width: 22%; }
+    .summary-task-table th:nth-child(3),
+    .summary-task-table th:nth-child(4) { width: 12%; }
+    .summary-task-table th:nth-child(5) { width: 16%; }
+    .summary-task-table th:nth-child(6) { width: 20%; }
+
+    .team-workload-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .team-workload-card {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--canvas);
+      padding: 14px;
+    }
+
+    .team-workload-card strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .team-workload-card span {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .month-calendar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .calendar-weekday {
+      padding: 8px 4px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .calendar-day {
+      min-width: 0;
+      min-height: 112px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 7px;
+    }
+
+    .calendar-day.other-month {
+      background: var(--canvas);
+      color: #8a98a6;
+    }
+
+    .calendar-day-number {
+      display: block;
+      margin-bottom: 5px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .calendar-event {
+      display: block;
+      overflow: hidden;
+      margin-top: 4px;
+      border-left: 3px solid var(--project-color);
+      border-radius: 4px;
+      background: #edf4fb;
+      padding: 3px 4px;
+      color: var(--ink);
+      font-size: 10px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+
+    .summary-gantt {
+      display: grid;
+      gap: 4px;
+    }
+
+    .summary-gantt-header, .summary-gantt-row {
+      display: grid;
+      grid-template-columns: minmax(150px, 1.2fr) minmax(0, 4fr);
+      gap: 10px;
+      align-items: center;
+    }
+
+    .summary-gantt-months, .summary-gantt-track {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+    }
+
+    .summary-gantt-months span {
+      padding: 8px 2px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      text-align: center;
+    }
+
+    .summary-gantt-row {
+      min-height: 36px;
+      border-bottom: 1px solid #edf1f5;
+    }
+
+    .summary-gantt-label {
+      overflow-wrap: anywhere;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .summary-gantt-track {
+      min-height: 30px;
+      align-items: center;
+      background: repeating-linear-gradient(
+        to right,
+        transparent 0,
+        transparent calc(14.2857% - 1px),
+        #e7edf3 calc(14.2857% - 1px),
+        #e7edf3 14.2857%
+      );
+    }
+
+    .summary-gantt-bar {
+      min-width: 0;
+      overflow: hidden;
+      border-radius: 6px;
+      background: var(--project-color);
+      padding: 5px 7px;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 750;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .task-groups {
+      display: grid;
+      gap: 18px;
+    }
+
+    .task-group {
+      display: grid;
+      gap: 10px;
+    }
+
+    .task-group h3 {
+      margin: 0;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+      font-size: 15px;
+    }
+
+    .task-group-cards {
+      display: grid;
+      gap: 10px;
+    }
+
     .task-project-label {
       display: inline-flex;
       align-items: center;
@@ -486,7 +681,7 @@
     }
 
     .employee-cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .employee-card {
@@ -575,10 +770,6 @@
       margin-top: 14px;
     }
 
-    .table-wrap {
-      overflow-x: auto;
-    }
-
     table {
       width: 100%;
       border-collapse: collapse;
@@ -589,7 +780,7 @@
       border-bottom: 1px solid var(--line);
       padding: 12px 10px;
       text-align: left;
-      white-space: nowrap;
+      overflow-wrap: anywhere;
     }
 
     th {
@@ -651,28 +842,6 @@
       margin: 0;
     }
 
-    .calendar-preview {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-    }
-
-    .calendar-day {
-      min-height: 54px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: #fff;
-      padding: 8px;
-      color: var(--muted);
-    }
-
-    .calendar-day.busy {
-      border-color: #b6d0ea;
-      background: #edf4fb;
-      color: var(--blue-dark);
-      font-weight: 700;
-    }
-
     .help {
       margin: 6px 0 0;
       color: var(--muted);
@@ -723,9 +892,16 @@
       .content { width: calc(100% - 28px); }
       .span-8, .span-6, .span-4 { grid-column: span 12; }
       .summary-metrics { grid-template-columns: repeat(2, 1fr); }
+      .team-workload-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .project-summary-grid { grid-template-columns: 1fr; }
       .employee-cards { grid-template-columns: 1fr; }
       .display-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .summary-gantt-header, .summary-gantt-row { grid-template-columns: minmax(90px, 1fr) minmax(0, 3fr); gap: 6px; }
+      .summary-gantt-months span { font-size: 9px; }
+      .calendar-day { min-height: 82px; padding: 4px; }
+      .calendar-event { font-size: 9px; }
+      .card-header-actions { flex-wrap: wrap; justify-content: flex-end; }
+      .sort-control { flex-wrap: wrap; }
     }
 
     @media (max-width: 620px) {
@@ -806,12 +982,45 @@
                 </div>
               </div>
 
-              <div class="card span-8">
-                <div class="card-header"><h3>Tasks across all projects</h3></div>
-                <div class="card-body table-wrap">
-                  <table>
+              <div class="card span-12">
+                <div class="card-header">
+                  <h3>All-project calendar</h3>
+                  <div class="calendar-controls" aria-label="Calendar month controls">
+                    <button class="btn secondary" type="button" data-calendar-shift="-1" data-calendar-target="summary" aria-label="Previous month">&lt;</button>
+                    <strong id="summaryCalendarTitle">December 2026</strong>
+                    <button class="btn secondary" type="button" data-calendar-shift="1" data-calendar-target="summary" aria-label="Next month">&gt;</button>
+                  </div>
+                </div>
+                <div class="card-body">
+                  <div class="month-calendar" id="summaryCalendar" aria-label="All-project calendar"></div>
+                </div>
+              </div>
+
+              <div class="card span-12">
+                <div class="card-header"><h3>All-project Gantt chart</h3></div>
+                <div class="card-body">
+                  <div class="summary-gantt" id="summaryGantt" aria-label="Gantt chart across all projects"></div>
+                </div>
+              </div>
+
+              <div class="card span-12">
+                <div class="card-header">
+                  <h3>Tasks across all projects</h3>
+                  <label class="sort-control" for="summaryTaskSort">Sort by
+                    <select id="summaryTaskSort">
+                      <option value="due">Due date</option>
+                      <option value="status">Status</option>
+                      <option value="priority">Priority</option>
+                      <option value="project">Project</option>
+                      <option value="task">Task</option>
+                      <option value="assigned">Employee</option>
+                    </select>
+                  </label>
+                </div>
+                <div class="card-body">
+                  <table class="summary-task-table" id="summaryTaskTable">
                     <thead><tr><th>Project</th><th>Task</th><th>Status</th><th>Priority</th><th>Due</th><th>Assigned</th></tr></thead>
-                    <tbody>
+                    <tbody id="summaryTaskRows">
                       <tr class="project-task-row project-riverside"><td><span class="task-project-label project-color">Riverside Office</span></td><td>Site survey</td><td><span class="status done">Done</span></td><td>High</td><td>Dec 10, 2026</td><td>Maya Chen</td></tr>
                       <tr class="project-task-row project-riverside"><td><span class="task-project-label project-color">Riverside Office</span></td><td>Foundation layout</td><td><span class="status">In progress</span></td><td>Medium</td><td>Dec 14, 2026</td><td>Leo Martinez</td></tr>
                       <tr class="project-task-row project-riverside"><td><span class="task-project-label project-color">Riverside Office</span></td><td>Electrical rough-in</td><td><span class="status todo">To do</span></td><td>High</td><td>Dec 20, 2026</td><td>Jordan Lee</td></tr>
@@ -824,12 +1033,13 @@
                 </div>
               </div>
 
-              <div class="card span-4">
+              <div class="card span-12">
                 <div class="card-header"><h3>Team workload</h3></div>
-                <div class="card-body">
-                  <div class="metric"><span>Maya Chen</span><strong>32 / 40 h</strong></div>
-                  <div class="metric" style="margin-top:8px"><span>Leo Martinez</span><strong>36 / 40 h</strong></div>
-                  <div class="metric" style="margin-top:8px"><span>Jordan Lee</span><strong>28 / 32 h</strong></div>
+                <div class="card-body team-workload-grid">
+                  <div class="team-workload-card"><strong>Maya Chen</strong><span>Scheduled: 32 hours · Actual: 32 hours · Available: 40 hours</span></div>
+                  <div class="team-workload-card"><strong>Leo Martinez</strong><span>Scheduled: 36 hours · Actual: 36 hours · Available: 40 hours</span></div>
+                  <div class="team-workload-card"><strong>Jordan Lee</strong><span>Scheduled: 28 hours · Actual: 28 hours · Available: 32 hours</span></div>
+                  <div class="team-workload-card"><strong>Samir Patel</strong><span>Scheduled: 24 hours · Actual: 24 hours · Available: 40 hours</span></div>
                 </div>
               </div>
             </div>
@@ -1008,25 +1218,17 @@
 
           <div class="subview" id="calendarView">
             <div class="card">
-              <div class="card-header"><h2>December 2026</h2></div>
-              <div class="card-body">
-                <div class="calendar-preview" aria-label="December 2026 calendar preview">
-                  <div class="calendar-day">Sun 6</div>
-                  <div class="calendar-day busy">Mon 7</div>
-                  <div class="calendar-day busy">Tue 8</div>
-                  <div class="calendar-day">Wed 9</div>
-                  <div class="calendar-day busy">Thu 10</div>
-                  <div class="calendar-day">Fri 11</div>
-                  <div class="calendar-day">Sat 12</div>
-                  <div class="calendar-day">Sun 13</div>
-                  <div class="calendar-day busy">Mon 14</div>
-                  <div class="calendar-day busy">Tue 15</div>
-                  <div class="calendar-day">Wed 16</div>
-                  <div class="calendar-day">Thu 17</div>
-                  <div class="calendar-day">Fri 18</div>
-                  <div class="calendar-day">Sat 19</div>
+              <div class="card-header">
+                <h2>Project calendar</h2>
+                <div class="calendar-controls" aria-label="Calendar month controls">
+                  <button class="btn secondary" type="button" data-calendar-shift="-1" data-calendar-target="project" aria-label="Previous month">&lt;</button>
+                  <strong id="projectCalendarTitle">December 2026</strong>
+                  <button class="btn secondary" type="button" data-calendar-shift="1" data-calendar-target="project" aria-label="Next month">&gt;</button>
                 </div>
-                <p class="help">Blue dates indicate scheduled work. Start and end dates are entered on the Task list.</p>
+              </div>
+              <div class="card-body">
+                <div class="month-calendar" id="projectCalendar" aria-label="Project monthly calendar"></div>
+                <p class="help">Calendar markers identify task start and due dates.</p>
               </div>
             </div>
           </div>
@@ -1061,7 +1263,18 @@
           <div class="card">
             <div class="card-header">
               <div><h2>Employees</h2><p class="help">All employee profiles are shown together. Select Edit to change profile details.</p></div>
-              <button class="btn" type="button" id="addEmployee">+ Add employee</button>
+              <div class="card-header-actions">
+                <label class="sort-control" for="employeeSort">Sort by
+                  <select id="employeeSort">
+                    <option value="name">Name</option>
+                    <option value="experience">Experience</option>
+                    <option value="availability">Availability</option>
+                    <option value="scheduled">Scheduled hours</option>
+                    <option value="wage">Hourly wage</option>
+                  </select>
+                </label>
+                <button class="btn" type="button" id="addEmployee">+ Add employee</button>
+              </div>
             </div>
             <div class="card-body">
               <div class="employee-cards" id="employeeCards">
@@ -1232,6 +1445,8 @@
       document.querySelectorAll(".task-display-card, .gantt-row").forEach((item) => {
         item.classList.toggle("project-hidden", !item.classList.contains(colorClass));
       });
+      updateTaskGroupCounts();
+      renderMonthCalendar("project", key);
     }
 
     navButtons.forEach((button) => {
@@ -1294,11 +1509,222 @@
     taskEditorCard.appendChild(taskEditorPanel);
     document.getElementById("taskRows").appendChild(taskEditorCard);
     let activeTaskCard = null;
+    const taskGroupDefinitions = [
+      { status: "To do", label: "To do" },
+      { status: "In progress", label: "In progress" },
+      { status: "Done", label: "Complete" }
+    ];
+    const taskGroupBodies = new Map();
+    const taskGroupCounts = new Map();
+    const taskGroupContainer = document.createElement("div");
+    taskGroupContainer.className = "task-groups";
+
+    taskGroupDefinitions.forEach(({ status, label }) => {
+      const group = document.createElement("section");
+      group.className = "task-group";
+      const heading = document.createElement("h3");
+      heading.textContent = label;
+      const count = document.createElement("span");
+      count.className = "task-group-count";
+      heading.append(" ", count);
+      const cards = document.createElement("div");
+      cards.className = "task-group-cards";
+      group.append(heading, cards);
+      taskGroupContainer.appendChild(group);
+      taskGroupBodies.set(status, cards);
+      taskGroupCounts.set(status, count);
+    });
+
+    const taskRows = document.getElementById("taskRows");
+    taskRows.insertBefore(taskGroupContainer, taskRows.firstChild);
+
+    function taskStatusGroup(status) {
+      return taskGroupBodies.has(status) ? status : "To do";
+    }
+
+    function moveTaskCardToGroup(card, status = card.dataset.taskStatus) {
+      taskGroupBodies.get(taskStatusGroup(status)).appendChild(card);
+    }
+
+    function updateTaskGroupCounts() {
+      taskGroupDefinitions.forEach(({ status }) => {
+        const visibleCount = Array.from(taskGroupBodies.get(status).children)
+          .filter((card) => !card.classList.contains("project-hidden")).length;
+        taskGroupCounts.get(status).textContent = `(${visibleCount})`;
+      });
+    }
+
+    Array.from(taskRows.children).filter((child) => child.matches(".task-display-card"))
+      .forEach((card) => moveTaskCardToGroup(card));
+    updateTaskGroupCounts();
 
     function formatDate(value, options = { month: "short", day: "numeric", year: "numeric" }) {
       if (!value) return "Not set";
       const date = new Date(`${value}T12:00:00`);
       return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString("en-US", options);
+    }
+
+    const calendarMonths = new Map([
+      ["summary", new Date(2026, 11, 1)],
+      ["project", new Date(2026, 11, 1)]
+    ]);
+    const calendarWeekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const ganttMonths = [
+      "Dec 2026", "Jan 2027", "Feb 2027", "Mar 2027", "Apr 2027", "May 2027", "Jun 2027"
+    ];
+
+    function calendarDateKey(date) {
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    function renderMonthCalendar(target, projectKey = null) {
+      const calendar = document.getElementById(`${target}Calendar`);
+      const title = document.getElementById(`${target}CalendarTitle`);
+      const month = calendarMonths.get(target);
+      if (!calendar || !title || !month) return;
+
+      const year = month.getFullYear();
+      const monthIndex = month.getMonth();
+      const firstWeekday = new Date(year, monthIndex, 1).getDay();
+      const daysInMonth = new Date(year, monthIndex + 1, 0).getDate();
+      const cellCount = Math.ceil((firstWeekday + daysInMonth) / 7) * 7;
+      const projectClass = projectKey ? `project-${projectKey.toLowerCase()}` : null;
+      const tasks = Array.from(document.querySelectorAll(".task-display-card"))
+        .filter((card) => !projectClass || card.classList.contains(projectClass));
+
+      title.textContent = month.toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      calendar.setAttribute("aria-label", `${projectKey || "All-project"} calendar for ${title.textContent}`);
+      calendar.replaceChildren();
+
+      calendarWeekdays.forEach((weekday) => {
+        const label = document.createElement("div");
+        label.className = "calendar-weekday";
+        label.setAttribute("role", "columnheader");
+        label.textContent = weekday;
+        calendar.appendChild(label);
+      });
+
+      for (let index = 0; index < cellCount; index += 1) {
+        const date = new Date(year, monthIndex, index - firstWeekday + 1);
+        const dateKey = calendarDateKey(date);
+        const cell = document.createElement("div");
+        cell.className = "calendar-day";
+        cell.setAttribute("role", "gridcell");
+        cell.setAttribute("aria-label", date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" }));
+        if (date.getMonth() !== monthIndex) cell.classList.add("other-month");
+
+        const number = document.createElement("span");
+        number.className = "calendar-day-number";
+        number.textContent = String(date.getDate());
+        cell.appendChild(number);
+
+        tasks.forEach((card) => {
+          const project = ["riverside", "warehouse", "clinic"]
+            .find((key) => card.classList.contains(`project-${key}`));
+          [["taskStart", "starts"], ["taskEnd", "due"]].forEach(([field, marker]) => {
+            if (card.dataset[field] !== dateKey) return;
+            const event = document.createElement("span");
+            event.className = `calendar-event${project ? ` project-${project}` : ""}`;
+            event.textContent = `${card.dataset.taskName} · ${marker}`;
+            cell.appendChild(event);
+          });
+        });
+        calendar.appendChild(cell);
+      }
+    }
+
+    function renderSummaryGantt() {
+      const chart = document.getElementById("summaryGantt");
+      if (!chart) return;
+      chart.replaceChildren();
+
+      const header = document.createElement("div");
+      header.className = "summary-gantt-header";
+      const taskHeading = document.createElement("strong");
+      taskHeading.className = "summary-gantt-label";
+      taskHeading.textContent = "Task · assigned employees";
+      const months = document.createElement("div");
+      months.className = "summary-gantt-months";
+      ganttMonths.forEach((month) => {
+        const label = document.createElement("span");
+        label.textContent = month;
+        months.appendChild(label);
+      });
+      header.append(taskHeading, months);
+      chart.appendChild(header);
+
+      const chartStart = new Date(2026, 11, 1);
+      document.querySelectorAll(".task-display-card").forEach((card) => {
+        const start = new Date(`${card.dataset.taskStart}T12:00:00`);
+        const end = new Date(`${card.dataset.taskEnd}T12:00:00`);
+        if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
+
+        const startOffset = (start.getFullYear() - chartStart.getFullYear()) * 12
+          + start.getMonth() - chartStart.getMonth();
+        const endOffset = (end.getFullYear() - chartStart.getFullYear()) * 12
+          + end.getMonth() - chartStart.getMonth();
+        if (endOffset < 0 || startOffset >= ganttMonths.length) return;
+
+        const project = ["riverside", "warehouse", "clinic"]
+          .find((key) => card.classList.contains(`project-${key}`));
+        const row = document.createElement("div");
+        row.className = `summary-gantt-row${project ? ` project-${project}` : ""}`;
+        const label = document.createElement("span");
+        label.className = "summary-gantt-label";
+        label.textContent = `${card.dataset.taskName} · ${card.dataset.taskAssignees || "Unassigned"}`;
+        const track = document.createElement("div");
+        track.className = "summary-gantt-track";
+        const bar = document.createElement("span");
+        bar.className = "summary-gantt-bar";
+        bar.style.gridColumn = `${Math.max(0, startOffset) + 1} / ${Math.min(ganttMonths.length - 1, endOffset) + 2}`;
+        bar.textContent = card.dataset.taskStatus || "To do";
+        bar.title = `${card.dataset.taskName}: ${formatDate(card.dataset.taskStart)} – ${formatDate(card.dataset.taskEnd)}`;
+        track.appendChild(bar);
+        row.append(label, track);
+        chart.appendChild(row);
+      });
+    }
+
+    function sortSummaryTasks(sortBy) {
+      const taskRows = document.getElementById("summaryTaskRows");
+      const priorityOrder = { High: 0, Medium: 1, Low: 2 };
+      const statusOrder = { "To do": 0, "In progress": 1, Done: 2 };
+      const columns = { project: 0, task: 1, status: 2, priority: 3, due: 4, assigned: 5 };
+      const rows = Array.from(taskRows.rows);
+      rows.sort((a, b) => {
+        const aValue = a.cells[columns[sortBy]].textContent.trim();
+        const bValue = b.cells[columns[sortBy]].textContent.trim();
+        if (sortBy === "priority") return priorityOrder[aValue] - priorityOrder[bValue] || a.cells[1].textContent.localeCompare(b.cells[1].textContent);
+        if (sortBy === "status") return statusOrder[aValue] - statusOrder[bValue] || a.cells[1].textContent.localeCompare(b.cells[1].textContent);
+        if (sortBy === "due") return Date.parse(aValue) - Date.parse(bValue) || a.cells[1].textContent.localeCompare(b.cells[1].textContent);
+        return aValue.localeCompare(bValue, "en", { sensitivity: "base" });
+      });
+      taskRows.append(...rows);
+    }
+
+    function sortEmployeeCards() {
+      const container = document.getElementById("employeeCards");
+      const sortBy = document.getElementById("employeeSort").value;
+      const experienceOrder = { Entry: 0, Intermediate: 1, Advanced: 2, Expert: 3 };
+      const cards = Array.from(container.children);
+      const valueFor = (card) => {
+        const form = card.querySelector(".employee-edit-form");
+        const experience = form.elements.namedItem("experience").value;
+        if (sortBy === "name") return card.querySelector("h3").textContent.trim().toLocaleLowerCase();
+        if (sortBy === "experience") return experienceOrder[experience] ?? -1;
+        if (sortBy === "availability") return Number(form.elements.namedItem("available").value) || 0;
+        if (sortBy === "scheduled") return Number(form.elements.namedItem("scheduled").value) || 0;
+        return Number(form.elements.namedItem("wage").value) || 0;
+      };
+      cards.sort((a, b) => {
+        const aValue = valueFor(a);
+        const bValue = valueFor(b);
+        return (typeof aValue === "number" ? aValue - bValue : aValue.localeCompare(bValue))
+          || a.querySelector("h3").textContent.localeCompare(b.querySelector("h3").textContent);
+      });
+      container.append(...cards);
     }
 
     function formatMoney(value) {
@@ -1434,6 +1860,12 @@
         row.children[4].textContent = formatDate(end);
         row.children[5].textContent = assignees.join(", ") || "Unassigned";
       });
+      moveTaskCardToGroup(card, status);
+      updateTaskGroupCounts();
+      sortSummaryTasks(document.getElementById("summaryTaskSort").value);
+      renderSummaryGantt();
+      renderMonthCalendar("summary");
+      renderMonthCalendar("project", selectedProject);
       card.dataset.originalName = name;
     }
 
@@ -1461,6 +1893,7 @@
         tag.textContent = capability;
         return tag;
       }));
+      sortEmployeeCards();
       showToast(`${name} details updated in this mockup`);
     }
 
@@ -1543,6 +1976,20 @@
       card.classList.remove("is-editing");
     });
 
+    document.getElementById("summaryTaskSort").addEventListener("change", (event) => {
+      sortSummaryTasks(event.currentTarget.value);
+    });
+    document.getElementById("employeeSort").addEventListener("change", sortEmployeeCards);
+    document.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-calendar-shift]");
+      if (!button) return;
+      const target = button.dataset.calendarTarget;
+      const month = calendarMonths.get(target);
+      if (!month) return;
+      month.setMonth(month.getMonth() + Number(button.dataset.calendarShift));
+      renderMonthCalendar(target, target === "project" ? selectedProject : null);
+    });
+
     document.getElementById("addPhase").addEventListener("click", () => {
       const row = document.createElement("div");
       row.className = "phase-row";
@@ -1580,7 +2027,8 @@
       card.querySelectorAll(".display-grid .display-value strong").forEach((value, index) => {
         value.textContent = ["Medium", "Dates not set", "8 hours", "Unassigned", "None", "Split across employee-days"][index];
       });
-      document.getElementById("taskRows").insertBefore(card, document.querySelector("#taskRows .help"));
+      moveTaskCardToGroup(card, "To do");
+      updateTaskGroupCounts();
       openTaskEditor(card);
     });
 
@@ -1604,8 +2052,15 @@
       card.querySelector(".capability-editor").innerHTML = '<div class="capability-row"><input placeholder="Enter capability"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div>';
       document.getElementById("employeeCards").appendChild(card);
       card.classList.add("is-editing");
+      sortEmployeeCards();
       card.scrollIntoView({ behavior: "smooth", block: "center" });
     });
+
+    sortSummaryTasks("due");
+    sortEmployeeCards();
+    renderMonthCalendar("summary");
+    renderMonthCalendar("project", selectedProject);
+    renderSummaryGantt();
   </script>
 </body>
 </html>
