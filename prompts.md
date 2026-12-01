@@ -125,4 +125,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Entered by:** Brittney Simagna
 - **Asked:** Fix the top-left logo, which appeared as an image placeholder.
 - **Changed:** Embedded the optimized ManeFrame logo PNG directly in `index.html` as a data URI so the page no longer depends on a separate image request.
-- **Worked:** Yes. A fresh file-based browser load decoded the logo at 162 × 95 pixels. Scheduling validations 1–5 passed; the Summary still displays actual and scheduled hours separately and the expected employee overlap. Case 8 progress changes updated both Gantt views, but the specified download control is still absent. Case 6's recent/upcoming lists and status graph are also still absent.
+- **Worked:** No. Although the browser decoded the inline PNG at 162 × 95 pixels, pixel inspection found it fully transparent; the follow-up correction restores the visible tracked asset. Scheduling validations 1–5 passed, while the existing Summary graph/list and download gaps remain.
+- **Entered by:** Brittney Simagna
+- **Asked:** Restore the top-left logo after it disappeared.
+- **Changed:** Replaced the fully transparent inline PNG with the repository's visible `assets/maneframe-mark.png` image.
+- **Worked:** Yes. A fresh file-based browser load displays the logo at 510 × 298 pixels. Scheduling validations 1–5 pass; the pre-existing Summary graph/list and download gaps remain.
