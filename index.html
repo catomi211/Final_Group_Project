@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BuildPlan Scheduling</title>
+  <title>ManeFrame Engineers | Project Scheduling</title>
   <style>
     :root {
       --blue: #2f69b5;
@@ -63,18 +63,21 @@
       gap: 10px;
       margin: 0 8px 24px;
       color: var(--blue-dark);
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
+      line-height: 1.05;
     }
 
     .brand-mark {
+      display: block;
+      width: 54px;
+      height: 42px;
+      object-fit: contain;
+      flex: 0 0 auto;
+    }
+
+    .brand-name {
       display: grid;
-      place-items: center;
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: var(--blue);
-      color: #fff;
     }
 
     .nav-list, .project-list {
@@ -354,6 +357,23 @@
       border-radius: 10px;
       background: #fff;
       padding: 14px;
+      color: inherit;
+      font: inherit;
+      text-align: left;
+      width: 100%;
+      cursor: pointer;
+      transition: border-color .15s ease, box-shadow .15s ease, transform .15s ease;
+    }
+
+    .project-summary-card:hover {
+      border-color: var(--project-color);
+      box-shadow: 0 4px 12px rgba(28, 48, 73, .1);
+      transform: translateY(-1px);
+    }
+
+    .project-summary-card:focus-visible {
+      outline: 3px solid var(--blue);
+      outline-offset: 2px;
     }
 
     .project-summary-card h3 {
@@ -867,6 +887,48 @@
     .task-edit-panel.active, .project-edit-panel.active { display: block; }
     .task-edit-card { display: none; margin-top: 12px; }
 
+    .assignee-field {
+      min-width: 0;
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    .assignee-field legend {
+      padding: 0;
+      font-weight: 600;
+    }
+
+    .assignee-checkboxes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .assignee-option {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      padding: 8px 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .assignee-option:hover {
+      border-color: var(--blue);
+      background: #f5f9ff;
+    }
+
+    .assignee-option input {
+      width: auto;
+      margin: 0;
+      accent-color: var(--blue);
+      flex: 0 0 auto;
+    }
+
     .capability-editor {
       display: grid;
       gap: 8px;
@@ -1322,7 +1384,8 @@
         padding: 10px 14px;
       }
       .brand { margin: 0; }
-      .brand span:last-child { display: none; }
+      .brand-mark { width: 40px; height: 32px; }
+      .brand-name { font-size: 13px; }
       .nav-list { display: flex; }
       .nav-button { width: auto; white-space: nowrap; }
       .section-label, .project-list { display: none; }
@@ -1370,9 +1433,9 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar" aria-label="Main navigation">
-      <div class="brand" aria-label="BuildPlan">
-        <div class="brand-mark">BP</div>
-        <span>BuildPlan</span>
+      <div class="brand" aria-label="ManeFrame Engineers">
+        <img class="brand-mark" src="assets/maneframe-mark.png" alt="">
+        <span class="brand-name"><span>ManeFrame</span><span>Engineers</span></span>
       </div>
       <ul class="nav-list">
         <li><button class="nav-button active" data-view="summary">Summary</button></li>
@@ -1410,18 +1473,18 @@
                 </div>
                 <div class="card-body">
                   <div class="project-summary-grid">
-                    <article class="project-summary-card project-riverside" data-project-summary="Riverside">
+                    <button class="project-summary-card project-riverside" type="button" data-project-summary="Riverside" aria-label="Open Riverside Office project details">
                       <h3 class="project-color">Riverside Office</h3>
                       <p>Budget: US$350,000</p><p>Dec 7, 2026 – Jan 29, 2027</p><p>2 of 6 tasks done</p>
-                    </article>
-                    <article class="project-summary-card project-warehouse" data-project-summary="Warehouse">
+                    </button>
+                    <button class="project-summary-card project-warehouse" type="button" data-project-summary="Warehouse" aria-label="Open Warehouse Renovation project details">
                       <h3 class="project-color">Warehouse Renovation</h3>
                       <p>Budget: US$185,000</p><p>Dec 14, 2026 – Mar 5, 2027</p><p>1 of 5 tasks done</p>
-                    </article>
-                    <article class="project-summary-card project-clinic" data-project-summary="Clinic">
+                    </button>
+                    <button class="project-summary-card project-clinic" type="button" data-project-summary="Clinic" aria-label="Open Northside Clinic project details">
                       <h3 class="project-color">Northside Clinic</h3>
                       <p>Budget: US$520,000</p><p>Jan 4, 2027 – Jun 18, 2027</p><p>3 of 8 tasks done</p>
-                    </article>
+                    </button>
                   </div>
                 </div>
               </div>
@@ -1652,7 +1715,7 @@
                             <div class="field quarter"><label>End date</label><input name="end" type="date" value="2026-12-08"></div>
                             <div class="field quarter"><label>Labor requirement <span class="unit-label">(hours)</span></label><input name="hours" type="number" min="0" step="0.5" value="12"></div>
                             <div class="field quarter"><label>Progress complete <span class="unit-label">(%)</span></label><input name="progress" type="number" min="0" max="100" step="1" value="50"></div>
-                            <div class="field"><label>Assigned employees <span class="unit-label">(select all that apply)</span></label><select name="assignees" multiple size="4"><option selected>Maya Chen</option><option selected>Leo Martinez</option><option>Jordan Lee</option><option>Samir Patel</option></select></div>
+                            <fieldset class="field assignee-field"><legend>Assigned employees <span class="unit-label">(select all that apply)</span></legend><div class="assignee-checkboxes"></div></fieldset>
                             <div class="field"><label>Dependencies</label><input name="dependency" value="None" placeholder="Task names"></div>
                             <div class="field"><label>Required capability</label><input name="capability" value="Project coordination"></div>
                             <div class="field"><label>Permitted task splitting</label><select name="splitting"><option selected>Split across employee-days</option><option>Keep on one employee</option><option>Do not split within a day</option></select></div>
@@ -2182,6 +2245,17 @@
         activeTaskCard = null;
         navButtons.forEach((item) => item.classList.toggle("active", item.dataset.view === "projects"));
         mainViews.forEach((view) => view.classList.toggle("active", view.id === "projects"));
+      });
+    });
+
+    document.querySelectorAll(".project-summary-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        const projectButton = Array.from(document.querySelectorAll(".project-button"))
+          .find((button) => button.dataset.project === card.dataset.projectSummary);
+        if (!projectButton) return;
+        projectButton.click();
+        document.querySelector('[data-project-subview="projectDetails"]').click();
+        document.getElementById("projectDetails").scrollIntoView({ behavior: "smooth", block: "start" });
       });
     });
 
@@ -2939,9 +3013,31 @@
       }));
     }
 
+    function renderAssigneeCheckboxes(selectedNames = []) {
+      const selected = new Set(selectedNames.map((name) => name.trim().toLocaleLowerCase("en-US")));
+      const container = taskEditorForm.querySelector(".assignee-checkboxes");
+      const employeeNames = Array.from(document.querySelectorAll(".employee-card .employee-edit-form"))
+        .map((form) => form.elements.namedItem("name").value.trim())
+        .filter(Boolean);
+      container.replaceChildren(...employeeNames.map((name) => {
+        const label = document.createElement("label");
+        label.className = "assignee-option";
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.name = "assignees";
+        checkbox.value = name;
+        checkbox.checked = selected.has(name.toLocaleLowerCase("en-US"));
+        const text = document.createElement("span");
+        text.textContent = name;
+        label.append(checkbox, text);
+        return label;
+      }));
+    }
+
     function openTaskEditor(card) {
       activeTaskCard = card;
       renderTaskSubtasks(card);
+      renderAssigneeCheckboxes((card.dataset.taskAssignees || "").split(",").map((name) => name.trim()).filter(Boolean));
       const values = {
         name: card.dataset.taskName || "New task",
         status: card.dataset.taskStatus || "To do",
@@ -2959,9 +3055,6 @@
       Object.entries(values).forEach(([name, value]) => {
         const field = taskEditorForm.elements.namedItem(name);
         if (field && field.tagName !== "SELECT") field.value = value;
-      });
-      taskEditorForm.elements.namedItem("assignees").querySelectorAll("option").forEach((option) => {
-        option.selected = (card.dataset.taskAssignees || "").split(",").map((name) => name.trim()).includes(option.value);
       });
       taskEditorForm.elements.namedItem("status").value = values.status;
       taskEditorForm.elements.namedItem("priority").value = values.priority;
@@ -2981,7 +3074,8 @@
       const hours = form.elements.namedItem("hours").value;
       const progressValue = Number(form.elements.namedItem("progress").value);
       const maxSplit = form.elements.namedItem("maxSplit").value;
-      const assignees = Array.from(form.elements.namedItem("assignees").selectedOptions).map((option) => option.value);
+      const assignees = Array.from(form.querySelectorAll('input[name="assignees"]:checked'))
+        .map((checkbox) => checkbox.value);
       const dependency = form.elements.namedItem("dependency").value.trim() || "None";
       const capability = form.elements.namedItem("capability").value.trim();
       const splitting = form.elements.namedItem("splitting").value;
@@ -3086,12 +3180,10 @@
             }
           });
         });
-        document.querySelectorAll('.task-edit-form select[name="assignees"] option').forEach((option) => {
-          if (option.textContent.trim().toLocaleLowerCase("en-US") !== previousName.toLocaleLowerCase("en-US")) return;
-          option.value = name;
-          option.textContent = name;
-        });
       }
+      renderAssigneeCheckboxes(activeTaskCard
+        ? (activeTaskCard.dataset.taskAssignees || "").split(",").map((assignedName) => assignedName.trim()).filter(Boolean)
+        : []);
 
       card.dataset.employeeName = name;
       card.querySelector("h3").textContent = name;
@@ -3306,6 +3398,9 @@
       card.querySelector(".capability-tags").replaceChildren();
       card.querySelector(".capability-editor").innerHTML = '<div class="capability-row"><input placeholder="Enter capability"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div>';
       document.getElementById("employeeCards").appendChild(card);
+      renderAssigneeCheckboxes(activeTaskCard
+        ? (activeTaskCard.dataset.taskAssignees || "").split(",").map((name) => name.trim()).filter(Boolean)
+        : []);
       card.classList.add("is-editing");
       sortEmployeeCards();
       renderTeamWorkload();
