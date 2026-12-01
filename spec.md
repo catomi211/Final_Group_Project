@@ -29,11 +29,11 @@ and the control used to enter it (number box, slider, dropdown, button).
 - Show assigned employee hours, task and project dates, labor cost, delivery cost, and total project cost. Label displayed numbers with their units.
 
 ## Outputs
-- **Summary:** Show past-due tasks, tasks updated during the previous 7 days, and tasks due during the next 7 days. Include a task-status graph for done, in-progress, and to-do tasks; task-completion graphs for the current day and week; a priority breakdown of tasks still to be done; and a table of important tasks that could affect project completion.
+- **Summary:** Show past-due tasks, tasks updated during the previous 7 days, and tasks due during the next 7 days. Include a task-status graph for done, in-progress, and to-do tasks; task-completion graphs for the current day and week; a priority breakdown of tasks still to be done; a table of important tasks that could affect project completion; and employee task date overlaps across projects.
 - **Project and task breakdown:** Show projects, tasks, and subtasks with assigned employees.
 - **Project schedule:** Show a Gantt chart with each task's name, assigned employees, start date, finish date, duration in workdays, dependencies, and percent complete. Use a transparency gradient and percentage label on each task bar. Distinguish completed, in-progress, and upcoming tasks. Show the project start date and projected finish date using the work calendar defined in Calculations.
 - **Daily and calendar views:** Let users view tasks in a daily view, calendar, or grouped by assigned employee.
-- **Employee workload:** Show each employee's assigned hours by task and total assigned hours. Compare actual hours worked with scheduled hours for the selected week, and flag assignments that exceed employee availability or the 8-hour workday limit.
+- **Employee workload:** Show each employee's assigned hours by task and total assigned hours. Compare actual hours worked with scheduled hours for the selected week, and flag assignments that exceed employee availability or the 8-hour workday limit. Include an employee-specific Gantt chart of assigned tasks across all projects; visibly mark tasks whose inclusive planned date ranges overlap. The Summary must list each employee and overlapping task pair. This date-range check is not an hour-by-hour conflict check.
 - **Cost summary and budget:** Show labor cost, delivery cost, and total project cost separately. Show entered phase cost estimates separately from the calculated project total, and compare the calculated project cost with the predetermined budget.
 - **Adjustments:** Let users adjust tasks and employee assignments from the summary. When users request schedule adjustments, show feasible alternatives and their effects on project finish date, employee hours, and total cost; identify changed assumptions.
 - **Project tabs:** Provide a separate tab for each project, with subtabs for its task list (including a past-due task list), a calendar of task start and end dates, and a Gantt chart.
@@ -74,7 +74,7 @@ The following decisions and unresolved questions document the design review:
 - **Team handoffs:** Define the deliverables, dependencies, and acceptance owner for each stage, including final integration and review.
 - ignore this
 
-## Validation (eight cases)
+## Validation (nine cases)
 
 The following hand-worked cases define exact inputs and expected outputs.
 
@@ -92,6 +92,7 @@ The following hand-worked cases define exact inputs and expected outputs.
    The recent-updates list must contain Tasks A and C. The upcoming-due list must contain Tasks B and C. The status graph must show 1 task done, 1 task in progress, and 2 tasks to do. The priority breakdown must include only the 3 unfinished tasks: 1 high-priority task, 1 medium-priority task, and 1 low-priority task.
 7. **Weekly employee workload:** For the selected week, Employee A has 12 actual hours worked and 16 scheduled hours assigned across tasks. The employee view and workload monitor must show 12 actual hours and 16 scheduled hours separately, and the scheduled total must equal the sum of that employee's task assignments for the week.
 8. **View and download consistency:** Create an in-progress task named “Deliver draft,” assigned to Employee A, starting December 7 and finishing December 8, 2026, with 60% complete. The task card's progress slider and percentage, calendar, both Gantt charts, and downloaded schedule must show the same task name, status, employee, dates, and progress percentage; moving the slider must immediately update the task card and both Gantt bars, whose gradients must reflect that percentage.
+9. **Employee task date overlaps:** Assign Employee A to Task A from December 14–22, 2026, and Task B from December 21–29, 2026, in different projects. The Employee Gantt must show both project-colored bars and mark them as overlapping; the Summary must list Employee A, both task names, and the shared dates December 21–22. Change Task B's start date to December 23: the overlap markers and Summary entry must disappear. Set Task B's start date to December 22: the shared single date must still count as an overlap because task date ranges are inclusive. Tasks without valid dates must not appear on the Gantt or in overlap results.
 
 ## Out of scope
 - The app must not calculate or create a budget for a project; users provide the predetermined budget.

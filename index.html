@@ -908,6 +908,175 @@
       padding-bottom: 8px;
     }
 
+    .employee-gantt-scroll {
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .employee-gantt-list {
+      display: grid;
+      gap: 14px;
+      min-width: 760px;
+    }
+
+    .employee-gantt-employee {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+    }
+
+    .employee-gantt-employee h3 {
+      margin: 0 0 10px;
+    }
+
+    .employee-gantt-axis-row,
+    .employee-gantt-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(520px, 3fr);
+      gap: 12px;
+      align-items: center;
+    }
+
+    .employee-gantt-axis-row {
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .employee-gantt-axis {
+      position: relative;
+      height: 32px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .employee-gantt-month {
+      position: absolute;
+      bottom: 6px;
+      white-space: nowrap;
+      transform: translateX(4px);
+    }
+
+    .employee-gantt-row {
+      min-height: 48px;
+      border-bottom: 1px solid #edf1f5;
+    }
+
+    .employee-gantt-task-label {
+      display: grid;
+      gap: 3px;
+      font-size: 12px;
+    }
+
+    .employee-gantt-task-label > span:first-child {
+      font-weight: 700;
+    }
+
+    .employee-gantt-task-meta {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .employee-gantt-overlap-badge {
+      width: fit-content;
+      border-radius: 999px;
+      background: #fff0f0;
+      color: #a32626;
+      padding: 2px 7px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .employee-gantt-track {
+      position: relative;
+      min-height: 38px;
+      border-radius: 6px;
+      background: #f7f9fb;
+    }
+
+    .employee-gantt-tick {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      border-left: 1px solid #dfe6ed;
+    }
+
+    .employee-gantt-bar {
+      position: absolute;
+      top: 7px;
+      height: 24px;
+      border: 1px solid rgba(var(--project-rgb), .75);
+      border-radius: 6px;
+      background: linear-gradient(
+        to right,
+        rgba(var(--project-rgb), .7) 0%,
+        rgba(var(--project-rgb), .7) var(--task-progress, 0%),
+        rgba(var(--project-rgb), .22) var(--task-progress, 0%),
+        rgba(var(--project-rgb), .22) 100%
+      );
+    }
+
+    .employee-gantt-bar.overlap {
+      border: 2px solid var(--danger);
+      box-shadow: 0 0 0 1px #fff;
+    }
+
+    .employee-gantt-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      margin-bottom: 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .employee-gantt-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .employee-gantt-legend i {
+      width: 14px;
+      height: 14px;
+      display: inline-block;
+      border-radius: 3px;
+      background: var(--project-color, var(--line));
+    }
+
+    .employee-gantt-legend i.project-riverside,
+    .employee-gantt-legend i.project-warehouse,
+    .employee-gantt-legend i.project-clinic {
+      background: rgb(var(--project-rgb));
+    }
+
+    .employee-gantt-legend .overlap-key {
+      border: 2px solid var(--danger);
+      background: #fff;
+    }
+
+    .task-overlap-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .task-overlap-item {
+      display: grid;
+      gap: 4px;
+      padding: 10px 12px;
+      border-left: 4px solid var(--danger);
+      border-radius: 6px;
+      background: #fff5f5;
+    }
+
+    .task-overlap-item strong {
+      color: #8f2020;
+    }
+
     .scheduling-results {
       padding: 16px;
       border-bottom: 1px solid var(--line);
@@ -1343,6 +1512,16 @@
                 <div class="card-header"><h3>Team workload</h3></div>
                 <div class="card-body team-workload-grid" id="teamWorkload"></div>
               </div>
+
+              <div class="card span-12">
+                <div class="card-header">
+                  <h3>Employee task date overlaps</h3>
+                </div>
+                <div class="card-body">
+                  <p class="help">Compares inclusive task start and end dates across all projects; this flags planned date overlap, not hour-by-hour collisions.</p>
+                  <div id="summaryTaskOverlaps" aria-live="polite"></div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -1582,8 +1761,13 @@
         </section>
 
         <section class="view" id="employees">
-          <div class="card">
-            <div class="card-header">
+          <div class="subtabs" role="tablist" aria-label="Employee views">
+            <button class="subtab active" type="button" data-employee-subview="employeeProfiles">Employee profiles</button>
+            <button class="subtab" type="button" data-employee-subview="employeeGantt">Workload Gantt</button>
+          </div>
+          <div class="subview active" id="employeeProfiles">
+            <div class="card">
+              <div class="card-header">
               <div><h2>Employees</h2><p class="help">All employee profiles are shown together. Select Edit to change profile details.</p></div>
               <div class="card-header-actions">
                 <label class="sort-control" for="employeeSort">Sort by
@@ -1644,6 +1828,29 @@
                   <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$26/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>24 / 24 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Finishes</span><span class="capability-tag">Materials handling</span><span class="capability-tag">Site support</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
                   <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Samir Patel"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="26"></div><div class="field"><label>Experience level</label><select name="experience"><option selected>Entry</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Finishes"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Materials handling"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Site support"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
                 </article>
+              </div>
+            </div>
+          </div>
+          </div>
+          <div class="subview" id="employeeGantt">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h2>Employee workload Gantt charts</h2>
+                  <p class="help">Each chart shows assigned tasks across all projects. Bars with red outlines overlap in their inclusive planned date ranges.</p>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="employee-gantt-legend" aria-label="Project color legend">
+                  <span><i class="project-riverside"></i> Riverside Office</span>
+                  <span><i class="project-warehouse"></i> Warehouse Renovation</span>
+                  <span><i class="project-clinic"></i> Northside Clinic</span>
+                  <span><i class="overlap-key"></i> Overlapping date range</span>
+                </div>
+                <p class="help" id="employeeGanttPeriod"></p>
+                <div class="employee-gantt-scroll">
+                  <div class="employee-gantt-list" id="employeeGanttCharts" aria-live="polite"></div>
+                </div>
               </div>
             </div>
           </div>
@@ -2314,6 +2521,225 @@
       }
     }
 
+    function parseTaskDate(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
+      const date = new Date(`${value}T00:00:00Z`);
+      return Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== value ? null : date;
+    }
+
+    function taskDateKey(date) {
+      const month = String(date.getUTCMonth() + 1).padStart(2, "0");
+      const day = String(date.getUTCDate()).padStart(2, "0");
+      return `${date.getUTCFullYear()}-${month}-${day}`;
+    }
+
+    function getTaskAssignments() {
+      const assignments = [];
+      document.querySelectorAll(".task-display-card").forEach((card) => {
+        const start = parseTaskDate(card.dataset.taskStart);
+        const end = parseTaskDate(card.dataset.taskEnd);
+        if (!start || !end || end < start) return;
+        const project = ["riverside", "warehouse", "clinic"]
+          .find((key) => card.classList.contains(`project-${key}`));
+        const employeeNames = (card.dataset.taskAssignees || "")
+          .split(",").map((name) => name.trim()).filter(Boolean);
+        Array.from(new Set(employeeNames.map((name) => name.toLocaleLowerCase("en-US"))))
+          .forEach((normalizedName) => {
+            const employeeName = employeeNames.find((name) => name.toLocaleLowerCase("en-US") === normalizedName);
+            assignments.push({
+              card,
+              employeeName,
+              normalizedName,
+              project,
+              start,
+              end
+            });
+          });
+      });
+      return assignments;
+    }
+
+    function findEmployeeTaskOverlaps(assignments = getTaskAssignments()) {
+      const byEmployee = new Map();
+      assignments.forEach((assignment) => {
+        if (!byEmployee.has(assignment.normalizedName)) byEmployee.set(assignment.normalizedName, []);
+        byEmployee.get(assignment.normalizedName).push(assignment);
+      });
+
+      const overlaps = [];
+      byEmployee.forEach((employeeAssignments) => {
+        employeeAssignments.sort((a, b) => a.start - b.start || a.end - b.end);
+        for (let firstIndex = 0; firstIndex < employeeAssignments.length; firstIndex += 1) {
+          const first = employeeAssignments[firstIndex];
+          for (let secondIndex = firstIndex + 1; secondIndex < employeeAssignments.length; secondIndex += 1) {
+            const second = employeeAssignments[secondIndex];
+            if (second.start > first.end) break;
+            overlaps.push({
+              employeeName: first.employeeName,
+              first,
+              second,
+              start: new Date(Math.max(first.start.getTime(), second.start.getTime())),
+              end: new Date(Math.min(first.end.getTime(), second.end.getTime()))
+            });
+          }
+        }
+      });
+      return overlaps.sort((a, b) =>
+        a.start - b.start
+        || a.employeeName.localeCompare(b.employeeName, "en", { sensitivity: "base" })
+        || a.first.card.dataset.taskName.localeCompare(b.first.card.dataset.taskName, "en", { sensitivity: "base" })
+      );
+    }
+
+    function renderSummaryTaskOverlaps(overlaps) {
+      const container = document.getElementById("summaryTaskOverlaps");
+      container.replaceChildren();
+      if (!overlaps.length) {
+        const emptyState = document.createElement("p");
+        emptyState.className = "help";
+        emptyState.textContent = "No overlapping task date ranges found.";
+        container.appendChild(emptyState);
+        return;
+      }
+
+      const list = document.createElement("ul");
+      list.className = "task-overlap-list";
+      overlaps.forEach(({ employeeName, first, second, start, end }) => {
+        const item = document.createElement("li");
+        item.className = "task-overlap-item";
+        const employee = document.createElement("strong");
+        employee.textContent = employeeName;
+        const tasks = document.createElement("span");
+        tasks.textContent = `${first.card.dataset.taskName} and ${second.card.dataset.taskName}`;
+        const dates = document.createElement("span");
+        dates.textContent = `Overlap: ${formatDate(taskDateKey(start))} – ${formatDate(taskDateKey(end))}`;
+        item.append(employee, tasks, dates);
+        list.appendChild(item);
+      });
+      container.appendChild(list);
+    }
+
+    function renderEmployeeGantt(assignments, overlaps) {
+      const charts = document.getElementById("employeeGanttCharts");
+      const period = document.getElementById("employeeGanttPeriod");
+      charts.replaceChildren();
+      const datedAssignments = assignments.slice().sort((a, b) => a.start - b.start || a.end - b.end);
+      if (!datedAssignments.length) {
+        period.textContent = "No assigned tasks with valid start and end dates.";
+      } else {
+        const rangeStart = datedAssignments[0].start;
+        const rangeEnd = datedAssignments.reduce((latest, item) => item.end > latest ? item.end : latest, datedAssignments[0].end);
+        period.textContent = `Assigned task dates: ${formatDate(taskDateKey(rangeStart))} – ${formatDate(taskDateKey(rangeEnd))}`;
+      }
+
+      const rangeStartDay = datedAssignments.length
+        ? Math.floor(datedAssignments[0].start.getTime() / 86400000)
+        : 0;
+      const rangeEndDay = datedAssignments.length
+        ? Math.floor(datedAssignments.reduce((latest, item) => item.end > latest ? item.end : latest, datedAssignments[0].end).getTime() / 86400000) + 1
+        : 1;
+      const totalDays = Math.max(1, rangeEndDay - rangeStartDay);
+      const overlappingAssignments = new Set(overlaps.flatMap(({ first, second }) => [first, second]));
+      const employees = Array.from(document.querySelectorAll(".employee-card"));
+
+      employees.forEach((employeeCard) => {
+        const name = employeeCard.querySelector("h3").textContent.trim();
+        const normalizedName = name.toLocaleLowerCase("en-US");
+        const employeeAssignments = assignments
+          .filter((assignment) => assignment.normalizedName === normalizedName)
+          .sort((a, b) => a.start - b.start || a.end - b.end || a.card.dataset.taskName.localeCompare(b.card.dataset.taskName));
+        const employeeSection = document.createElement("section");
+        employeeSection.className = "employee-gantt-employee";
+        const heading = document.createElement("h3");
+        heading.textContent = name;
+        employeeSection.appendChild(heading);
+
+        if (!employeeAssignments.length) {
+          const emptyState = document.createElement("p");
+          emptyState.className = "help";
+          emptyState.textContent = "No assigned tasks with valid dates.";
+          employeeSection.appendChild(emptyState);
+          charts.appendChild(employeeSection);
+          return;
+        }
+
+        const axisRow = document.createElement("div");
+        axisRow.className = "employee-gantt-axis-row";
+        const axisLabel = document.createElement("span");
+        axisLabel.textContent = "Task";
+        const axis = document.createElement("div");
+        axis.className = "employee-gantt-axis";
+        const firstMonth = new Date(Date.UTC(
+          datedAssignments[0].start.getUTCFullYear(),
+          datedAssignments[0].start.getUTCMonth(),
+          1
+        ));
+        const lastDate = new Date((rangeEndDay - 1) * 86400000);
+        for (let month = firstMonth; month <= lastDate; month = new Date(Date.UTC(month.getUTCFullYear(), month.getUTCMonth() + 1, 1))) {
+          const monthDay = Math.floor(month.getTime() / 86400000);
+          const tick = document.createElement("span");
+          tick.className = "employee-gantt-month";
+          tick.style.left = `${Math.max(0, (monthDay - rangeStartDay) / totalDays * 100)}%`;
+          tick.textContent = month.toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
+          axis.appendChild(tick);
+        }
+        axisRow.append(axisLabel, axis);
+        employeeSection.appendChild(axisRow);
+
+        employeeAssignments.forEach((assignment) => {
+          const row = document.createElement("div");
+          row.className = "employee-gantt-row";
+          const label = document.createElement("div");
+          label.className = "employee-gantt-task-label";
+          const taskName = document.createElement("span");
+          taskName.textContent = assignment.card.dataset.taskName || "Untitled task";
+          const projectName = assignment.project
+            ? projectInfo[assignment.project[0].toUpperCase() + assignment.project.slice(1)]?.name || assignment.project
+            : "Project";
+          const meta = document.createElement("span");
+          meta.className = "employee-gantt-task-meta";
+          meta.textContent = `${projectName} · ${formatDate(taskDateKey(assignment.start))} – ${formatDate(taskDateKey(assignment.end))}`;
+          label.append(taskName, meta);
+          if (overlappingAssignments.has(assignment)) {
+            const badge = document.createElement("span");
+            badge.className = "employee-gantt-overlap-badge";
+            badge.textContent = "Overlapping date range";
+            label.appendChild(badge);
+          }
+
+          const track = document.createElement("div");
+          track.className = "employee-gantt-track";
+          for (let day = 0; day <= totalDays; day += 1) {
+            const tick = document.createElement("span");
+            tick.className = "employee-gantt-tick";
+            tick.style.left = `${day / totalDays * 100}%`;
+            track.appendChild(tick);
+          }
+          const startDay = Math.floor(assignment.start.getTime() / 86400000);
+          const endDayExclusive = Math.floor(assignment.end.getTime() / 86400000) + 1;
+          const bar = document.createElement("span");
+          bar.className = `employee-gantt-bar${assignment.project ? ` project-${assignment.project}` : ""}${overlappingAssignments.has(assignment) ? " overlap" : ""}`;
+          bar.style.left = `${(startDay - rangeStartDay) / totalDays * 100}%`;
+          bar.style.width = `${(endDayExclusive - startDay) / totalDays * 100}%`;
+          bar.style.setProperty("--task-progress", `${taskProgress(assignment.card)}%`);
+          bar.setAttribute("role", "img");
+          bar.setAttribute("aria-label", `${assignment.card.dataset.taskName}, ${formatDate(taskDateKey(assignment.start))} through ${formatDate(taskDateKey(assignment.end))}${overlappingAssignments.has(assignment) ? ", overlaps another task" : ""}`);
+          bar.title = `${assignment.card.dataset.taskName}: ${formatDate(taskDateKey(assignment.start))} – ${formatDate(taskDateKey(assignment.end))}`;
+          track.appendChild(bar);
+          row.append(label, track);
+          employeeSection.appendChild(row);
+        });
+        charts.appendChild(employeeSection);
+      });
+    }
+
+    function renderEmployeeTaskViews() {
+      const assignments = getTaskAssignments();
+      const overlaps = findEmployeeTaskOverlaps(assignments);
+      renderSummaryTaskOverlaps(overlaps);
+      renderEmployeeGantt(assignments, overlaps);
+    }
+
     function sortSummaryTasks(sortBy, direction = document.getElementById("summaryTaskSortOrder").value) {
       const taskRows = document.getElementById("summaryTaskRows");
       const priorityOrder = { Low: 0, Medium: 1, High: 2 };
@@ -2617,6 +3043,7 @@
       renderPastDueTasks();
       updateProjectGanttProgress();
       renderSummaryGantt();
+      renderEmployeeTaskViews();
       renderMonthCalendar("summary");
       renderMonthCalendar("project", selectedProject);
       card.dataset.originalName = name;
@@ -2624,6 +3051,7 @@
     }
 
     function updateEmployeeDisplay(card, form) {
+      const previousName = card.dataset.employeeName || card.querySelector("h3").textContent.trim();
       const name = form.elements.namedItem("name").value.trim() || "New employee";
       const wage = form.elements.namedItem("wage").value;
       const experience = form.elements.namedItem("experience").value;
@@ -2632,6 +3060,38 @@
       const actual = form.elements.namedItem("actual").value;
       const capabilities = Array.from(card.querySelectorAll(".capability-editor input"))
         .map((input) => input.value.trim()).filter(Boolean);
+
+      if (previousName.toLocaleLowerCase("en-US") !== name.toLocaleLowerCase("en-US")) {
+        document.querySelectorAll(".task-display-card").forEach((taskCard) => {
+          const assignees = (taskCard.dataset.taskAssignees || "").split(",").map((assignedName) => {
+            return assignedName.trim().toLocaleLowerCase("en-US") === previousName.toLocaleLowerCase("en-US")
+              ? name
+              : assignedName.trim();
+          });
+          taskCard.dataset.taskAssignees = assignees.filter(Boolean).join(", ");
+          const assignedDisplay = taskCard.querySelectorAll(".display-grid .display-value strong")[4];
+          if (assignedDisplay) assignedDisplay.textContent = taskCard.dataset.taskAssignees || "Unassigned";
+          const projectKey = ["riverside", "warehouse", "clinic"]
+            .find((key) => taskCard.classList.contains(`project-${key}`));
+          if (!projectKey) return;
+          document.querySelectorAll(`.project-task-row.project-${projectKey}`).forEach((row) => {
+            if (row.children[1]?.textContent.trim() === taskCard.dataset.taskName) {
+              row.children[5].textContent = taskCard.dataset.taskAssignees || "Unassigned";
+            }
+          });
+          document.querySelectorAll(`.gantt-row.project-${projectKey}`).forEach((row) => {
+            const label = row.querySelector(".gantt-task-name");
+            if (label?.textContent.split(" · ")[0].trim() === taskCard.dataset.taskName) {
+              label.textContent = `${taskCard.dataset.taskName} · ${taskCard.dataset.taskAssignees || "Unassigned"}`;
+            }
+          });
+        });
+        document.querySelectorAll('.task-edit-form select[name="assignees"] option').forEach((option) => {
+          if (option.textContent.trim().toLocaleLowerCase("en-US") !== previousName.toLocaleLowerCase("en-US")) return;
+          option.value = name;
+          option.textContent = name;
+        });
+      }
 
       card.dataset.employeeName = name;
       card.querySelector("h3").textContent = name;
@@ -2649,6 +3109,7 @@
       }));
       sortEmployeeCards();
       renderTeamWorkload();
+      renderEmployeeTaskViews();
       clearSchedulingResults();
       showToast(`${name} details updated in this mockup`);
     }
@@ -2760,6 +3221,7 @@
       clearSchedulingResults();
       updateProjectGanttProgress();
       renderSummaryGantt();
+      renderEmployeeTaskViews();
     });
     document.getElementById("employeeSort").addEventListener("change", () => {
       updateEmployeeSortOrderLabels();
@@ -2847,6 +3309,7 @@
       card.classList.add("is-editing");
       sortEmployeeCards();
       renderTeamWorkload();
+      renderEmployeeTaskViews();
       card.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
@@ -2857,6 +3320,7 @@
     renderMonthCalendar("summary");
     renderProject(selectedProject);
     renderSummaryGantt();
+    renderEmployeeTaskViews();
   </script>
 </body>
 </html>
