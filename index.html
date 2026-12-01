@@ -368,6 +368,11 @@
       gap: 8px;
     }
 
+    .card-header-actions {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
     .sort-control {
       color: var(--muted);
       font-size: 12px;
@@ -422,6 +427,56 @@
       color: var(--muted);
       font-size: 12px;
       line-height: 1.5;
+    }
+
+    .team-workload-chart {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .workload-pie {
+      width: 58px;
+      height: 58px;
+      flex: 0 0 auto;
+      border: 1px solid rgba(24, 50, 74, .12);
+      border-radius: 50%;
+      background: conic-gradient(
+        var(--green) 0 var(--scheduled-share),
+        #a9dfbf var(--scheduled-share) 100%
+      );
+    }
+
+    .workload-legend {
+      display: grid;
+      gap: 4px;
+    }
+
+    .workload-key {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .workload-actual {
+      display: block;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .workload-swatch {
+      width: 9px;
+      height: 9px;
+      flex: 0 0 auto;
+      border-radius: 2px;
+      background: var(--green);
+    }
+
+    .workload-swatch.available {
+      background: #a9dfbf;
     }
 
     .month-calendar {
@@ -487,16 +542,18 @@
 
     .summary-gantt-months, .summary-gantt-track {
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
+      grid-template-columns: repeat(var(--gantt-bucket-count, 7), minmax(0, 1fr));
     }
 
     .summary-gantt-months span {
+      min-width: 0;
       padding: 8px 2px;
       border-bottom: 1px solid var(--line);
       color: var(--muted);
       font-size: 11px;
       font-weight: 800;
       text-align: center;
+      overflow-wrap: anywhere;
     }
 
     .summary-gantt-row {
@@ -513,13 +570,6 @@
     .summary-gantt-track {
       min-height: 30px;
       align-items: center;
-      background: repeating-linear-gradient(
-        to right,
-        transparent 0,
-        transparent calc(14.2857% - 1px),
-        #e7edf3 calc(14.2857% - 1px),
-        #e7edf3 14.2857%
-      );
     }
 
     .summary-gantt-bar {
@@ -537,6 +587,8 @@
 
     .task-groups {
       display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
       gap: 18px;
     }
 
@@ -545,7 +597,7 @@
       gap: 10px;
     }
 
-    .task-group h3 {
+    .task-group > h3 {
       margin: 0;
       border-bottom: 1px solid var(--line);
       padding-bottom: 8px;
@@ -627,6 +679,10 @@
     .task-display-card h3, .employee-card h3 {
       margin: 0 0 6px;
       font-size: 16px;
+    }
+
+    .employee-card header h3 {
+      font-size: 22px;
     }
 
     .task-display-card p, .employee-card p {
@@ -893,6 +949,7 @@
       .span-8, .span-6, .span-4 { grid-column: span 12; }
       .summary-metrics { grid-template-columns: repeat(2, 1fr); }
       .team-workload-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .task-groups { grid-template-columns: 1fr; }
       .project-summary-grid { grid-template-columns: 1fr; }
       .employee-cards { grid-template-columns: 1fr; }
       .display-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -917,6 +974,7 @@
         grid-column: auto;
       }
       .availability-grid { grid-template-columns: repeat(2, 1fr); }
+      .team-workload-grid { grid-template-columns: 1fr; }
       .summary-metrics { grid-template-columns: 1fr 1fr; }
       .display-grid { grid-template-columns: 1fr; }
       .phase-display-row { grid-template-columns: 1fr 1fr; }
@@ -997,8 +1055,22 @@
               </div>
 
               <div class="card span-12">
-                <div class="card-header"><h3>All-project Gantt chart</h3></div>
+                <div class="card-header">
+                  <h3>All-project Gantt chart</h3>
+                  <label class="sort-control" for="summaryGanttRange">Show
+                    <select id="summaryGanttRange">
+                      <option value="3d">Next 3 days</option>
+                      <option value="7d">Next 7 days</option>
+                      <option value="14d">Next 14 days</option>
+                      <option value="1m">Month</option>
+                      <option value="3m">3 months</option>
+                      <option value="6m">6 months</option>
+                      <option value="1y" selected>Year</option>
+                    </select>
+                  </label>
+                </div>
                 <div class="card-body">
+                  <p class="help" id="summaryGanttPeriod"></p>
                   <div class="summary-gantt" id="summaryGantt" aria-label="Gantt chart across all projects"></div>
                 </div>
               </div>
@@ -1006,16 +1078,24 @@
               <div class="card span-12">
                 <div class="card-header">
                   <h3>Tasks across all projects</h3>
-                  <label class="sort-control" for="summaryTaskSort">Sort by
-                    <select id="summaryTaskSort">
-                      <option value="due">Due date</option>
-                      <option value="status">Status</option>
-                      <option value="priority">Priority</option>
-                      <option value="project">Project</option>
-                      <option value="task">Task</option>
-                      <option value="assigned">Employee</option>
-                    </select>
-                  </label>
+                  <div class="card-header-actions">
+                    <label class="sort-control" for="summaryTaskSort">Sort by
+                      <select id="summaryTaskSort">
+                        <option value="due">Due date</option>
+                        <option value="status">Status</option>
+                        <option value="priority">Priority</option>
+                        <option value="project">Project</option>
+                        <option value="task">Task</option>
+                        <option value="assigned">Employee</option>
+                      </select>
+                    </label>
+                    <label class="sort-control" for="summaryTaskSortOrder">Order
+                      <select id="summaryTaskSortOrder">
+                        <option value="asc" selected>Least to greatest</option>
+                        <option value="desc">Greatest to least</option>
+                      </select>
+                    </label>
+                  </div>
                 </div>
                 <div class="card-body">
                   <table class="summary-task-table" id="summaryTaskTable">
@@ -1035,12 +1115,7 @@
 
               <div class="card span-12">
                 <div class="card-header"><h3>Team workload</h3></div>
-                <div class="card-body team-workload-grid">
-                  <div class="team-workload-card"><strong>Maya Chen</strong><span>Scheduled: 32 hours · Actual: 32 hours · Available: 40 hours</span></div>
-                  <div class="team-workload-card"><strong>Leo Martinez</strong><span>Scheduled: 36 hours · Actual: 36 hours · Available: 40 hours</span></div>
-                  <div class="team-workload-card"><strong>Jordan Lee</strong><span>Scheduled: 28 hours · Actual: 28 hours · Available: 32 hours</span></div>
-                  <div class="team-workload-card"><strong>Samir Patel</strong><span>Scheduled: 24 hours · Actual: 24 hours · Available: 40 hours</span></div>
-                </div>
+                <div class="card-body team-workload-grid" id="teamWorkload"></div>
               </div>
             </div>
           </div>
@@ -1273,6 +1348,12 @@
                     <option value="wage">Hourly wage</option>
                   </select>
                 </label>
+                <label class="sort-control" for="employeeSortOrder">Order
+                  <select id="employeeSortOrder">
+                    <option value="asc" selected>Least to greatest</option>
+                    <option value="desc">Greatest to least</option>
+                  </select>
+                </label>
                 <button class="btn" type="button" id="addEmployee">+ Add employee</button>
               </div>
             </div>
@@ -1388,6 +1469,12 @@
       const project = projectInfo[key];
       const colorClass = `project-${key.toLowerCase()}`;
       const projectLabel = key === "Riverside" ? "Riverside Office" : project.name;
+      const firstTaskStart = Array.from(document.querySelectorAll(".task-display-card"))
+        .filter((card) => card.classList.contains(colorClass))
+        .map((card) => new Date(`${card.dataset.taskStart}T12:00:00`))
+        .filter((date) => !Number.isNaN(date.getTime()))
+        .sort((a, b) => a - b)[0] || new Date(`${project.start}T12:00:00`);
+      calendarMonths.set("project", new Date(firstTaskStart.getFullYear(), firstTaskStart.getMonth(), 1));
 
       document.getElementById("projectDetailsHeading").textContent = `Project details · ${projectLabel}`;
       document.getElementById("taskListHeading").textContent = `${projectLabel} tasks`;
@@ -1569,14 +1656,36 @@
       ["project", new Date(2026, 11, 1)]
     ]);
     const calendarWeekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-    const ganttMonths = [
-      "Dec 2026", "Jan 2027", "Feb 2027", "Mar 2027", "Apr 2027", "May 2027", "Jun 2027"
-    ];
+    const ganttRanges = {
+      "3d": { label: "Next 3 days", amount: 3, unit: "days", bucket: "day" },
+      "7d": { label: "Next 7 days", amount: 7, unit: "days", bucket: "day" },
+      "14d": { label: "Next 14 days", amount: 14, unit: "days", bucket: "day" },
+      "1m": { label: "Month", amount: 1, unit: "months", bucket: "week" },
+      "3m": { label: "3 months", amount: 3, unit: "months", bucket: "month" },
+      "6m": { label: "6 months", amount: 6, unit: "months", bucket: "month" },
+      "1y": { label: "Year", amount: 12, unit: "months", bucket: "month" }
+    };
 
     function calendarDateKey(date) {
       const month = String(date.getMonth() + 1).padStart(2, "0");
       const day = String(date.getDate()).padStart(2, "0");
       return `${date.getFullYear()}-${month}-${day}`;
+    }
+
+    function addDays(date, days) {
+      const result = new Date(date);
+      result.setDate(result.getDate() + days);
+      return result;
+    }
+
+    function addMonths(date, months) {
+      const result = new Date(date);
+      const day = result.getDate();
+      result.setDate(1);
+      result.setMonth(result.getMonth() + months);
+      const lastDay = new Date(result.getFullYear(), result.getMonth() + 1, 0).getDate();
+      result.setDate(Math.min(day, lastDay));
+      return result;
     }
 
     function renderMonthCalendar(target, projectKey = null) {
@@ -1635,11 +1744,51 @@
       }
     }
 
-    function renderSummaryGantt() {
+    function renderSummaryGantt(rangeKey = document.getElementById("summaryGanttRange").value) {
       const chart = document.getElementById("summaryGantt");
       if (!chart) return;
       chart.replaceChildren();
 
+      const range = ganttRanges[rangeKey];
+      const start = new Date();
+      start.setHours(0, 0, 0, 0);
+      const endExclusive = range.unit === "days"
+        ? addDays(start, range.amount)
+        : addMonths(start, range.amount);
+      const buckets = [];
+
+      if (range.bucket === "day") {
+        for (let cursor = new Date(start); cursor < endExclusive; cursor = addDays(cursor, 1)) {
+          buckets.push({
+            start: new Date(cursor),
+            end: addDays(cursor, 1),
+            label: cursor.toLocaleDateString("en-US", { weekday: "short", day: "numeric" })
+          });
+        }
+      } else if (range.bucket === "week") {
+        for (let cursor = new Date(start); cursor < endExclusive; cursor = addDays(cursor, 7)) {
+          const next = new Date(Math.min(addDays(cursor, 7).getTime(), endExclusive.getTime()));
+          buckets.push({
+            start: new Date(cursor),
+            end: next,
+            label: cursor.toLocaleDateString("en-US", { month: "short", day: "numeric" })
+          });
+        }
+      } else {
+        for (let index = 0; index < range.amount; index += 1) {
+          const bucketStart = addMonths(start, index);
+          buckets.push({
+            start: bucketStart,
+            end: addMonths(start, index + 1),
+            label: bucketStart.toLocaleDateString("en-US", { month: "short", year: "2-digit" })
+          });
+        }
+      }
+
+      const endInclusive = addDays(endExclusive, -1);
+      document.getElementById("summaryGanttPeriod").textContent =
+        `${range.label}: ${formatDate(calendarDateKey(start))} – ${formatDate(calendarDateKey(endInclusive))}`;
+      chart.style.setProperty("--gantt-bucket-count", buckets.length);
       const header = document.createElement("div");
       header.className = "summary-gantt-header";
       const taskHeading = document.createElement("strong");
@@ -1647,25 +1796,20 @@
       taskHeading.textContent = "Task · assigned employees";
       const months = document.createElement("div");
       months.className = "summary-gantt-months";
-      ganttMonths.forEach((month) => {
+      buckets.forEach((bucket) => {
         const label = document.createElement("span");
-        label.textContent = month;
+        label.textContent = bucket.label;
         months.appendChild(label);
       });
       header.append(taskHeading, months);
       chart.appendChild(header);
 
-      const chartStart = new Date(2026, 11, 1);
+      let renderedTaskCount = 0;
       document.querySelectorAll(".task-display-card").forEach((card) => {
         const start = new Date(`${card.dataset.taskStart}T12:00:00`);
         const end = new Date(`${card.dataset.taskEnd}T12:00:00`);
         if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return;
-
-        const startOffset = (start.getFullYear() - chartStart.getFullYear()) * 12
-          + start.getMonth() - chartStart.getMonth();
-        const endOffset = (end.getFullYear() - chartStart.getFullYear()) * 12
-          + end.getMonth() - chartStart.getMonth();
-        if (endOffset < 0 || startOffset >= ganttMonths.length) return;
+        if (end < buckets[0].start || start >= endExclusive) return;
 
         const project = ["riverside", "warehouse", "clinic"]
           .find((key) => card.classList.contains(`project-${key}`));
@@ -1676,30 +1820,50 @@
         label.textContent = `${card.dataset.taskName} · ${card.dataset.taskAssignees || "Unassigned"}`;
         const track = document.createElement("div");
         track.className = "summary-gantt-track";
+        track.style.gridTemplateColumns = `repeat(${buckets.length}, minmax(0, 1fr))`;
+        const bucketWidth = 100 / buckets.length;
+        track.style.backgroundImage = `repeating-linear-gradient(to right, transparent 0, transparent calc(${bucketWidth}% - 1px), #e7edf3 calc(${bucketWidth}% - 1px), #e7edf3 ${bucketWidth}%)`;
         const bar = document.createElement("span");
         bar.className = "summary-gantt-bar";
-        bar.style.gridColumn = `${Math.max(0, startOffset) + 1} / ${Math.min(ganttMonths.length - 1, endOffset) + 2}`;
+        const matchingBuckets = buckets.map((bucket, index) => ({ bucket, index }))
+          .filter(({ bucket }) => start < bucket.end && end >= bucket.start)
+          .map(({ index }) => index);
+        if (!matchingBuckets.length) return;
+        const firstBucket = matchingBuckets[0];
+        const lastBucket = matchingBuckets[matchingBuckets.length - 1];
+        bar.style.gridColumn = `${firstBucket + 1} / ${lastBucket + 2}`;
         bar.textContent = card.dataset.taskStatus || "To do";
         bar.title = `${card.dataset.taskName}: ${formatDate(card.dataset.taskStart)} – ${formatDate(card.dataset.taskEnd)}`;
         track.appendChild(bar);
         row.append(label, track);
         chart.appendChild(row);
+        renderedTaskCount += 1;
       });
+
+      if (!renderedTaskCount) {
+        const emptyState = document.createElement("p");
+        emptyState.className = "help";
+        emptyState.textContent = "No tasks scheduled in this range.";
+        chart.appendChild(emptyState);
+      }
     }
 
-    function sortSummaryTasks(sortBy) {
+    function sortSummaryTasks(sortBy, direction = document.getElementById("summaryTaskSortOrder").value) {
       const taskRows = document.getElementById("summaryTaskRows");
-      const priorityOrder = { High: 0, Medium: 1, Low: 2 };
+      const priorityOrder = { Low: 0, Medium: 1, High: 2 };
       const statusOrder = { "To do": 0, "In progress": 1, Done: 2 };
       const columns = { project: 0, task: 1, status: 2, priority: 3, due: 4, assigned: 5 };
       const rows = Array.from(taskRows.rows);
       rows.sort((a, b) => {
         const aValue = a.cells[columns[sortBy]].textContent.trim();
         const bValue = b.cells[columns[sortBy]].textContent.trim();
-        if (sortBy === "priority") return priorityOrder[aValue] - priorityOrder[bValue] || a.cells[1].textContent.localeCompare(b.cells[1].textContent);
-        if (sortBy === "status") return statusOrder[aValue] - statusOrder[bValue] || a.cells[1].textContent.localeCompare(b.cells[1].textContent);
-        if (sortBy === "due") return Date.parse(aValue) - Date.parse(bValue) || a.cells[1].textContent.localeCompare(b.cells[1].textContent);
-        return aValue.localeCompare(bValue, "en", { sensitivity: "base" });
+        let comparison;
+        if (sortBy === "priority") comparison = priorityOrder[aValue] - priorityOrder[bValue];
+        else if (sortBy === "status") comparison = statusOrder[aValue] - statusOrder[bValue];
+        else if (sortBy === "due") comparison = Date.parse(aValue) - Date.parse(bValue);
+        else comparison = aValue.localeCompare(bValue, "en", { sensitivity: "base" });
+        if (comparison) return direction === "desc" ? -comparison : comparison;
+        return a.cells[1].textContent.localeCompare(b.cells[1].textContent);
       });
       taskRows.append(...rows);
     }
@@ -1707,6 +1871,7 @@
     function sortEmployeeCards() {
       const container = document.getElementById("employeeCards");
       const sortBy = document.getElementById("employeeSort").value;
+      const direction = document.getElementById("employeeSortOrder").value;
       const experienceOrder = { Entry: 0, Intermediate: 1, Advanced: 2, Expert: 3 };
       const cards = Array.from(container.children);
       const valueFor = (card) => {
@@ -1721,10 +1886,61 @@
       cards.sort((a, b) => {
         const aValue = valueFor(a);
         const bValue = valueFor(b);
-        return (typeof aValue === "number" ? aValue - bValue : aValue.localeCompare(bValue))
+        const comparison = typeof aValue === "number" ? aValue - bValue : aValue.localeCompare(bValue);
+        return (comparison && direction === "desc" ? -comparison : comparison)
           || a.querySelector("h3").textContent.localeCompare(b.querySelector("h3").textContent);
       });
       container.append(...cards);
+    }
+
+    function renderTeamWorkload() {
+      const workload = document.getElementById("teamWorkload");
+      workload.replaceChildren();
+      const formatHours = (hours) => `${hours} ${hours === 1 ? "hour" : "hours"}`;
+
+      document.querySelectorAll(".employee-card").forEach((card) => {
+        const form = card.querySelector(".employee-edit-form");
+        const name = card.querySelector("h3").textContent.trim();
+        const available = Math.max(0, Number(form.elements.namedItem("available").value) || 0);
+        const scheduled = Math.max(0, Number(form.elements.namedItem("scheduled").value) || 0);
+        const actual = Math.max(0, Number(form.elements.namedItem("actual").value) || 0);
+        const remaining = Math.max(0, available - scheduled);
+        const total = scheduled + remaining;
+        const scheduledShare = total ? (scheduled / total) * 100 : 0;
+
+        const item = document.createElement("article");
+        item.className = "team-workload-card";
+        const heading = document.createElement("strong");
+        heading.textContent = name;
+        const chartRow = document.createElement("div");
+        chartRow.className = "team-workload-chart";
+        const pie = document.createElement("span");
+        pie.className = "workload-pie";
+        pie.setAttribute("role", "img");
+        pie.setAttribute("aria-label", `${formatHours(scheduled)} scheduled and ${formatHours(remaining)} still available`);
+        pie.style.setProperty("--scheduled-share", `${scheduledShare}%`);
+        const legend = document.createElement("div");
+        legend.className = "workload-legend";
+        [
+          ["Scheduled", scheduled, ""],
+          ["Still available", remaining, "available"]
+        ].forEach(([label, hours, variant]) => {
+          const entry = document.createElement("span");
+          entry.className = "workload-key";
+          const swatch = document.createElement("i");
+          swatch.className = `workload-swatch ${variant}`;
+          const text = document.createElement("span");
+          text.textContent = `${label}: ${formatHours(hours)}`;
+          entry.append(swatch, text);
+          legend.appendChild(entry);
+        });
+        chartRow.append(pie, legend);
+        const actualLabel = document.createElement("span");
+        actualLabel.className = "workload-actual";
+        actualLabel.textContent = `Actual: ${formatHours(actual)} this week`;
+        item.append(heading, chartRow, actualLabel);
+        workload.appendChild(item);
+      });
     }
 
     function formatMoney(value) {
@@ -1894,6 +2110,7 @@
         return tag;
       }));
       sortEmployeeCards();
+      renderTeamWorkload();
       showToast(`${name} details updated in this mockup`);
     }
 
@@ -1979,7 +2196,14 @@
     document.getElementById("summaryTaskSort").addEventListener("change", (event) => {
       sortSummaryTasks(event.currentTarget.value);
     });
+    document.getElementById("summaryTaskSortOrder").addEventListener("change", () => {
+      sortSummaryTasks(document.getElementById("summaryTaskSort").value);
+    });
     document.getElementById("employeeSort").addEventListener("change", sortEmployeeCards);
+    document.getElementById("employeeSortOrder").addEventListener("change", sortEmployeeCards);
+    document.getElementById("summaryGanttRange").addEventListener("change", (event) => {
+      renderSummaryGantt(event.currentTarget.value);
+    });
     document.addEventListener("click", (event) => {
       const button = event.target.closest("[data-calendar-shift]");
       if (!button) return;
@@ -2053,13 +2277,15 @@
       document.getElementById("employeeCards").appendChild(card);
       card.classList.add("is-editing");
       sortEmployeeCards();
+      renderTeamWorkload();
       card.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
     sortSummaryTasks("due");
     sortEmployeeCards();
+    renderTeamWorkload();
     renderMonthCalendar("summary");
-    renderMonthCalendar("project", selectedProject);
+    renderProject(selectedProject);
     renderSummaryGantt();
   </script>
 </body>
