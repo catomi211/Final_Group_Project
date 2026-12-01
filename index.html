@@ -716,6 +716,59 @@
       font-size: 11px;
     }
 
+    .task-progress-display {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 4px 8px;
+    }
+
+    .task-progress-display > span {
+      grid-column: 1 / -1;
+    }
+
+    .task-progress-slider {
+      width: 100%;
+      min-width: 0;
+      margin: 4px 0 0;
+      accent-color: var(--project-color);
+      cursor: pointer;
+    }
+
+    .task-progress-display .task-progress-output {
+      justify-self: end;
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    .project-display-overview {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .project-display-dates-description {
+      display: grid;
+      grid-template-columns: minmax(180px, 1fr) minmax(0, 3fr);
+      align-items: stretch;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .project-display-date-fields {
+      display: grid;
+      align-content: start;
+      gap: 8px;
+    }
+
+    .project-display-date-fields .display-value {
+      padding: 8px;
+    }
+
+    .project-display-description {
+      min-width: 0;
+    }
+
     .project-dates-description {
       grid-column: 1 / -1;
       display: grid;
@@ -1063,6 +1116,8 @@
       .project-summary-grid { grid-template-columns: 1fr; }
       .employee-cards { grid-template-columns: 1fr; }
       .display-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .project-display-overview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .project-display-dates-description { grid-template-columns: minmax(150px, 1fr) minmax(0, 2fr); }
       .summary-gantt-header, .summary-gantt-row { grid-template-columns: minmax(90px, 1fr) minmax(0, 3fr); gap: 6px; }
       .summary-gantt-months span { font-size: 9px; }
       .calendar-day { min-height: 82px; padding: 4px; }
@@ -1087,6 +1142,7 @@
       .team-workload-grid { grid-template-columns: 1fr; }
       .summary-metrics { grid-template-columns: 1fr 1fr; }
       .display-grid { grid-template-columns: 1fr; }
+      .project-display-overview, .project-display-dates-description { grid-template-columns: 1fr; }
       .phase-display-row { grid-template-columns: 1fr 1fr; }
       .project-dates-description { grid-template-columns: 1fr; }
     }
@@ -1258,13 +1314,17 @@
                 </div>
                 <div class="card-body">
                   <div class="project-display display-mode">
-                    <div class="display-grid">
+                    <div class="project-display-overview">
                       <div class="display-value"><span>Project name</span><strong id="projectDisplayName">Riverside Office Build</strong></div>
                       <div class="display-value"><span>Predetermined budget</span><strong id="projectDisplayBudget">US$350,000</strong></div>
                       <div class="display-value"><span>Delivery cost</span><strong id="projectDisplayDelivery">US$5,000</strong></div>
-                      <div class="display-value"><span>Start date</span><strong id="projectDisplayStart">December 7, 2026</strong></div>
-                      <div class="display-value"><span>End date</span><strong id="projectDisplayEnd">January 29, 2027</strong></div>
-                      <div class="display-value"><span>Description</span><strong id="projectDisplayDescription">Three-story office renovation including site work, foundation, electrical, interior finishes, and delivery.</strong></div>
+                    </div>
+                    <div class="project-display-dates-description">
+                      <div class="project-display-date-fields">
+                        <div class="display-value"><span>Start date</span><strong id="projectDisplayStart">December 7, 2026</strong></div>
+                        <div class="display-value"><span>End date</span><strong id="projectDisplayEnd">January 29, 2027</strong></div>
+                      </div>
+                      <div class="display-value project-display-description"><span>Description</span><strong id="projectDisplayDescription">Three-story office renovation including site work, foundation, electrical, interior finishes, and delivery.</strong></div>
                     </div>
                     <h3 style="margin:22px 0 8px">Project phases</h3>
                     <div class="phase-display-list" id="phaseDisplayList">
@@ -1826,6 +1886,49 @@
       return Number.isFinite(progress) ? Math.min(100, Math.max(0, progress)) : 0;
     }
 
+    function setTaskProgress(card, value) {
+      const progressValue = Number(value);
+      const progress = Number.isFinite(progressValue)
+        ? Math.min(100, Math.max(0, Math.round(progressValue)))
+        : 0;
+      card.dataset.taskProgress = String(progress);
+      const slider = card.querySelector(".task-progress-slider");
+      if (slider) {
+        slider.value = String(progress);
+        slider.setAttribute("aria-label", `Progress complete for ${card.dataset.taskName || "task"}`);
+      }
+      const output = card.querySelector(".task-progress-output");
+      if (output) output.textContent = `${progress}%`;
+      if (activeTaskCard === card) {
+        taskEditorForm.elements.namedItem("progress").value = String(progress);
+      }
+      return progress;
+    }
+
+    function initializeTaskProgressControls() {
+      document.querySelectorAll(".task-display-card").forEach((card) => {
+        const progressField = Array.from(card.querySelectorAll(".display-grid .display-value"))
+          .find((field) => field.querySelector("span")?.textContent.trim() === "Progress");
+        const output = progressField?.querySelector("strong");
+        if (!progressField || !output) return;
+
+        progressField.classList.add("task-progress-display");
+        progressField.querySelector("span").textContent = "Progress complete (%)";
+        output.classList.add("task-progress-output");
+        const slider = document.createElement("input");
+        slider.className = "task-progress-slider";
+        slider.type = "range";
+        slider.min = "0";
+        slider.max = "100";
+        slider.step = "1";
+        slider.value = String(taskProgress(card));
+        slider.setAttribute("aria-label", `Progress complete for ${card.dataset.taskName || "task"}`);
+        progressField.insertBefore(slider, output);
+      });
+    }
+
+    initializeTaskProgressControls();
+
     function updateProjectGanttProgress() {
       const taskCards = Array.from(document.querySelectorAll(".task-display-card"));
       document.querySelectorAll(".gantt-row").forEach((row) => {
@@ -2250,7 +2353,6 @@
       const end = form.elements.namedItem("end").value;
       const hours = form.elements.namedItem("hours").value;
       const progressValue = Number(form.elements.namedItem("progress").value);
-      const progress = Number.isFinite(progressValue) ? Math.min(100, Math.max(0, Math.round(progressValue))) : 0;
       const assignees = Array.from(form.elements.namedItem("assignees").selectedOptions).map((option) => option.value);
       const dependency = form.elements.namedItem("dependency").value.trim() || "None";
       const capability = form.elements.namedItem("capability").value.trim() || "Not specified";
@@ -2263,7 +2365,7 @@
       card.dataset.taskStart = start;
       card.dataset.taskEnd = end;
       card.dataset.taskHours = hours;
-      card.dataset.taskProgress = String(progress);
+      const progress = setTaskProgress(card, progressValue);
       card.dataset.taskAssignees = assignees.join(", ");
       card.dataset.taskDependency = dependency;
       card.dataset.taskCapability = capability;
@@ -2431,6 +2533,15 @@
     document.getElementById("summaryTaskSortOrder").addEventListener("change", () => {
       sortSummaryTasks(document.getElementById("summaryTaskSort").value);
     });
+    taskRows.addEventListener("input", (event) => {
+      const slider = event.target;
+      if (!(slider instanceof HTMLInputElement) || !slider.matches(".task-progress-slider")) return;
+      const card = slider.closest(".task-display-card");
+      if (!card) return;
+      setTaskProgress(card, slider.value);
+      updateProjectGanttProgress();
+      renderSummaryGantt();
+    });
     document.getElementById("employeeSort").addEventListener("change", () => {
       updateEmployeeSortOrderLabels();
       sortEmployeeCards();
@@ -2473,13 +2584,13 @@
       card.dataset.taskStart = "";
       card.dataset.taskEnd = "";
       card.dataset.taskHours = "8";
-      card.dataset.taskProgress = "0";
       card.dataset.taskAssignees = "";
       card.dataset.taskDependency = "";
       card.dataset.taskCapability = "";
       card.dataset.taskSplitting = "Split across employee-days";
       card.dataset.taskUpdated = "";
       card.dataset.originalName = "";
+      setTaskProgress(card, "0");
       card.querySelector(".task-edit-panel")?.remove();
       card.querySelector("h3").textContent = "New task";
       card.querySelector(".status").textContent = "To do";

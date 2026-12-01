@@ -10,6 +10,7 @@ The purpose of our scheduling web app is to help employers schedule large scale 
 - Add a user manual to ensure inputs are compatible.
 - Every value the user can enter or change, with units, reasonable ranges,
 and the control used to enter it (number box, slider, dropdown, button).
+- Let users adjust task progress with a 0–100% slider directly in each task card, without opening the task editor.
 - Employee information and budget can be entered with a text box.
 - Project start and end dates can be selected using an interactive calendar.
 
@@ -87,7 +88,7 @@ The following hand-worked cases define exact inputs and expected outputs.
 
    The recent-updates list must contain Tasks A and C. The upcoming-due list must contain Tasks B and C. The status graph must show 1 task done, 1 task in progress, and 2 tasks to do. The priority breakdown must include only the 3 unfinished tasks: 1 high-priority task, 1 medium-priority task, and 1 low-priority task.
 7. **Weekly employee workload:** For the selected week, Employee A has 12 actual hours worked and 16 scheduled hours assigned across tasks. The employee view and workload monitor must show 12 actual hours and 16 scheduled hours separately, and the scheduled total must equal the sum of that employee's task assignments for the week.
-8. **View and download consistency:** Create an in-progress task named “Deliver draft,” assigned to Employee A, starting December 7 and finishing December 8, 2026, with 60% complete. The task list, calendar, both Gantt charts, and downloaded schedule must show the same task name, status, employee, dates, and progress percentage; each Gantt bar's gradient must reflect that percentage.
+8. **View and download consistency:** Create an in-progress task named “Deliver draft,” assigned to Employee A, starting December 7 and finishing December 8, 2026, with 60% complete. The task card's progress slider and percentage, calendar, both Gantt charts, and downloaded schedule must show the same task name, status, employee, dates, and progress percentage; moving the slider must immediately update the task card and both Gantt bars, whose gradients must reflect that percentage.
 
 ## Out of scope
 - The app must not calculate or create a budget for a project; users provide the predetermined budget.
