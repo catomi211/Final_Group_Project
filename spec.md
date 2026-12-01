@@ -16,10 +16,14 @@ and the control used to enter it (number box, slider, dropdown, button).
 
 ## Calculations
 - Use an 8-hour workday, Monday through Friday, excluding U.S. federal government holidays. Do not schedule work on excluded days.
-- Do not include overtime. An employee may be assigned no more than their available hours in each workday, up to 8 hours.
-- Allow tasks to be split across employee-days according to the user's task settings. The schedule must respect those settings, employee capabilities and availability, and any task dependencies entered by the user.
+- Do not include overtime. An employee may be assigned no more than their daily availability, up to 8 hours, or their weekly availability, whichever limit is reached first. Reset the weekly limit each Monday; employees may work on multiple tasks in a day.
+- Treat a task's start date as its earliest allowed start and its end date as a hard, inclusive deadline. Project start and end dates bound the schedule. Schedule only the selected employees assigned to each task.
+- Schedule only the remaining labor requirement: entered labor hours multiplied by (1 − percent complete / 100). A task marked done or 100% complete has no remaining work.
+- Allow tasks to be split across employee-days according to the user's task settings. Apply the maximum split as a limit on each employee's contribution to a task per day. "Split across employee-days" may use multiple employees on a day; "Keep on one employee" uses one employee for the entire task; "Do not split within a day" uses at most one employee per task per day. The schedule must respect employee capabilities and availability, and any task dependencies entered by the user.
+- Start dependent work on the next workday after all its dependencies finish. Report missing dependencies, dependency cycles, capability mismatches, and work that cannot fit before its deadline as schedule conflicts.
+- When several tasks are ready on the same day, schedule higher-priority tasks first, then earlier deadlines, then original task order.
 - Calculate each task's labor hours as the sum of hours assigned to that task across employees and workdays. Do not count the same employee hours more than once.
-- Calculate the earliest project finish date that satisfies the task requirements, dependencies, employee availability, and work calendar above.
+- Schedule ready tasks on the earliest available workdays and report the resulting projected finish date; this deterministic list-scheduling heuristic does not guarantee a globally optimal finish date.
 - Calculate labor cost as the sum of each employee's hours assigned to tasks multiplied by that employee's hourly rate.
 - Calculate total project cost as labor cost plus entered delivery costs. Compare this total with the predetermined budget, but do not create or change the budget.
 - Show assigned employee hours, task and project dates, labor cost, delivery cost, and total project cost. Label displayed numbers with their units.
@@ -47,14 +51,13 @@ and the control used to enter it (number box, slider, dropdown, button).
 
 ## Design Review
 
-The following design questions remain unresolved:
+The following decisions and unresolved questions document the design review:
 
-- **Scheduling availability:** Inputs describe employee available hours for a selected week, while calculations enforce daily limits. Define daily availability, how weekly totals constrain it, whether employees can work on multiple tasks in a day, and how to select among schedules with the same earliest finish date.
-- Clarify that 8 hours is the max per day
+- **Scheduling availability — Stage 2 decisions:** Enter availability separately for Monday through Friday. Each daily limit is capped at 8 hours; the weekly limit constrains total assigned hours and resets each Monday. Employees can work on multiple tasks in a day. Ready tasks are ordered by priority, deadline, and original task order.
 
-- **Task splitting and dependencies:** Define permitted split sizes and dependency rules. Specify how dependency cycles and unschedulable tasks are reported.
-- Tasks may be assigned to more than one employee.
-- When user inputs task, ask for specifications on if it can be split up
+- **Task splitting and dependencies — Stage 2 decisions:** A task can have multiple selected employees. Its splitting setting controls whether work can be shared across employees on a day, locked to one employee for the task, or limited to one employee per day. Dependencies must name tasks in the same project and must finish before the next workday's assignments begin. Missing dependencies, cycles, capability mismatches, and unschedulable work are reported as conflicts.
+
+- **Task dates and progress — Stage 2 decisions:** A task's start date is its earliest allowed start; its end date is a hard, inclusive deadline. Only remaining work is scheduled, calculated from labor hours and percent complete. Project dates bound the schedule.
 
 - **Cost model:** Add delivery costs to the inputs. Clarify whether budget comparisons use scheduled or actual labor hours, how phase estimates relate to the calculated total, and the currency and rounding rules.
 - Just used scheduled hours for budget, ignore other suggestions
@@ -79,7 +82,7 @@ The following hand-worked cases define exact inputs and expected outputs.
 2. **Project cost and budget:** Employee A works 8 hours at US$20 per hour, and Employee B works 4 hours at US$30 per hour. Delivery costs are US$50, the predetermined budget is US$350, and the entered phase cost estimate is US$400. Labor cost must be US$280, total project cost must be US$330, the project must show as US$20 under budget, and the phase estimate must be displayed separately without changing the total.
 3. **Project dates and dependencies:** The project starts Monday, December 7, 2026. One employee is available for 8 hours per workday. Task A requires 16 labor hours; Task B requires 8 labor hours and depends on Task A. Task A must run December 7–8, Task B must run December 9, and the project must finish December 9.
 4. **Weekends and federal holidays:** A task requires 16 labor hours, starts Thursday, December 24, 2026, and is assigned to an employee available for 8 hours per workday. The schedule must include work on December 24 and December 28, skip the federal holiday on December 25 and the weekend, and finish December 28.
-5. **Availability and task splitting:** An 8-hour task permits splitting across employees. Employee A has 5 available hours and Employee B has 3 available hours on the workday. The schedule must assign 5 hours to Employee A and 3 hours to Employee B without exceeding either employee's availability.
+5. **Availability and task splitting:** An 8-hour task permits splitting across employees. Employee A has 5 available hours and Employee B has 3 available hours on the workday. The schedule must assign 5 hours to Employee A and 3 hours to Employee B without exceeding either employee's availability. Also verify that an employee without the required capability is not assigned, and that tasks with a missing dependency or a dependency cycle produce explicit conflicts.
 6. **Summary dashboard windows and graphs:** For this test, the reference date is December 14, 2026. The previous 7 complete calendar dates are December 7–13, and the next 7 dates include December 14–20. Provide these tasks:
    - Task A: done, high priority, updated December 7, due December 10.
    - Task B: in progress, medium priority, updated December 6, due December 14.
@@ -98,7 +101,7 @@ The following hand-worked cases define exact inputs and expected outputs.
 ## Building Stages 
 
 1. **Inputs and project data:** Define project, phase, task, subtask, and employee records. Build forms for project dates, phase durations and cost estimates, predetermined budgets, employee details and weekly hours, task priorities, status, percent complete, dependencies, assignments, and task-splitting settings. Include input guidance and the interactive date calendar.
-2. **Scheduling engine:** Implement the weekday and federal-holiday work calendar, employee availability and capability checks, task splitting, dependency handling, earliest-finish scheduling, and conflict reporting. Validate labor-hour totals, dependencies, holiday handling, and availability.
+2. **Scheduling engine:** Implement the weekday and federal-holiday work calendar, employee availability and capability checks, task splitting, dependency handling, deterministic earliest-available-day list scheduling, and conflict reporting. Validate labor-hour totals, dependencies, holiday handling, and availability.
 3. **Cost and budget monitoring:** Calculate labor and delivery costs, display phase estimates separately, and compare project cost with the user-entered budget. Do not create or change budgets or approve expenses. Validate cost totals and budget comparisons.
 4. **Project workspaces:** Build project tabs with task lists and past-due task lists, daily and calendar views, Gantt timelines, employee-grouped schedules, task editing, and schedule downloads. Verify that task details are consistent across views and exports.
 5. **Dashboard and employee workload:** Build the summary page, past-due, recent, and upcoming task lists, status and priority graphs, important-task list, employee profiles, weekly actual-versus-scheduled hours, workload monitors, and dashboard task and assignment editing.

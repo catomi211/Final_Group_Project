@@ -908,6 +908,53 @@
       padding-bottom: 8px;
     }
 
+    .scheduling-results {
+      padding: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .scheduling-results h3 {
+      margin: 0 0 8px;
+    }
+
+    .schedule-conflicts {
+      margin: 10px 0 0;
+      padding: 12px 12px 12px 32px;
+      border-left: 4px solid var(--danger);
+      border-radius: 6px;
+      background: #fff3f3;
+    }
+
+    .schedule-conflicts li + li {
+      margin-top: 6px;
+    }
+
+    .schedule-table-wrap {
+      overflow-x: auto;
+      margin-top: 12px;
+    }
+
+    .schedule-table {
+      width: 100%;
+      min-width: 680px;
+      border-collapse: collapse;
+    }
+
+    .schedule-table th,
+    .schedule-table td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .schedule-allocation-list {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      padding-left: 18px;
+    }
+
     .gantt {
       min-width: 1600px;
     }
@@ -1401,7 +1448,7 @@
                       <h3 id="projectPastDueHeading">Past-due tasks in this project <span id="projectPastDueCount"></span></h3>
                       <div id="projectPastDueList" aria-live="polite"></div>
                     </section>
-                    <article class="task-display-card project-riverside" data-task-name="Deliver draft" data-task-status="In progress" data-task-priority="Medium" data-task-start="2026-12-07" data-task-end="2026-12-08" data-task-hours="12" data-task-progress="50" data-task-assignees="Maya Chen, Leo Martinez" data-task-dependency="Site survey" data-task-capability="Project coordination" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13" data-task-subtasks="Prepare layout|Review draft">
+                    <article class="task-display-card project-riverside" data-task-name="Deliver draft" data-task-status="In progress" data-task-priority="Medium" data-task-start="2026-12-07" data-task-end="2026-12-08" data-task-hours="12" data-task-progress="50" data-task-assignees="Maya Chen, Leo Martinez" data-task-dependency="None" data-task-capability="Project coordination" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13" data-task-subtasks="Prepare layout|Review draft">
                       <header>
                         <div><h3>Deliver draft</h3><span class="status">In progress</span></div>
                         <button class="btn secondary edit-task" type="button">Edit task</button>
@@ -1412,7 +1459,7 @@
                         <div class="display-value"><span>Labor requirement</span><strong>12 hours</strong></div>
                         <div class="display-value"><span>Progress</span><strong>50%</strong></div>
                         <div class="display-value"><span>Assigned employees</span><strong>Maya Chen, Leo Martinez</strong></div>
-                        <div class="display-value"><span>Dependency</span><strong>Site survey</strong></div>
+                        <div class="display-value"><span>Dependency</span><strong>None</strong></div>
                         <div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div>
                       </div>
                       <p>Required capability: Project coordination · Updated Dec 13, 2026</p>
@@ -1427,10 +1474,10 @@
                             <div class="field quarter"><label>Labor requirement <span class="unit-label">(hours)</span></label><input name="hours" type="number" min="0" step="0.5" value="12"></div>
                             <div class="field quarter"><label>Progress complete <span class="unit-label">(%)</span></label><input name="progress" type="number" min="0" max="100" step="1" value="50"></div>
                             <div class="field"><label>Assigned employees <span class="unit-label">(select all that apply)</span></label><select name="assignees" multiple size="4"><option selected>Maya Chen</option><option selected>Leo Martinez</option><option>Jordan Lee</option><option>Samir Patel</option></select></div>
-                            <div class="field"><label>Dependencies</label><input name="dependency" value="Site survey" placeholder="Task names"></div>
+                            <div class="field"><label>Dependencies</label><input name="dependency" value="None" placeholder="Task names"></div>
                             <div class="field"><label>Required capability</label><input name="capability" value="Project coordination"></div>
                             <div class="field"><label>Permitted task splitting</label><select name="splitting"><option selected>Split across employee-days</option><option>Keep on one employee</option><option>Do not split within a day</option></select></div>
-                            <div class="field"><label>Maximum split <span class="unit-label">(hours)</span></label><input name="maxSplit" type="number" min="0" max="8" step="0.5" value="8"></div>
+                            <div class="field"><label>Maximum split <span class="unit-label">(hours)</span></label><input name="maxSplit" type="number" min="0.5" max="8" step="0.5" value="8"></div>
                             <div class="field"><label>Updated on</label><input name="updated" type="date" value="2026-12-13"></div>
                           </div>
                           <div style="margin-top:16px">
@@ -1445,10 +1492,10 @@
                         </form>
                       </div>
                     </article>
-                    <article class="task-display-card project-riverside" data-task-name="Foundation layout" data-task-status="In progress" data-task-priority="Medium" data-task-start="2026-12-14" data-task-end="2026-12-18" data-task-hours="24" data-task-progress="50" data-task-assignees="Leo Martinez" data-task-dependency="Site survey" data-task-capability="Site planning" data-task-splitting="Split across employee-days" data-task-updated="2026-12-12">
+                    <article class="task-display-card project-riverside" data-task-name="Foundation layout" data-task-status="In progress" data-task-priority="Medium" data-task-start="2026-12-14" data-task-end="2026-12-18" data-task-hours="24" data-task-progress="50" data-task-assignees="Leo Martinez" data-task-dependency="Deliver draft" data-task-capability="Site planning" data-task-splitting="Split across employee-days" data-task-updated="2026-12-12">
                       <header><div><h3>Foundation layout</h3><span class="status">In progress</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
                       <div class="display-grid">
-                        <div class="display-value"><span>Priority</span><strong>Medium</strong></div><div class="display-value"><span>Dates</span><strong>Dec 14–18, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>24 hours</strong></div><div class="display-value"><span>Progress</span><strong>50%</strong></div><div class="display-value"><span>Assigned employees</span><strong>Leo Martinez</strong></div><div class="display-value"><span>Dependency</span><strong>Site survey</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div>
+                        <div class="display-value"><span>Priority</span><strong>Medium</strong></div><div class="display-value"><span>Dates</span><strong>Dec 14–18, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>24 hours</strong></div><div class="display-value"><span>Progress</span><strong>50%</strong></div><div class="display-value"><span>Assigned employees</span><strong>Leo Martinez</strong></div><div class="display-value"><span>Dependency</span><strong>Deliver draft</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div>
                       </div>
                       <p>Required capability: Site planning · Updated Dec 12, 2026</p>
                     </article>
@@ -1459,7 +1506,7 @@
                       </div>
                       <p>Required capability: Electrical · Updated Dec 11, 2026</p>
                     </article>
-                    <article class="task-display-card project-warehouse project-hidden" data-task-name="Replace dock doors" data-task-status="In progress" data-task-priority="High" data-task-start="2026-12-14" data-task-end="2026-12-22" data-task-hours="32" data-task-progress="50" data-task-assignees="Jordan Lee" data-task-dependency="Clear loading bay" data-task-capability="Installation" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13">
+                    <article class="task-display-card project-warehouse project-hidden" data-task-name="Replace dock doors" data-task-status="In progress" data-task-priority="High" data-task-start="2026-12-14" data-task-end="2026-12-22" data-task-hours="32" data-task-progress="50" data-task-assignees="Jordan Lee" data-task-dependency="None" data-task-capability="Installation" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13">
                       <header><div><h3>Replace dock doors</h3><span class="status">In progress</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
                       <div class="display-grid"><div class="display-value"><span>Priority</span><strong>High</strong></div><div class="display-value"><span>Dates</span><strong>Dec 14–22, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>32 hours</strong></div><div class="display-value"><span>Progress</span><strong>50%</strong></div><div class="display-value"><span>Assigned employees</span><strong>Jordan Lee</strong></div><div class="display-value"><span>Dependency</span><strong>Clear loading bay</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div></div>
                       <p>Required capability: Installation · Updated Dec 13, 2026</p>
@@ -1469,7 +1516,7 @@
                       <div class="display-grid"><div class="display-value"><span>Priority</span><strong>Medium</strong></div><div class="display-value"><span>Dates</span><strong>Dec 23–29, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>16 hours</strong></div><div class="display-value"><span>Progress</span><strong>0%</strong></div><div class="display-value"><span>Assigned employees</span><strong>Samir Patel</strong></div><div class="display-value"><span>Dependency</span><strong>Replace dock doors</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div></div>
                       <p>Required capability: Equipment inspection · Updated Dec 12, 2026</p>
                     </article>
-                    <article class="task-display-card project-clinic project-hidden" data-task-name="Order imaging equipment" data-task-status="To do" data-task-priority="High" data-task-start="2027-01-18" data-task-end="2027-02-02" data-task-hours="24" data-task-progress="0" data-task-assignees="Leo Martinez" data-task-dependency="Review room plan" data-task-capability="Procurement coordination" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13">
+                    <article class="task-display-card project-clinic project-hidden" data-task-name="Order imaging equipment" data-task-status="To do" data-task-priority="High" data-task-start="2027-01-18" data-task-end="2027-02-02" data-task-hours="24" data-task-progress="0" data-task-assignees="Leo Martinez" data-task-dependency="None" data-task-capability="Procurement coordination" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13">
                       <header><div><h3>Order imaging equipment</h3><span class="status todo">To do</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
                       <div class="display-grid"><div class="display-value"><span>Priority</span><strong>High</strong></div><div class="display-value"><span>Dates</span><strong>Jan 18–Feb 2, 2027</strong></div><div class="display-value"><span>Labor requirement</span><strong>24 hours</strong></div><div class="display-value"><span>Progress</span><strong>0%</strong></div><div class="display-value"><span>Assigned employees</span><strong>Leo Martinez</strong></div><div class="display-value"><span>Dependency</span><strong>Review room plan</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div></div>
                       <p>Required capability: Procurement coordination · Updated Dec 13, 2026</p>
@@ -1503,7 +1550,14 @@
 
           <div class="subview" id="ganttView">
             <div class="card">
-              <div class="card-header"><h2 id="ganttHeading">Riverside Office Gantt chart</h2><span class="help">Weeks beginning Dec 7, 2026</span></div>
+              <div class="card-header">
+                <h2 id="ganttHeading">Riverside Office Gantt chart</h2>
+                <div class="card-header-actions">
+                  <span class="help">Weeks beginning Dec 7, 2026</span>
+                  <button class="btn" type="button" id="calculateProjectSchedule">Schedule project</button>
+                </div>
+              </div>
+              <section class="scheduling-results" id="schedulingResults" aria-live="polite" hidden></section>
               <div class="card-body gantt-scroll">
                 <div class="gantt" role="img" aria-label="Gantt chart showing task durations across project weeks">
                   <div class="gantt-header"><span>Task / assignees</span><div class="gantt-weeks"><span>Dec 7</span><span>Dec 14</span><span>Dec 21</span><span>Dec 28</span><span>Jan 4</span><span>Jan 11</span><span>Jan 18</span><span>Jan 25</span><span>Feb 1</span><span>Feb 8</span><span>Feb 15</span><span>Feb 22</span><span>Mar 1</span><span>Mar 8</span><span>Mar 15</span><span>Mar 22</span><span>Mar 29</span><span>Apr 5</span><span>Apr 12</span><span>Apr 19</span><span>Apr 26</span><span>May 3</span><span>May 10</span><span>May 17</span><span>May 24</span><span>May 31</span><span>Jun 7</span><span>Jun 14</span><span>Jun 21</span></div></div>
@@ -1577,8 +1631,8 @@
                 </article>
                 <article class="employee-card" data-employee-name="Leo Martinez">
                   <header><div><h3>Leo Martinez</h3><span class="status">Intermediate experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
-                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$28/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>36 / 36 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Site planning</span><span class="capability-tag">Drafting</span><span class="capability-tag">Coordination</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
-                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Leo Martinez"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="28"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Site planning"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Drafting"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
+                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$28/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>36 / 36 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Site planning</span><span class="capability-tag">Drafting</span><span class="capability-tag">Coordination</span><span class="capability-tag">Project coordination</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
+                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Leo Martinez"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="28"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Site planning"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Drafting"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Project coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
                 </article>
                 <article class="employee-card" data-employee-name="Jordan Lee">
                   <header><div><h3>Jordan Lee</h3><span class="status">Advanced experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
@@ -1600,11 +1654,13 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="scheduling-engine.js"></script>
   <script>
     const mainViews = document.querySelectorAll(".view");
     const navButtons = document.querySelectorAll(".nav-button");
     const pageTitle = document.getElementById("pageTitle");
     const toast = document.getElementById("toast");
+    const schedulingResults = document.getElementById("schedulingResults");
 
     const titles = {
       summary: "Project Summary",
@@ -1659,6 +1715,7 @@
 
     function renderProject(key) {
       selectedProject = key;
+      clearSchedulingResults();
       const project = projectInfo[key];
       const colorClass = `project-${key.toLowerCase()}`;
       const projectLabel = key === "Riverside" ? "Riverside Office" : project.name;
@@ -1763,6 +1820,146 @@
       toast.classList.add("show");
       window.clearTimeout(showToast.timeout);
       showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function clearSchedulingResults() {
+      schedulingResults.replaceChildren();
+      schedulingResults.hidden = true;
+    }
+
+    function collectProjectSchedulingInput(projectKey) {
+      const project = projectInfo[projectKey];
+      const weekdays = ["monday", "tuesday", "wednesday", "thursday", "friday"];
+      const employees = Array.from(document.querySelectorAll(".employee-card")).map((card) => {
+        const form = card.querySelector(".employee-edit-form");
+        const dailyInputs = Array.from(form.querySelectorAll(".availability-grid input"));
+        const dailyAvailabilityHours = {};
+        weekdays.forEach((day, index) => {
+          dailyAvailabilityHours[day] = dailyInputs[index]?.value;
+        });
+        return {
+          name: form.elements.namedItem("name").value.trim(),
+          weeklyAvailableHours: form.elements.namedItem("available").value,
+          dailyAvailabilityHours,
+          capabilities: Array.from(form.querySelectorAll(".capability-editor input"))
+            .map((input) => input.value.trim()).filter(Boolean)
+        };
+      });
+      const projectClass = `project-${projectKey.toLowerCase()}`;
+      const tasks = Array.from(document.querySelectorAll(".task-display-card"))
+        .filter((card) => card.classList.contains(projectClass))
+        .map((card) => ({
+          id: card.dataset.taskName,
+          name: card.dataset.taskName,
+          status: card.dataset.taskStatus,
+          priority: card.dataset.taskPriority,
+          requiredHours: card.dataset.taskHours,
+          progressPercent: card.dataset.taskProgress || "0",
+          earliestStartDate: card.dataset.taskStart || project.start,
+          deadlineDate: card.dataset.taskEnd || project.end,
+          assignedEmployees: (card.dataset.taskAssignees || "").split(",").map((name) => name.trim()).filter(Boolean),
+          requiredCapability: card.dataset.taskCapability === "Not specified" ? "" : card.dataset.taskCapability,
+          dependencies: card.dataset.taskDependency || "",
+          splittingMode: card.dataset.taskSplitting || "Split across employee-days",
+          maxSplitHours: card.dataset.taskMaxSplit || "8"
+        }));
+      return {
+        projectStartDate: project.start,
+        projectEndDate: project.end,
+        employees,
+        tasks
+      };
+    }
+
+    function renderSchedulingResult(result) {
+      clearSchedulingResults();
+      schedulingResults.hidden = false;
+      const heading = document.createElement("h3");
+      schedulingResults.appendChild(heading);
+
+      if (!result.ok) {
+        heading.textContent = "Schedule conflicts";
+        const list = document.createElement("ul");
+        list.className = "schedule-conflicts";
+        result.conflicts.forEach((conflict) => {
+          const item = document.createElement("li");
+          item.textContent = conflict;
+          list.appendChild(item);
+        });
+        schedulingResults.appendChild(list);
+        return;
+      }
+
+      heading.textContent = `Projected project finish: ${formatDate(result.projectFinishDate)}`;
+      const summary = document.createElement("p");
+      summary.className = "help";
+      const hourLabel = result.totalScheduledHours === 1 ? "hour" : "hours";
+      summary.textContent = `${result.totalScheduledHours} remaining labor ${hourLabel} scheduled across the project.`;
+      schedulingResults.appendChild(summary);
+      const methodNote = document.createElement("p");
+      methodNote.className = "help";
+      methodNote.textContent = "The scheduler uses earliest available workdays and a deterministic priority/deadline order; this is not a guarantee of a globally optimal finish date.";
+      schedulingResults.appendChild(methodNote);
+
+      const tableWrap = document.createElement("div");
+      tableWrap.className = "schedule-table-wrap";
+      const table = document.createElement("table");
+      table.className = "schedule-table";
+      const header = document.createElement("thead");
+      const headerRow = document.createElement("tr");
+      ["Task", "Scheduled dates", "Labor scheduled", "Employee-day assignments"].forEach((label) => {
+        const cell = document.createElement("th");
+        cell.scope = "col";
+        cell.textContent = label;
+        headerRow.appendChild(cell);
+      });
+      header.appendChild(headerRow);
+      table.appendChild(header);
+
+      const body = document.createElement("tbody");
+      result.taskSchedules.forEach((schedule) => {
+        const row = document.createElement("tr");
+        const taskCell = document.createElement("th");
+        taskCell.scope = "row";
+        taskCell.textContent = schedule.name;
+        row.appendChild(taskCell);
+
+        const dates = document.createElement("td");
+        dates.textContent = schedule.startDate && schedule.endDate
+          ? `${formatDate(schedule.startDate)} – ${formatDate(schedule.endDate)}`
+          : "No work scheduled";
+        row.appendChild(dates);
+
+        const hours = document.createElement("td");
+        hours.textContent = `${schedule.scheduledHours} ${schedule.scheduledHours === 1 ? "hour" : "hours"}`;
+        row.appendChild(hours);
+
+        const assignments = document.createElement("td");
+        if (schedule.allocations.length) {
+          const list = document.createElement("ul");
+          list.className = "schedule-allocation-list";
+          schedule.allocations.forEach((allocation) => {
+            const item = document.createElement("li");
+            item.textContent = `${allocation.employeeName}: ${allocation.hours} ${allocation.hours === 1 ? "hour" : "hours"} on ${formatDate(allocation.date)}`;
+            list.appendChild(item);
+          });
+          assignments.appendChild(list);
+        } else {
+          assignments.textContent = "No remaining work";
+        }
+        row.appendChild(assignments);
+        body.appendChild(row);
+      });
+      table.appendChild(body);
+      tableWrap.appendChild(table);
+      schedulingResults.appendChild(tableWrap);
+
+      const employeeSummary = document.createElement("p");
+      employeeSummary.className = "help";
+      employeeSummary.textContent = `Employee totals: ${result.employeeTotals
+        .map((employee) => `${employee.employeeName}: ${employee.scheduledHours} hours`)
+        .join(" · ")}`;
+      schedulingResults.appendChild(employeeSummary);
     }
 
     document.querySelectorAll(".project-button").forEach((button) => {
@@ -2327,6 +2524,7 @@
         end: card.dataset.taskEnd || "",
         hours: card.dataset.taskHours || "8",
         progress: card.dataset.taskProgress || "0",
+        maxSplit: card.dataset.taskMaxSplit || "8",
         dependency: card.dataset.taskDependency || "",
         capability: card.dataset.taskCapability || "",
         splitting: card.dataset.taskSplitting || "Split across employee-days",
@@ -2356,9 +2554,10 @@
       const end = form.elements.namedItem("end").value;
       const hours = form.elements.namedItem("hours").value;
       const progressValue = Number(form.elements.namedItem("progress").value);
+      const maxSplit = form.elements.namedItem("maxSplit").value;
       const assignees = Array.from(form.elements.namedItem("assignees").selectedOptions).map((option) => option.value);
       const dependency = form.elements.namedItem("dependency").value.trim() || "None";
-      const capability = form.elements.namedItem("capability").value.trim() || "Not specified";
+      const capability = form.elements.namedItem("capability").value.trim();
       const splitting = form.elements.namedItem("splitting").value;
       const updated = form.elements.namedItem("updated").value;
 
@@ -2368,6 +2567,7 @@
       card.dataset.taskStart = start;
       card.dataset.taskEnd = end;
       card.dataset.taskHours = hours;
+      card.dataset.taskMaxSplit = maxSplit;
       const progress = setTaskProgress(card, progressValue);
       card.dataset.taskAssignees = assignees.join(", ");
       card.dataset.taskDependency = dependency;
@@ -2390,7 +2590,7 @@
       values[5].textContent = dependency;
       values[6].textContent = splitting;
       const note = card.querySelector("p");
-      if (note) note.textContent = `Required capability: ${capability} · Updated ${formatDate(updated)}`;
+      if (note) note.textContent = `Required capability: ${capability || "Not specified"} · Updated ${formatDate(updated)}`;
 
       document.querySelectorAll(".project-task-row").forEach((row) => {
         if (row.children[1]?.textContent.trim() !== oldName && row.children[1]?.textContent.trim() !== name) return;
@@ -2420,6 +2620,7 @@
       renderMonthCalendar("summary");
       renderMonthCalendar("project", selectedProject);
       card.dataset.originalName = name;
+      clearSchedulingResults();
     }
 
     function updateEmployeeDisplay(card, form) {
@@ -2448,6 +2649,7 @@
       }));
       sortEmployeeCards();
       renderTeamWorkload();
+      clearSchedulingResults();
       showToast(`${name} details updated in this mockup`);
     }
 
@@ -2456,7 +2658,9 @@
       if (!button) return;
 
       if (button.matches(".remove-row")) {
+        const affectedForm = button.closest("#projectEditForm, .employee-edit-form, .task-edit-form");
         button.closest(".phase-row, .subtask-row, .employee-row, .capability-row")?.remove();
+        if (affectedForm) clearSchedulingResults();
       }
 
       if (button.matches(".edit-toggle")) setProjectEdit(true);
@@ -2521,6 +2725,17 @@
       showToast("Task details updated in this mockup");
     });
 
+    document.getElementById("calculateProjectSchedule").addEventListener("click", () => {
+      const result = SchedulingEngine.scheduleProject(collectProjectSchedulingInput(selectedProject));
+      renderSchedulingResult(result);
+    });
+
+    document.addEventListener("input", (event) => {
+      if (event.target.closest("#projectEditForm, .task-edit-form, .employee-edit-form")) {
+        clearSchedulingResults();
+      }
+    });
+
     document.addEventListener("submit", (event) => {
       if (!event.target.matches(".employee-edit-form")) return;
       event.preventDefault();
@@ -2542,6 +2757,7 @@
       const card = slider.closest(".task-display-card");
       if (!card) return;
       setTaskProgress(card, slider.value);
+      clearSchedulingResults();
       updateProjectGanttProgress();
       renderSummaryGantt();
     });
@@ -2577,6 +2793,7 @@
     });
 
     document.getElementById("addTask").addEventListener("click", () => {
+      clearSchedulingResults();
       const template = document.querySelector(".task-display-card");
       const card = template.cloneNode(true);
       card.classList.remove("project-riverside", "project-warehouse", "project-clinic", "project-hidden");
@@ -2587,6 +2804,7 @@
       card.dataset.taskStart = "";
       card.dataset.taskEnd = "";
       card.dataset.taskHours = "8";
+      card.dataset.taskMaxSplit = "8";
       card.dataset.taskAssignees = "";
       card.dataset.taskDependency = "";
       card.dataset.taskCapability = "";
@@ -2607,6 +2825,7 @@
     });
 
     document.getElementById("addEmployee").addEventListener("click", () => {
+      clearSchedulingResults();
       const template = document.querySelector(".employee-card");
       const card = template.cloneNode(true);
       card.dataset.employeeName = "New Employee";
