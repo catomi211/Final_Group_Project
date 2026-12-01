@@ -6,7 +6,7 @@ The purpose of our scheduling web app is to help employers schedule large scale 
 ## Inputs
 - Employee name, experience level, capabilities, available hours, hourly wage, and actual hours worked for each selected week
 - Project name, start and end dates, project phases and their durations, estimated cost for each phase, and predetermined project budget
-- Task status, priority, start and end dates, labor-hour requirements, dependencies, subtasks, one or more assigned employees, and task-splitting settings
+- Task status, percent complete (0–100%), priority, start and end dates, labor-hour requirements, dependencies, subtasks, one or more assigned employees, and task-splitting settings
 - Add a user manual to ensure inputs are compatible.
 - Every value the user can enter or change, with units, reasonable ranges,
 and the control used to enter it (number box, slider, dropdown, button).
@@ -26,7 +26,7 @@ and the control used to enter it (number box, slider, dropdown, button).
 ## Outputs
 - **Summary:** Show past-due tasks, tasks updated during the previous 7 days, and tasks due during the next 7 days. Include a task-status graph for done, in-progress, and to-do tasks; task-completion graphs for the current day and week; a priority breakdown of tasks still to be done; and a table of important tasks that could affect project completion.
 - **Project and task breakdown:** Show projects, tasks, and subtasks with assigned employees.
-- **Project schedule:** Show a Gantt chart with each task's name, assigned employees, start date, finish date, duration in workdays, and dependencies. Distinguish completed, in-progress, and upcoming tasks. Show the project start date and projected finish date using the work calendar defined in Calculations.
+- **Project schedule:** Show a Gantt chart with each task's name, assigned employees, start date, finish date, duration in workdays, dependencies, and percent complete. Use a transparency gradient and percentage label on each task bar. Distinguish completed, in-progress, and upcoming tasks. Show the project start date and projected finish date using the work calendar defined in Calculations.
 - **Daily and calendar views:** Let users view tasks in a daily view, calendar, or grouped by assigned employee.
 - **Employee workload:** Show each employee's assigned hours by task and total assigned hours. Compare actual hours worked with scheduled hours for the selected week, and flag assignments that exceed employee availability or the 8-hour workday limit.
 - **Cost summary and budget:** Show labor cost, delivery cost, and total project cost separately. Show entered phase cost estimates separately from the calculated project total, and compare the calculated project cost with the predetermined budget.
@@ -87,7 +87,7 @@ The following hand-worked cases define exact inputs and expected outputs.
 
    The recent-updates list must contain Tasks A and C. The upcoming-due list must contain Tasks B and C. The status graph must show 1 task done, 1 task in progress, and 2 tasks to do. The priority breakdown must include only the 3 unfinished tasks: 1 high-priority task, 1 medium-priority task, and 1 low-priority task.
 7. **Weekly employee workload:** For the selected week, Employee A has 12 actual hours worked and 16 scheduled hours assigned across tasks. The employee view and workload monitor must show 12 actual hours and 16 scheduled hours separately, and the scheduled total must equal the sum of that employee's task assignments for the week.
-8. **View and download consistency:** Create an in-progress task named “Deliver draft,” assigned to Employee A, starting December 7 and finishing December 8, 2026. The task list, calendar, Gantt chart, and downloaded schedule must show the same task name, status, employee, and dates.
+8. **View and download consistency:** Create an in-progress task named “Deliver draft,” assigned to Employee A, starting December 7 and finishing December 8, 2026, with 60% complete. The task list, calendar, both Gantt charts, and downloaded schedule must show the same task name, status, employee, dates, and progress percentage; each Gantt bar's gradient must reflect that percentage.
 
 ## Out of scope
 - The app must not calculate or create a budget for a project; users provide the predetermined budget.
@@ -96,7 +96,7 @@ The following hand-worked cases define exact inputs and expected outputs.
 
 ## Building Stages 
 
-1. **Inputs and project data:** Define project, phase, task, subtask, and employee records. Build forms for project dates, phase durations and cost estimates, predetermined budgets, employee details and weekly hours, task priorities and status, dependencies, assignments, and task-splitting settings. Include input guidance and the interactive date calendar.
+1. **Inputs and project data:** Define project, phase, task, subtask, and employee records. Build forms for project dates, phase durations and cost estimates, predetermined budgets, employee details and weekly hours, task priorities, status, percent complete, dependencies, assignments, and task-splitting settings. Include input guidance and the interactive date calendar.
 2. **Scheduling engine:** Implement the weekday and federal-holiday work calendar, employee availability and capability checks, task splitting, dependency handling, earliest-finish scheduling, and conflict reporting. Validate labor-hour totals, dependencies, holiday handling, and availability.
 3. **Cost and budget monitoring:** Calculate labor and delivery costs, display phase estimates separately, and compare project cost with the user-entered budget. Do not create or change budgets or approve expenses. Validate cost totals and budget comparisons.
 4. **Project workspaces:** Build project tabs with task lists and past-due task lists, daily and calendar views, Gantt timelines, employee-grouped schedules, task editing, and schedule downloads. Verify that task details are consistent across views and exports.
