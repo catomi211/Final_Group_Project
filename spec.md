@@ -10,7 +10,7 @@ The purpose of our scheduling web app is to help employers schedule large scale 
 - Add a user manual to ensure inputs are compatible.
 - Every value the user can enter or change, with units, reasonable ranges,
 and the control used to enter it (number box, slider, dropdown, button).
-- Let users adjust task progress with a 0–100% slider directly in each task card, without opening the task editor.
+- Let users adjust task progress with a 0–100% slider directly in each task card, without opening the task editor. Stretch the slider across the full width of the task card.
 - Employee information and budget can be entered with a text box.
 - Project start and end dates can be selected using an interactive calendar.
 

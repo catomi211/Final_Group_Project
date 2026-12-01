@@ -106,3 +106,7 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Make task progress adjustable with a slider directly on task cards, and fix the project start/end date and description layout in the Project details tab.
 - **Changed:** Added an in-card 0–100% progress slider that updates the task percentage and both Gantt views immediately. Reworked the display-mode project details so the date boxes stack beside the wider description, and updated the related spec requirement.
 - **Worked:** Static HTML, layout, slider-wiring, and spec checks passed, as did `git diff --check`. Live browser interaction was not tested because the browser page was not shared. The spec's scheduling and cost cases remain non-executable in this mockup because it has no calculation engine.
+- **Entered by:** Brittney Simagna
+- **Asked:** Make the task progress slider span the full width of the task box in the project task list.
+- **Changed:** Made the progress field and slider span the full task-card width, with the percentage aligned beneath the slider. Updated the related spec requirement.
+- **Worked:** Static CSS assertions and `git diff --check` passed. Live browser verification was unavailable because no browser page was shared; the spec's scheduling and cost cases remain non-executable in this mockup.
