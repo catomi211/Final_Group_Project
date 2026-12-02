@@ -240,3 +240,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Remove the Project snapshot button because it does not do anything.
 - **Changed:** Removed the placeholder button from the All-project snapshot header; kept the interactive project cards.
 - **Worked:** Yes. Confirmed the button is absent, the project cards remain, and the nine spec validation cases pass.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Review Building Stage 6 and recommend an implementation approach.
+- **Changed:** Reviewed the Stage 6 requirements and existing guide, error/conflict, accessibility, responsive, and validation foundations; provided a focused integration and QA plan without changing application code.
+- **Worked:** Yes. Identified the remaining gaps and a validation-first order of work.
