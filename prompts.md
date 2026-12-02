@@ -230,3 +230,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Build Stage 5 recommendations 1 and 3: share employee-week dashboard data and extend workload/pay reporting.
 - **Changed:** Aggregated scheduled hours from each employee's task allocations across project schedules; reused those employee-week totals in workload, profile, and pay views; made scheduled hours derived and read-only; surfaced schedule conflicts and availability overruns; separated actual-pay validation from scheduled-pay estimates; updated the Stage 5 decisions and cross-project case 7.
 - **Worked:** Yes. Validation cases 1–9 passed, including cross-project weekly aggregation, US$300 actual pay and US$400 scheduled estimate, case 8 CSV/Gantt progress consistency, and case 9 inclusive overlap checks. Mobile layout has no horizontal overflow; `git diff --check` passed.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Explain what the Project snapshot button on the Summary page does.
+- **Changed:** Checked the button markup and click handler; no application code changed.
+- **Worked:** Yes. Confirmed it only displays a mockup toast saying that no calculations are run.
