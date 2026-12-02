@@ -220,3 +220,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Build Stage 5 recommendations 2, 4, and 5: add Summary lists and graphs, enable task editing from the Summary, and define the important-task and completion metrics.
 - **Changed:** Added recent/upcoming/important task lists, status/priority/completion graphs, an editable Summary task table, documented dashboard metric definitions, and excluded invalid due dates from past-due results.
 - **Worked:** Yes. All nine spec validation cases passed; invalid due dates are excluded, Summary editing updates task views, the mobile layout has no horizontal overflow, and `git diff --check` passed.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Explain recommendations 1 and 3 from the Stage 5 implementation proposal.
+- **Changed:** Explained the shared dashboard data selectors and reference date, plus the proposed extension to weekly workload and pay; no application code changed.
+- **Worked:** Yes. Clarified which parts of recommendation 1 were included in the recent dashboard work and what recommendation 3 would add.
