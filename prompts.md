@@ -180,3 +180,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Change Stage 6 to run all validation cases, then implement only Stage 4.
 - **Changed:** Updated Stage 6 to run all validation cases. Implemented Stage 4 daily and employee-grouped schedules, synchronized task details across calendars and Gantts, added schedule/cost CSV export, and added a print-friendly project Gantt.
 - **Worked:** Stage 4 validation passed. Cases 1-5, 8, and 9 pass; cases 6-7 remain failing and are Stage 5 scope. No Stage 5 features were changed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Explain why Employee weekly pay and Workload Gantt show no content, then fix them.
+- **Changed:** Closed the Employee profiles panel before its sibling subtabs so weekly pay and workload Gantt are independently visible.
+- **Worked:** Yes. Browser checks show populated pay cards and employee task Gantts. The separate Summary workload monitor still omits pay, and the dashboard lists/graphs remain missing; those are outside this fix.
