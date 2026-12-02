@@ -517,12 +517,76 @@
       white-space: normal;
     }
 
-    .summary-task-table th:first-child { width: 18%; }
-    .summary-task-table th:nth-child(2) { width: 22%; }
-    .summary-task-table th:nth-child(3),
-    .summary-task-table th:nth-child(4) { width: 12%; }
-    .summary-task-table th:nth-child(5) { width: 16%; }
-    .summary-task-table th:nth-child(6) { width: 20%; }
+    .summary-task-table th:first-child { width: 15%; }
+    .summary-task-table th:nth-child(2) { width: 18%; }
+    .summary-task-table th:nth-child(3) { width: 10%; }
+    .summary-task-table th:nth-child(4) { width: 10%; }
+    .summary-task-table th:nth-child(5) { width: 14%; }
+    .summary-task-table th:nth-child(6) { width: 19%; }
+    .summary-task-table th:nth-child(7) { width: 14%; }
+
+    .summary-dashboard-split, .summary-dashboard-charts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .summary-dashboard-panel {
+      min-width: 0;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      padding: 14px;
+    }
+
+    .summary-dashboard-panel h4 {
+      margin: 0 0 10px;
+      font-size: 14px;
+    }
+
+    .summary-insight-list {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .summary-insight-item {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+    }
+
+    .summary-insight-item:last-child { border-bottom: 0; padding-bottom: 0; }
+    .summary-insight-details { display: grid; gap: 3px; min-width: 0; }
+    .summary-insight-details strong { overflow-wrap: anywhere; }
+    .summary-insight-meta, .summary-insight-reasons { color: var(--muted); font-size: 12px; }
+    .summary-edit-task { flex: 0 0 auto; min-height: 32px; padding: 5px 9px; }
+
+    .dashboard-bar-list { display: grid; gap: 10px; }
+    .dashboard-bar-row { display: grid; grid-template-columns: 90px minmax(0, 1fr) auto; align-items: center; gap: 8px; }
+    .dashboard-bar-label { font-size: 12px; font-weight: 700; }
+    .dashboard-bar-track, .dashboard-progress-track {
+      display: block;
+      overflow: hidden;
+      height: 12px;
+      border-radius: 999px;
+      background: #e8edf2;
+    }
+    .dashboard-bar-fill, .dashboard-progress-fill { display: block; height: 100%; border-radius: inherit; }
+    .dashboard-bar-fill.status-done { background: #24804a; }
+    .dashboard-bar-fill.status-progress { background: #2672bd; }
+    .dashboard-bar-fill.status-todo { background: #66788a; }
+    .dashboard-bar-fill.priority-high { background: #b64040; }
+    .dashboard-bar-fill.priority-medium { background: #b27617; }
+    .dashboard-bar-fill.priority-low { background: #477a66; }
+    .dashboard-progress-fill { background: #24804a; }
+    .dashboard-bar-value { min-width: 54px; text-align: right; font-size: 12px; font-weight: 700; }
+    .dashboard-completion-summary { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 8px; font-size: 12px; }
 
     .team-workload-grid {
       display: grid;
@@ -1505,6 +1569,10 @@
     @media (max-width: 620px) {
       .topbar-actions { display: none; }
       .download-actions { width: 100%; }
+      .summary-dashboard-split, .summary-dashboard-charts { grid-template-columns: 1fr; }
+      .dashboard-bar-row { grid-template-columns: 74px minmax(0, 1fr) auto; gap: 6px; }
+      .summary-insight-item { flex-direction: column; }
+      .summary-edit-task { align-self: flex-start; }
       .content { width: calc(100% - 20px); margin-top: 14px; }
       .card-header, .card-body { padding: 14px; }
       .field, .field.third, .field.quarter { grid-column: span 12; }
@@ -1622,6 +1690,56 @@
 
               <div class="card span-12">
                 <div class="card-header">
+                  <h3>Recent updates and upcoming due dates</h3>
+                </div>
+                <div class="card-body summary-dashboard-split">
+                  <section class="summary-dashboard-panel" aria-labelledby="summaryRecentHeading">
+                    <h4 id="summaryRecentHeading">Updated in the previous 7 complete calendar days</h4>
+                    <ul class="summary-insight-list" id="summaryRecentTasks" aria-live="polite"></ul>
+                  </section>
+                  <section class="summary-dashboard-panel" aria-labelledby="summaryUpcomingHeading">
+                    <h4 id="summaryUpcomingHeading">Due today or in the next 6 calendar days</h4>
+                    <ul class="summary-insight-list" id="summaryUpcomingTasks" aria-live="polite"></ul>
+                  </section>
+                </div>
+              </div>
+
+              <div class="card span-12">
+                <div class="card-header">
+                  <h3>Task status, priority, and completion</h3>
+                </div>
+                <div class="card-body summary-dashboard-charts">
+                  <section class="summary-dashboard-panel" aria-labelledby="summaryStatusHeading">
+                    <h4 id="summaryStatusHeading">Task status</h4>
+                    <div class="dashboard-bar-list" id="summaryStatusGraph" aria-live="polite"></div>
+                  </section>
+                  <section class="summary-dashboard-panel" aria-labelledby="summaryPriorityHeading">
+                    <h4 id="summaryPriorityHeading">Priority of unfinished tasks</h4>
+                    <div class="dashboard-bar-list" id="summaryPriorityBreakdown" aria-live="polite"></div>
+                  </section>
+                  <section class="summary-dashboard-panel" aria-labelledby="summaryCompletionTodayHeading">
+                    <h4 id="summaryCompletionTodayHeading">Progress for tasks due today</h4>
+                    <div id="summaryCompletionToday" aria-live="polite"></div>
+                  </section>
+                  <section class="summary-dashboard-panel" aria-labelledby="summaryCompletionWeekHeading">
+                    <h4 id="summaryCompletionWeekHeading">Progress for tasks due this week</h4>
+                    <div id="summaryCompletionWeek" aria-live="polite"></div>
+                  </section>
+                </div>
+              </div>
+
+              <div class="card span-12">
+                <div class="card-header">
+                  <h3>Tasks that need attention</h3>
+                </div>
+                <div class="card-body">
+                  <p class="help">Shows unfinished tasks that are overdue, high priority, or block another unfinished task, with the reason for each.</p>
+                  <ul class="summary-insight-list" id="summaryImportantTasks" aria-live="polite"></ul>
+                </div>
+              </div>
+
+              <div class="card span-12">
+                <div class="card-header">
                   <h3>All-project calendar</h3>
                   <div class="calendar-controls" aria-label="Calendar month controls">
                     <button class="btn secondary" type="button" data-calendar-shift="-1" data-calendar-target="summary" aria-label="Previous month">&lt;</button>
@@ -1689,16 +1807,8 @@
                 </div>
                 <div class="card-body">
                   <table class="summary-task-table" id="summaryTaskTable">
-                    <thead><tr><th>Project</th><th>Task</th><th>Status</th><th>Priority</th><th>Due</th><th>Assigned</th></tr></thead>
-                    <tbody id="summaryTaskRows">
-                      <tr class="project-task-row project-riverside"><td><span class="task-project-label project-color">Riverside Office</span></td><td>Site survey</td><td><span class="status done">Done</span></td><td>High</td><td>Dec 10, 2026</td><td>Maya Chen</td></tr>
-                      <tr class="project-task-row project-riverside"><td><span class="task-project-label project-color">Riverside Office</span></td><td>Foundation layout</td><td><span class="status">In progress</span></td><td>Medium</td><td>Dec 14, 2026</td><td>Leo Martinez</td></tr>
-                      <tr class="project-task-row project-riverside"><td><span class="task-project-label project-color">Riverside Office</span></td><td>Electrical rough-in</td><td><span class="status todo">To do</span></td><td>High</td><td>Dec 20, 2026</td><td>Jordan Lee</td></tr>
-                      <tr class="project-task-row project-warehouse"><td><span class="task-project-label project-color">Warehouse Renovation</span></td><td>Clear loading bay</td><td><span class="status done">Done</span></td><td>Medium</td><td>Dec 16, 2026</td><td>Samir Patel</td></tr>
-                      <tr class="project-task-row project-warehouse"><td><span class="task-project-label project-color">Warehouse Renovation</span></td><td>Replace dock doors</td><td><span class="status">In progress</span></td><td>High</td><td>Dec 22, 2026</td><td>Jordan Lee</td></tr>
-                      <tr class="project-task-row project-clinic"><td><span class="task-project-label project-color">Northside Clinic</span></td><td>Review room plan</td><td><span class="status done">Done</span></td><td>High</td><td>Jan 12, 2027</td><td>Maya Chen</td></tr>
-                      <tr class="project-task-row project-clinic"><td><span class="task-project-label project-color">Northside Clinic</span></td><td>Order imaging equipment</td><td><span class="status todo">To do</span></td><td>High</td><td>Feb 2, 2027</td><td>Leo Martinez</td></tr>
-                    </tbody>
+                    <thead><tr><th>Project</th><th>Task</th><th>Status</th><th>Priority</th><th>Due</th><th>Assigned</th><th>Action</th></tr></thead>
+                    <tbody id="summaryTaskRows"></tbody>
                   </table>
                 </div>
               </div>
@@ -3775,7 +3885,7 @@
     function renderPastDueTasks() {
       const today = calendarDateKey(new Date());
       const tasks = Array.from(document.querySelectorAll(".task-display-card"))
-        .filter((card) => card.dataset.taskEnd
+        .filter((card) => parseDashboardDate(card.dataset.taskEnd)
           && card.dataset.taskEnd < today
           && card.dataset.taskStatus !== "Done")
         .sort((a, b) => a.dataset.taskEnd.localeCompare(b.dataset.taskEnd));
@@ -3786,6 +3896,278 @@
         `${projectTasks.length} ${projectTasks.length === 1 ? "task" : "tasks"}`;
       renderPastDueList(document.getElementById("summaryPastDueList"), tasks, true);
       renderPastDueList(document.getElementById("projectPastDueList"), projectTasks, false);
+    }
+
+    function parseDashboardDate(value) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(value || "")) return null;
+      const [year, month, day] = value.split("-").map(Number);
+      const date = new Date(year, month - 1, day);
+      return calendarDateKey(date) === value ? date : null;
+    }
+
+    function getSummaryTaskEntries(referenceDate = new Date()) {
+      const today = new Date(referenceDate.getFullYear(), referenceDate.getMonth(), referenceDate.getDate());
+      const todayKey = calendarDateKey(today);
+      const recentStartKey = calendarDateKey(addDays(today, -7));
+      const recentEndKey = calendarDateKey(addDays(today, -1));
+      const upcomingEndKey = calendarDateKey(addDays(today, 6));
+      const weekStart = addDays(today, -((today.getDay() + 6) % 7));
+      const weekStartKey = calendarDateKey(weekStart);
+      const weekEndKey = calendarDateKey(addDays(weekStart, 6));
+      const entries = Array.from(document.querySelectorAll(".task-display-card"))
+        .map((card) => {
+          const projectKey = ["Riverside", "Warehouse", "Clinic"]
+            .find((key) => card.classList.contains(`project-${key.toLowerCase()}`));
+          if (!projectKey) return null;
+          const status = card.dataset.taskStatus || "To do";
+          const priorityValue = (card.dataset.taskPriority || "Medium").toLocaleLowerCase("en-US");
+          const priority = priorityValue === "high" ? "High" : priorityValue === "low" ? "Low" : "Medium";
+          const progress = status.toLocaleLowerCase("en-US") === "done" ? 100 : taskProgress(card);
+          const dependencies = (card.dataset.taskDependency || "")
+            .split(/[,;\n]/)
+            .map((dependency) => dependency.trim())
+            .filter((dependency) => dependency && !["none", "n/a", "not set"].includes(dependency.toLocaleLowerCase("en-US")));
+          return {
+            card,
+            projectKey,
+            name: card.dataset.taskName || "Untitled task",
+            status,
+            statusKey: status.toLocaleLowerCase("en-US"),
+            priority,
+            dueKey: parseDashboardDate(card.dataset.taskEnd) ? card.dataset.taskEnd : "",
+            updatedKey: parseDashboardDate(card.dataset.taskUpdated) ? card.dataset.taskUpdated : "",
+            assigned: (card.dataset.taskAssignees || "").trim() || "Unassigned",
+            progress,
+            dependencies
+          };
+        })
+        .filter(Boolean);
+
+      const unfinished = entries.filter((entry) => entry.statusKey !== "done" && entry.progress < 100);
+      const blockingCounts = new Map();
+      unfinished.forEach((entry) => {
+        entry.dependencies.forEach((dependency) => {
+          const key = `${entry.projectKey}:${dependency.toLocaleLowerCase("en-US")}`;
+          blockingCounts.set(key, (blockingCounts.get(key) || 0) + 1);
+        });
+      });
+
+      const statusCounts = { Done: 0, "In progress": 0, "To do": 0 };
+      entries.forEach((entry) => {
+        if (entry.statusKey === "done") statusCounts.Done += 1;
+        else if (entry.statusKey === "in progress") statusCounts["In progress"] += 1;
+        else statusCounts["To do"] += 1;
+      });
+
+      const priorityCounts = { High: 0, Medium: 0, Low: 0 };
+      unfinished.forEach((entry) => { priorityCounts[entry.priority] += 1; });
+
+      const important = unfinished.map((entry) => {
+        const reasons = [];
+        if (entry.dueKey && entry.dueKey < todayKey) reasons.push("Overdue");
+        if (entry.priority === "High") reasons.push("High priority");
+        const blockedCount = blockingCounts.get(`${entry.projectKey}:${entry.name.toLocaleLowerCase("en-US")}`) || 0;
+        if (blockedCount) reasons.push(`Blocks ${blockedCount} unfinished ${blockedCount === 1 ? "task" : "tasks"}`);
+        return { ...entry, reasons, blockedCount };
+      }).filter((entry) => entry.reasons.length > 0)
+        .sort((left, right) =>
+          Number(Boolean(right.dueKey && right.dueKey < todayKey)) - Number(Boolean(left.dueKey && left.dueKey < todayKey))
+          || Number(right.priority === "High") - Number(left.priority === "High")
+          || right.blockedCount - left.blockedCount
+          || (left.dueKey || "9999-12-31").localeCompare(right.dueKey || "9999-12-31")
+          || left.name.localeCompare(right.name, "en", { sensitivity: "base" })
+        );
+
+      return {
+        entries,
+        recent: entries.filter((entry) => entry.updatedKey >= recentStartKey && entry.updatedKey <= recentEndKey)
+          .sort((left, right) => right.updatedKey.localeCompare(left.updatedKey)),
+        upcoming: entries.filter((entry) => entry.dueKey >= todayKey && entry.dueKey <= upcomingEndKey)
+          .sort((left, right) => left.dueKey.localeCompare(right.dueKey)),
+        important,
+        statusCounts,
+        priorityCounts,
+        dueToday: entries.filter((entry) => entry.dueKey === todayKey),
+        dueThisWeek: entries.filter((entry) => entry.dueKey >= weekStartKey && entry.dueKey <= weekEndKey)
+      };
+    }
+
+    function makeSummaryEditButton(entry) {
+      const button = document.createElement("button");
+      button.className = "btn secondary summary-edit-task";
+      button.type = "button";
+      button.dataset.projectKey = entry.projectKey;
+      button.dataset.taskName = entry.name;
+      button.setAttribute("aria-label", `Edit ${entry.name}`);
+      button.textContent = "Edit";
+      return button;
+    }
+
+    function makeSummaryTaskItem(entry, meta, reasonText = "") {
+      const item = document.createElement("li");
+      item.className = `summary-insight-item project-${entry.projectKey.toLowerCase()}`;
+      const details = document.createElement("div");
+      details.className = "summary-insight-details";
+      const name = document.createElement("strong");
+      name.textContent = entry.name;
+      const projectMeta = document.createElement("span");
+      projectMeta.className = "summary-insight-meta";
+      projectMeta.textContent = `${projectInfo[entry.projectKey].name} · ${entry.status} · ${meta}`;
+      details.append(name, projectMeta);
+      if (reasonText) {
+        const reasons = document.createElement("span");
+        reasons.className = "summary-insight-reasons";
+        reasons.textContent = `Reason: ${reasonText}`;
+        details.appendChild(reasons);
+      }
+      item.append(details, makeSummaryEditButton(entry));
+      return item;
+    }
+
+    function renderSummaryTaskList(container, entries, emptyMessage, metaForEntry, reasonForEntry) {
+      container.replaceChildren();
+      if (!entries.length) {
+        const empty = document.createElement("li");
+        empty.className = "help";
+        empty.textContent = emptyMessage;
+        container.appendChild(empty);
+        return;
+      }
+      entries.forEach((entry) => {
+        container.appendChild(makeSummaryTaskItem(
+          entry,
+          metaForEntry(entry),
+          reasonForEntry ? reasonForEntry(entry) : ""
+        ));
+      });
+    }
+
+    function renderSummaryBarGraph(container, rows) {
+      container.replaceChildren();
+      const maximum = Math.max(1, ...rows.map((row) => row.value));
+      rows.forEach((row) => {
+        const item = document.createElement("div");
+        item.className = "dashboard-bar-row";
+        const unit = row.value === 1 ? "task" : "tasks";
+        const label = document.createElement("span");
+        label.className = "dashboard-bar-label";
+        label.textContent = row.label;
+        const track = document.createElement("span");
+        track.className = "dashboard-bar-track";
+        track.setAttribute("role", "img");
+        track.setAttribute("aria-label", `${row.label}: ${row.value} ${unit}`);
+        const fill = document.createElement("span");
+        fill.className = `dashboard-bar-fill ${row.className}`;
+        fill.style.width = `${row.value / maximum * 100}%`;
+        track.appendChild(fill);
+        const value = document.createElement("span");
+        value.className = "dashboard-bar-value";
+        value.textContent = `${row.value} ${unit}`;
+        item.append(label, track, value);
+        container.appendChild(item);
+      });
+    }
+
+    function renderSummaryCompletion(container, entries, periodLabel) {
+      container.replaceChildren();
+      if (!entries.length) {
+        const empty = document.createElement("p");
+        empty.className = "help";
+        empty.textContent = `No tasks due ${periodLabel}.`;
+        container.appendChild(empty);
+        return;
+      }
+      const average = Math.round(entries.reduce((total, entry) => total + entry.progress, 0) / entries.length * 10) / 10;
+      const summary = document.createElement("div");
+      summary.className = "dashboard-completion-summary";
+      const value = document.createElement("strong");
+      value.textContent = `${average}% average progress`;
+      const count = document.createElement("span");
+      count.textContent = `${entries.length} ${entries.length === 1 ? "task" : "tasks"} due`;
+      summary.append(value, count);
+      const track = document.createElement("span");
+      track.className = "dashboard-progress-track";
+      track.setAttribute("role", "img");
+      track.setAttribute("aria-label", `${average}% average completion across ${entries.length} ${entries.length === 1 ? "task" : "tasks"} due ${periodLabel}`);
+      const fill = document.createElement("span");
+      fill.className = "dashboard-progress-fill";
+      fill.style.width = `${average}%`;
+      track.appendChild(fill);
+      container.append(summary, track);
+    }
+
+    function renderSummaryTaskTable(entries) {
+      const body = document.getElementById("summaryTaskRows");
+      body.replaceChildren();
+      entries.forEach((entry) => {
+        const row = document.createElement("tr");
+        row.className = `project-task-row project-${entry.projectKey.toLowerCase()}`;
+        row.dataset.taskName = entry.name;
+        row.dataset.projectKey = entry.projectKey;
+        const projectCell = document.createElement("td");
+        const projectLabel = document.createElement("span");
+        projectLabel.className = "task-project-label project-color";
+        projectLabel.textContent = projectInfo[entry.projectKey].name;
+        projectCell.appendChild(projectLabel);
+        const taskCell = document.createElement("td");
+        taskCell.textContent = entry.name;
+        const statusCell = document.createElement("td");
+        const status = document.createElement("span");
+        status.className = "status";
+        status.textContent = entry.status;
+        if (entry.statusKey === "done") status.classList.add("done");
+        if (entry.statusKey === "to do") status.classList.add("todo");
+        statusCell.appendChild(status);
+        const priorityCell = document.createElement("td");
+        priorityCell.textContent = entry.priority;
+        const dueCell = document.createElement("td");
+        dueCell.textContent = entry.dueKey ? formatDate(entry.dueKey) : "Not set";
+        const assignedCell = document.createElement("td");
+        assignedCell.textContent = entry.assigned;
+        const actionCell = document.createElement("td");
+        actionCell.appendChild(makeSummaryEditButton(entry));
+        row.append(projectCell, taskCell, statusCell, priorityCell, dueCell, assignedCell, actionCell);
+        body.appendChild(row);
+      });
+      sortSummaryTasks(document.getElementById("summaryTaskSort").value);
+    }
+
+    function renderSummaryDashboard(referenceDate = new Date()) {
+      const data = getSummaryTaskEntries(referenceDate);
+      renderSummaryTaskList(
+        document.getElementById("summaryRecentTasks"),
+        data.recent,
+        "No tasks were updated in the previous 7 complete calendar days.",
+        (entry) => `Updated ${formatDate(entry.updatedKey)}`
+      );
+      renderSummaryTaskList(
+        document.getElementById("summaryUpcomingTasks"),
+        data.upcoming,
+        "No tasks are due today or in the next 6 calendar days.",
+        (entry) => `Due ${formatDate(entry.dueKey)}`
+      );
+      renderSummaryTaskList(
+        document.getElementById("summaryImportantTasks"),
+        data.important,
+        "No unfinished tasks currently meet the attention criteria.",
+        (entry) => `Due ${formatDate(entry.dueKey)}`,
+        (entry) => entry.reasons.join("; ")
+      );
+      renderSummaryBarGraph(document.getElementById("summaryStatusGraph"), [
+        { label: "Done", value: data.statusCounts.Done, unit: "tasks", className: "status-done" },
+        { label: "In progress", value: data.statusCounts["In progress"], unit: "tasks", className: "status-progress" },
+        { label: "To do", value: data.statusCounts["To do"], unit: "tasks", className: "status-todo" }
+      ]);
+      renderSummaryBarGraph(document.getElementById("summaryPriorityBreakdown"), [
+        { label: "High", value: data.priorityCounts.High, unit: "tasks", className: "priority-high" },
+        { label: "Medium", value: data.priorityCounts.Medium, unit: "tasks", className: "priority-medium" },
+        { label: "Low", value: data.priorityCounts.Low, unit: "tasks", className: "priority-low" }
+      ]);
+      renderSummaryCompletion(document.getElementById("summaryCompletionToday"), data.dueToday, "today");
+      renderSummaryCompletion(document.getElementById("summaryCompletionWeek"), data.dueThisWeek, "this week");
+      renderSummaryTaskTable(data.entries);
+      renderPastDueTasks();
+      renderTeamWorkload();
     }
 
     function formatMoney(value) {
@@ -3935,20 +4317,6 @@
       const note = card.querySelector("p");
       if (note) note.textContent = `Required capability: ${capability || "Not specified"} · Updated ${formatDate(updated)}`;
 
-      document.querySelectorAll(".project-task-row").forEach((row) => {
-        if (row.children[1]?.textContent.trim() !== oldName && row.children[1]?.textContent.trim() !== name) return;
-        row.children[1].textContent = name;
-        const summaryBadge = row.children[2].querySelector(".status");
-        if (summaryBadge) {
-          summaryBadge.textContent = status;
-          summaryBadge.classList.remove("done", "todo");
-          if (status === "Done") summaryBadge.classList.add("done");
-          if (status === "To do") summaryBadge.classList.add("todo");
-        }
-        row.children[3].textContent = priority;
-        row.children[4].textContent = formatDate(end);
-        row.children[5].textContent = assignees.join(", ") || "Unassigned";
-      });
       document.querySelectorAll(".gantt-row").forEach((row) => {
         const rowProjectClass = Array.from(row.classList)
           .find((className) => ["project-riverside", "project-warehouse", "project-clinic"].includes(className));
@@ -3959,8 +4327,7 @@
       });
       moveTaskCardToGroup(card, status);
       updateTaskGroupCounts();
-      sortSummaryTasks(document.getElementById("summaryTaskSort").value);
-      renderPastDueTasks();
+      renderSummaryDashboard();
       updateProjectGanttProgress();
       renderSummaryGantt();
       renderEmployeeTaskViews();
@@ -4027,7 +4394,7 @@
         return tag;
       }));
       sortEmployeeCards();
-      renderTeamWorkload();
+      renderSummaryDashboard();
       renderEmployeeTaskViews();
       renderEmployeeWeeklyPay();
       clearSchedulingResults();
@@ -4047,6 +4414,22 @@
 
       if (button.matches(".edit-toggle")) setProjectEdit(true);
       if (button.matches(".cancel-edit")) setProjectEdit(false);
+
+      if (button.matches(".summary-edit-task")) {
+        const projectKey = button.dataset.projectKey;
+        const projectButton = Array.from(document.querySelectorAll(".project-button"))
+          .find((item) => item.dataset.project === projectKey);
+        const projectClass = `project-${(projectKey || "").toLowerCase()}`;
+        const card = Array.from(document.querySelectorAll(".task-display-card"))
+          .find((item) => item.classList.contains(projectClass) && item.dataset.taskName === button.dataset.taskName);
+        if (!projectButton || !card) {
+          showToast("Unable to open the selected task for editing.");
+          return;
+        }
+        projectButton.click();
+        document.querySelector('[data-project-subview="taskList"]').click();
+        openTaskEditor(card);
+      }
 
       if (button.matches(".edit-task")) openTaskEditor(button.closest(".task-display-card"));
       if (button.matches(".cancel-task-edit")) {
@@ -4151,6 +4534,7 @@
       renderMonthCalendar("summary");
       renderMonthCalendar("project", selectedProject);
       renderCostViews(selectedProject);
+      renderSummaryDashboard();
     });
     document.getElementById("employeeSort").addEventListener("change", () => {
       updateEmployeeSortOrderLabels();
@@ -4244,21 +4628,20 @@
         : []);
       card.classList.add("is-editing");
       sortEmployeeCards();
-      renderTeamWorkload();
+      renderSummaryDashboard();
       renderEmployeeTaskViews();
       renderEmployeeWeeklyPay();
       card.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
-    sortSummaryTasks("due");
     updateEmployeeSortOrderLabels();
     sortEmployeeCards();
-    renderTeamWorkload();
     renderMonthCalendar("summary");
     renderProject(selectedProject);
     renderSummaryGantt();
     renderEmployeeTaskViews();
     renderEmployeeWeeklyPay();
+    renderSummaryDashboard();
   </script>
 </body>
 </html>

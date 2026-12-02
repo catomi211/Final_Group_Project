@@ -215,3 +215,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Review Stage 5 in spec.md and summarize a recommended implementation approach.
 - **Changed:** Reviewed the Stage 5 requirements and existing dashboard/task/employee rendering paths; provided a phased recommendation without changing application code.
 - **Worked:** The recommendation identifies current UI foundations, missing Stage 5 features, integration points, and unresolved metric definitions. No application validation was needed.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Build Stage 5 recommendations 2, 4, and 5: add Summary lists and graphs, enable task editing from the Summary, and define the important-task and completion metrics.
+- **Changed:** Added recent/upcoming/important task lists, status/priority/completion graphs, an editable Summary task table, documented dashboard metric definitions, and excluded invalid due dates from past-due results.
+- **Worked:** Yes. All nine spec validation cases passed; invalid due dates are excluded, Summary editing updates task views, the mobile layout has no horizontal overflow, and `git diff --check` passed.
