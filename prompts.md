@@ -200,3 +200,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Add visible buttons to download PDF and CSV files whenever needed.
 - **Changed:** Added persistent CSV and PDF download buttons for the selected project. Both recalculate from current inputs on demand; CSV exports schedule and cost data, and PDF downloads a schedule/cost report. Kept the separate Gantt print action.
 - **Worked:** Yes. Browser checks confirmed both downloadable file types, filenames, PDF/CSV content, mobile visibility, and validation cases 1–5 and 7–9.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Pull updates from GitHub.
+- **Changed:** Fast-forwarded `main` from `c5b9370` to `42122b2`, bringing in the scheduling and cost engines, application UI, spec updates, and teammates' prompt-log entries; recorded this request.
+- **Worked:** The pull succeeded. Validation cases 1–5 and 7–9 passed against the engines and browser UI. Case 6 remains incomplete: the Summary lacks the required recent/upcoming task lists and status, completion, and priority graphs. `git diff --check` passed.
