@@ -125,6 +125,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
       min-height: 72px;
       padding: 14px 28px;
       background: rgba(255, 255, 255, .96);
@@ -139,6 +141,26 @@
     .topbar-actions {
       display: flex;
       gap: 8px;
+    }
+
+    .download-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .download-context {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .download-status {
+      flex-basis: 100%;
+      margin: 0;
+      color: var(--danger);
+      font-size: 13px;
     }
 
     .content {
@@ -1482,6 +1504,7 @@
 
     @media (max-width: 620px) {
       .topbar-actions { display: none; }
+      .download-actions { width: 100%; }
       .content { width: calc(100% - 20px); margin-top: 14px; }
       .card-header, .card-body { padding: 14px; }
       .field, .field.third, .field.quarter { grid-column: span 12; }
@@ -1509,7 +1532,7 @@
     @media print {
       body { background: #fff; }
       .sidebar, .topbar, .subtabs, #calculateProjectSchedule,
-      #downloadProjectSchedule, #printProjectGantt { display: none !important; }
+      #printProjectGantt { display: none !important; }
       .view { display: none !important; }
       #projects.view.active { display: block !important; }
       #projects .subview { display: none !important; }
@@ -1546,10 +1569,16 @@
     <main class="main">
       <header class="topbar">
         <h1 id="pageTitle">Project Summary</h1>
+        <div class="download-actions" role="group" aria-label="Project downloads">
+          <span class="download-context">Selected project: <strong id="downloadProjectName">Riverside Office Build</strong></span>
+          <button class="btn secondary" type="button" id="downloadScheduleCsv">Download schedule CSV</button>
+          <button class="btn secondary" type="button" id="downloadSchedulePdf">Download schedule PDF</button>
+        </div>
         <div class="topbar-actions">
           <button class="btn secondary" type="button" data-toast="User guide opened">User guide</button>
           <button class="btn" type="button" data-toast="New Riverside Office draft added">+ Add project</button>
         </div>
+        <p class="download-status" id="downloadStatus" role="status" aria-live="polite" hidden></p>
       </header>
 
       <div class="content">
@@ -1932,7 +1961,6 @@
                 <div class="card-header-actions">
                   <span class="help">Weeks beginning Dec 7, 2026</span>
                   <button class="btn" type="button" id="calculateProjectSchedule">Schedule project</button>
-                  <button class="btn secondary" type="button" id="downloadProjectSchedule" disabled>Download schedule and cost CSV</button>
                   <button class="btn secondary" type="button" id="printProjectGantt">Print Gantt</button>
                 </div>
               </div>
@@ -2138,6 +2166,7 @@
       selectedProject = key;
       clearSchedulingResults();
       const project = projectInfo[key];
+      document.getElementById("downloadProjectName").textContent = project.name;
       const colorClass = `project-${key.toLowerCase()}`;
       const projectLabel = key === "Riverside" ? "Riverside Office" : project.name;
       const firstTaskStart = Array.from(document.querySelectorAll(".task-display-card"))
@@ -2249,7 +2278,9 @@
       currentProjectSchedule = null;
       schedulingResults.replaceChildren();
       schedulingResults.hidden = true;
-      document.getElementById("downloadProjectSchedule").disabled = true;
+      const downloadStatus = document.getElementById("downloadStatus");
+      downloadStatus.hidden = true;
+      downloadStatus.textContent = "";
       renderDailySchedule();
       renderEmployeeGroupedSchedule();
     }
@@ -2383,12 +2414,36 @@
       return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
     }
 
+    function projectDownloadFilename(project) {
+      return project.name.toLocaleLowerCase("en-US")
+        .replace(/[^a-z0-9]+/g, "_")
+        .replace(/^_|_$/g, "") || "project";
+    }
+
+    function triggerFileDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function scheduleForDownload() {
+      const result = SchedulingEngine.scheduleProject(collectProjectSchedulingInput(selectedProject));
+      renderSchedulingResult(result);
+      return result.ok ? result : null;
+    }
+
     function downloadScheduleCsv() {
-      if (!currentProjectSchedule) return;
+      const schedule = scheduleForDownload();
+      if (!schedule) return;
       const project = projectInfo[selectedProject];
       const input = collectProjectSchedulingInput(selectedProject);
       const costs = CostEngine.calculateProjectCosts(
-        currentProjectSchedule,
+        schedule,
         input.employees,
         project.delivery,
         project.budget
@@ -2428,7 +2483,7 @@
         employee.name.toLocaleLowerCase("en-US"),
         employee
       ]));
-      currentProjectSchedule.taskSchedules.forEach((task) => {
+      schedule.taskSchedules.forEach((task) => {
         const card = taskCardForProject(task.name);
         const status = card?.dataset.taskStatus || "Status unavailable";
         const priority = card?.dataset.taskPriority || "";
@@ -2478,15 +2533,152 @@
 
       const csv = `\uFEFF${rows.map((row) => row.map(csvField).join(",")).join("\r\n")}`;
       const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      const filename = project.name.toLocaleLowerCase("en-US").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
-      link.href = url;
-      link.download = `${filename}_schedule_cost_summary.csv`;
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      window.setTimeout(() => URL.revokeObjectURL(url), 0);
+      triggerFileDownload(blob, `${projectDownloadFilename(project)}_schedule_cost_summary.csv`);
+    }
+
+    function pdfText(value) {
+      return String(value === null || value === undefined ? "" : value)
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[–—]/g, "-")
+        .replace(/[‘’]/g, "'")
+        .replace(/[“”]/g, "\"")
+        .replace(/[^\x20-\x7E]/g, "?");
+    }
+
+    function wrapPdfText(value, width = 88) {
+      const words = pdfText(value).split(/\s+/);
+      const lines = [];
+      let line = "";
+      words.forEach((word) => {
+        while (word.length > width) {
+          if (line) {
+            lines.push(line);
+            line = "";
+          }
+          lines.push(word.slice(0, width));
+          word = word.slice(width);
+        }
+        if (line && `${line} ${word}`.length > width) {
+          lines.push(line);
+          line = word;
+        } else {
+          line = line ? `${line} ${word}` : word;
+        }
+      });
+      if (line) lines.push(line);
+      return lines.length ? lines : [""];
+    }
+
+    function createPdfDocument(lines) {
+      const pageStreams = [];
+      let pageStream = "";
+      let y = 748;
+      lines.forEach((entry) => {
+        wrapPdfText(entry.text).forEach((line) => {
+          if (y < 48) {
+            pageStreams.push(pageStream);
+            pageStream = "";
+            y = 748;
+          }
+          const font = entry.bold ? "F2" : "F1";
+          const size = entry.size || 10;
+          const escaped = line.replace(/[\\()]/g, "\\$&");
+          pageStream += `BT /${font} ${size} Tf 48 ${y} Td (${escaped}) Tj ET\n`;
+          y -= size + 6;
+        });
+      });
+      if (pageStream) pageStreams.push(pageStream);
+
+      const objects = [];
+      objects[1] = "<< /Type /Catalog /Pages 2 0 R >>";
+      objects[3] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>";
+      objects[4] = "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>";
+      const pageReferences = pageStreams.map((stream, index) => {
+        const pageObject = 5 + index * 2;
+        const contentObject = pageObject + 1;
+        objects[pageObject] =
+          `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] ` +
+          `/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${contentObject} 0 R >>`;
+        objects[contentObject] =
+          `<< /Length ${stream.length} >>\nstream\n${stream}endstream`;
+        return `${pageObject} 0 R`;
+      });
+      objects[2] = `<< /Type /Pages /Kids [${pageReferences.join(" ")}] /Count ${pageStreams.length} >>`;
+
+      let pdf = "%PDF-1.4\n";
+      const offsets = [0];
+      for (let id = 1; id < objects.length; id += 1) {
+        offsets[id] = pdf.length;
+        pdf += `${id} 0 obj\n${objects[id]}\nendobj\n`;
+      }
+      const crossReferenceOffset = pdf.length;
+      pdf += `xref\n0 ${objects.length}\n0000000000 65535 f \n`;
+      for (let id = 1; id < objects.length; id += 1) {
+        pdf += `${String(offsets[id]).padStart(10, "0")} 00000 n \n`;
+      }
+      pdf += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\n`;
+      pdf += `startxref\n${crossReferenceOffset}\n%%EOF\n`;
+      return pdf;
+    }
+
+    function downloadSchedulePdf() {
+      const schedule = scheduleForDownload();
+      if (!schedule) return;
+      const project = projectInfo[selectedProject];
+      const input = collectProjectSchedulingInput(selectedProject);
+      const costs = CostEngine.calculateProjectCosts(schedule, input.employees, project.delivery, project.budget);
+      const lines = [
+        { text: "ManeFrame Engineers", bold: true, size: 18 },
+        { text: "Project schedule and cost summary", bold: true, size: 14 },
+        { text: `Project: ${project.name}` },
+        { text: `Project dates: ${formatDate(project.start)} through ${formatDate(project.end)}` },
+        { text: `Projected finish: ${formatDate(schedule.projectFinishDate)}` },
+        { text: "Work calendar: Monday through Friday, excluding U.S. federal holidays" },
+        { text: `Scheduled labor: ${schedule.totalScheduledHours} hours` },
+        { text: "Cost summary", bold: true, size: 12 }
+      ];
+      if (costs.ok) {
+        lines.push(
+          { text: `Labor cost: ${formatMoney(costs.laborCost)}` },
+          { text: `Delivery cost: ${formatMoney(costs.deliveryCost)}` },
+          { text: `Total project cost: ${formatMoney(costs.totalProjectCost)}` },
+          { text: `Predetermined budget: ${formatMoney(costs.budget)}` },
+          { text: `Budget status: ${costs.budgetStatus} by ${formatMoney(Math.abs(costs.budgetVariance))}` }
+        );
+      } else {
+        lines.push({ text: `Cost unavailable: ${costs.errors.join(" ")}` });
+      }
+      lines.push({ text: "Task schedule", bold: true, size: 12 });
+      schedule.taskSchedules.forEach((task) => {
+        const card = taskCardForProject(task.name);
+        const status = card?.dataset.taskStatus || "Status unavailable";
+        const priority = card?.dataset.taskPriority || "Priority unavailable";
+        const progress = card ? `${taskProgress(card)}%` : "Unavailable";
+        const plannedStart = card?.dataset.taskStart || task.startDate;
+        const plannedEnd = card?.dataset.taskEnd || task.endDate;
+        lines.push({
+          text: `${task.name} | ${status} | ${priority} priority | ${progress} complete | ` +
+            `${task.scheduledHours} scheduled hours | Planned ${formatDate(plannedStart)} - ${formatDate(plannedEnd)} | ` +
+            `Scheduled ${formatDate(task.startDate)} - ${formatDate(task.endDate)}`
+        });
+        if (task.allocations.length) {
+          task.allocations.forEach((allocation) => {
+            lines.push({
+              text: `  ${allocation.employeeName}: ${allocation.hours} hours on ${formatDate(allocation.date)}`
+            });
+          });
+        } else {
+          lines.push({ text: "  No employee allocations." });
+        }
+      });
+      lines.push({ text: "Entered phase cost estimates (not included in project cost)", bold: true, size: 12 });
+      project.phases.forEach((phase) => {
+        lines.push({ text: `${phase[0]}: ${formatMoney(phase[3])}` });
+      });
+
+      const blob = new Blob([createPdfDocument(lines)], { type: "application/pdf" });
+      triggerFileDownload(blob, `${projectDownloadFilename(project)}_schedule_cost_summary.pdf`);
     }
 
     function collectProjectSchedulingInput(projectKey) {
@@ -2697,7 +2889,11 @@
     function renderSchedulingResult(result) {
       clearSchedulingResults();
       currentProjectSchedule = result.ok ? result : null;
-      document.getElementById("downloadProjectSchedule").disabled = !result.ok;
+      const downloadStatus = document.getElementById("downloadStatus");
+      downloadStatus.hidden = result.ok;
+      downloadStatus.textContent = result.ok
+        ? ""
+        : `Downloads unavailable. Review Timeline schedule conflicts: ${result.conflicts.join(" ")}`;
       renderDailySchedule();
       renderEmployeeGroupedSchedule();
       schedulingResults.hidden = false;
@@ -3916,7 +4112,8 @@
       renderSchedulingResult(result);
     });
     document.getElementById("dailyScheduleDate").addEventListener("change", renderDailySchedule);
-    document.getElementById("downloadProjectSchedule").addEventListener("click", downloadScheduleCsv);
+    document.getElementById("downloadScheduleCsv").addEventListener("click", downloadScheduleCsv);
+    document.getElementById("downloadSchedulePdf").addEventListener("click", downloadSchedulePdf);
     document.getElementById("printProjectGantt").addEventListener("click", () => window.print());
 
     document.addEventListener("input", (event) => {

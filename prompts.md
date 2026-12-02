@@ -195,3 +195,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Refresh repository.
 - **Changed:** Pulled `origin/main`; it was already up to date.
 - **Worked:** Yes. No application files changed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Add visible buttons to download PDF and CSV files whenever needed.
+- **Changed:** Added persistent CSV and PDF download buttons for the selected project. Both recalculate from current inputs on demand; CSV exports schedule and cost data, and PDF downloads a schedule/cost report. Kept the separate Gantt print action.
+- **Worked:** Yes. Browser checks confirmed both downloadable file types, filenames, PDF/CSV content, mobile visibility, and validation cases 1–5 and 7–9.
