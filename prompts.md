@@ -155,3 +155,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Add “Employee weekly pay” as an overall Employees section like Employee profiles and Workload Gantt.
 - **Changed:** Added a dedicated Employee weekly pay subtab and moved the existing pay card into its own subview; documented the separate subtab in spec.md.
 - **Worked:** Yes. Browser checks confirmed the three subtabs switch independently, and weekly-pay case 7 showed 12 actual hours at US$25/hour as US$300.00 pay and 16 scheduled hours as a separate US$400.00 estimate. `git diff --check` passed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Check the validation cases and report whether each passes or fails.
+- **Changed:** Ran the nine spec cases against the scheduling/cost engines and browser UI; no application code changed. Recorded the case-by-case outcome in this prompt log.
+- **Worked:** Cases 1–5 and 9 passed. Cases 6–8 failed: the Summary is missing required dashboard lists/graphs; the team workload monitor omits pay values; and the calendar/download requirements for case 8 are not met. The employee pay panel itself calculated US$300.00 actual pay and a US$400.00 scheduled estimate correctly.
