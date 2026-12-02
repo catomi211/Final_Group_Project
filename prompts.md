@@ -160,3 +160,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Check the validation cases and report whether each passes or fails.
 - **Changed:** Ran the nine spec cases against the scheduling/cost engines and browser UI; no application code changed. Recorded the case-by-case outcome in this prompt log.
 - **Worked:** Cases 1–5 and 9 passed. Cases 6–8 failed: the Summary is missing required dashboard lists/graphs; the team workload monitor omits pay values; and the calendar/download requirements for case 8 are not met. The employee pay panel itself calculated US$300.00 actual pay and a US$400.00 scheduled estimate correctly.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Should validation cases 6, 7, and 8 be resolved in later project stages?
+- **Changed:** Mapped case 6 and the workload/pay portion of case 7 to Stage 5; mapped case 8's project views and downloads to Stage 4, with final end-to-end verification in Stage 6. Noted the stage plan says eight cases while the validation section lists nine.
+- **Worked:** Yes. The stage descriptions support that mapping; the Stage 6 case count needs reconciliation before final validation.
