@@ -105,7 +105,7 @@ The following hand-worked cases define exact inputs and expected outputs.
 3. **Cost and budget monitoring:** Calculate labor and delivery costs, display phase estimates separately, and compare project cost with the user-entered budget. Do not create or change budgets or approve expenses. Validate cost totals and budget comparisons.
 4. **Project workspaces:** Build project tabs with task lists and past-due task lists, daily and calendar views, Gantt timelines, employee-grouped schedules, task editing, and schedule downloads. Verify that task details are consistent across views and exports.
 5. **Dashboard and employee workload:** Build the summary page, past-due, recent, and upcoming task lists, status and priority graphs, important-task list, employee profiles, weekly actual-versus-scheduled hours and pay, workload monitors, and dashboard task and assignment editing.
-6. **Integration and final validation:** Run all eight validation cases. Complete the user manual, missing-input and conflict messages, units and date formatting, accessible status and priority indicators, and responsive phone layouts.
+6. **Integration and final validation:** Run all validation cases. Complete the user manual, missing-input and conflict messages, units and date formatting, accessible status and priority indicators, and responsive phone layouts.
 
 ## Team Workflow
 - Building Stages 1 and 2 - Brittney

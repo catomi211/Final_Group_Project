@@ -1500,6 +1500,27 @@
       .phase-display-row { grid-template-columns: 1fr 1fr; }
       .project-dates-description { grid-template-columns: 1fr; }
     }
+
+    @page {
+      size: landscape;
+      margin: 0.5in;
+    }
+
+    @media print {
+      body { background: #fff; }
+      .sidebar, .topbar, .subtabs, #calculateProjectSchedule,
+      #downloadProjectSchedule, #printProjectGantt { display: none !important; }
+      .view { display: none !important; }
+      #projects.view.active { display: block !important; }
+      #projects .subview { display: none !important; }
+      #projects #ganttView.subview.active { display: block !important; }
+      #projects #ganttView .card { border: 0; box-shadow: none; }
+      #projects #ganttView #schedulingResults { display: none !important; }
+      #projects #ganttView .gantt-scroll { overflow: visible; }
+      #projects #ganttView .gantt { min-width: 0; }
+      #projects #ganttView .gantt-row.project-hidden { display: none !important; }
+      #projects #ganttView .gantt-task-name { overflow: visible; text-overflow: clip; white-space: normal; }
+    }
   </style>
 </head>
 <body>
@@ -1675,6 +1696,8 @@
           <div class="subtabs" role="tablist" aria-label="Project views">
             <button class="subtab active" data-project-subview="projectDetails">Project details</button>
             <button class="subtab" data-project-subview="taskList">Task list</button>
+            <button class="subtab" data-project-subview="dailyView">Daily</button>
+            <button class="subtab" data-project-subview="employeeScheduleView">By employee</button>
             <button class="subtab" data-project-subview="calendarView">Calendar</button>
             <button class="subtab" data-project-subview="ganttView">Timeline</button>
           </div>
@@ -1858,6 +1881,33 @@
                 </div>
               </div>
 
+          <div class="subview" id="dailyView">
+            <div class="card">
+              <div class="card-header">
+                <h2>Daily project schedule</h2>
+                <label class="sort-control" for="dailyScheduleDate">Select date
+                  <input id="dailyScheduleDate" type="date">
+                </label>
+              </div>
+              <div class="card-body">
+                <p class="help">Assignments use the latest successful project schedule. Recalculate after changing project or employee inputs.</p>
+                <div id="dailyScheduleResults" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="subview" id="employeeScheduleView">
+            <div class="card">
+              <div class="card-header">
+                <h2>Project schedule by employee</h2>
+              </div>
+              <div class="card-body">
+                <p class="help">Each task is listed under every assigned employee with only that employee's allocated hours.</p>
+                <div id="employeeScheduleResults" aria-live="polite"></div>
+              </div>
+            </div>
+          </div>
+
           <div class="subview" id="calendarView">
             <div class="card">
               <div class="card-header">
@@ -1882,11 +1932,13 @@
                 <div class="card-header-actions">
                   <span class="help">Weeks beginning Dec 7, 2026</span>
                   <button class="btn" type="button" id="calculateProjectSchedule">Schedule project</button>
+                  <button class="btn secondary" type="button" id="downloadProjectSchedule" disabled>Download schedule and cost CSV</button>
+                  <button class="btn secondary" type="button" id="printProjectGantt">Print Gantt</button>
                 </div>
               </div>
               <section class="scheduling-results" id="schedulingResults" aria-live="polite" hidden></section>
               <div class="card-body gantt-scroll">
-                <div class="gantt" role="img" aria-label="Gantt chart showing task durations across project weeks">
+                <div class="gantt" data-gantt-start="2026-12-07" role="img" aria-label="Gantt chart showing task durations across project weeks">
                   <div class="gantt-header"><span>Task / assignees</span><div class="gantt-weeks"><span>Dec 7</span><span>Dec 14</span><span>Dec 21</span><span>Dec 28</span><span>Jan 4</span><span>Jan 11</span><span>Jan 18</span><span>Jan 25</span><span>Feb 1</span><span>Feb 8</span><span>Feb 15</span><span>Feb 22</span><span>Mar 1</span><span>Mar 8</span><span>Mar 15</span><span>Mar 22</span><span>Mar 29</span><span>Apr 5</span><span>Apr 12</span><span>Apr 19</span><span>Apr 26</span><span>May 3</span><span>May 10</span><span>May 17</span><span>May 24</span><span>May 31</span><span>Jun 7</span><span>Jun 14</span><span>Jun 21</span></div></div>
                   <div class="gantt-row project-riverside" data-task-progress="50"><span class="gantt-task-name">Deliver draft · Maya Chen, Leo Martinez</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 1 / 2">Dec 7–8</span></div></div>
                   <div class="gantt-row project-riverside" data-task-progress="50"><span class="gantt-task-name">Foundation layout · Leo Martinez</span><div class="gantt-track"><span class="gantt-bar" style="grid-column: 2 / 3">Dec 14–18</span></div></div>
@@ -2067,6 +2119,7 @@
       }
     };
     let selectedProject = "Riverside";
+    let currentProjectSchedule = null;
 
     function phaseInputField(labelText, value, type, attributes = {}) {
       const wrapper = document.createElement("div");
@@ -2092,6 +2145,7 @@
         .filter((date) => !Number.isNaN(date.getTime()))
         .sort((a, b) => a - b)[0] || new Date(`${project.start}T12:00:00`);
       calendarMonths.set("project", new Date(firstTaskStart.getFullYear(), firstTaskStart.getMonth(), 1));
+      document.getElementById("dailyScheduleDate").value = project.start;
 
       document.getElementById("projectDetailsHeading").textContent = `Project details · ${projectLabel}`;
       document.getElementById("taskListHeading").textContent = `${projectLabel} tasks`;
@@ -2191,8 +2245,247 @@
     }
 
     function clearSchedulingResults() {
+      currentProjectSchedule = null;
       schedulingResults.replaceChildren();
       schedulingResults.hidden = true;
+      document.getElementById("downloadProjectSchedule").disabled = true;
+      renderDailySchedule();
+      renderEmployeeGroupedSchedule();
+    }
+
+    function taskCardForProject(taskName) {
+      const projectClass = `project-${selectedProject.toLowerCase()}`;
+      return Array.from(document.querySelectorAll(".task-display-card"))
+        .find((card) => card.classList.contains(projectClass) && card.dataset.taskName === taskName);
+    }
+
+    function renderDailySchedule() {
+      const container = document.getElementById("dailyScheduleResults");
+      const selectedDate = document.getElementById("dailyScheduleDate").value;
+      container.replaceChildren();
+      if (!currentProjectSchedule) {
+        const message = document.createElement("p");
+        message.className = "help";
+        message.textContent = "Run Schedule project on the Timeline tab to view daily assignments.";
+        container.appendChild(message);
+        return;
+      }
+      if (!selectedDate) {
+        const message = document.createElement("p");
+        message.className = "help";
+        message.textContent = "Select a date to view its scheduled assignments.";
+        container.appendChild(message);
+        return;
+      }
+
+      const dailyTasks = currentProjectSchedule.taskSchedules
+        .map((task) => ({
+          task,
+          card: taskCardForProject(task.name),
+          allocations: task.allocations.filter((allocation) => allocation.date === selectedDate)
+        }))
+        .filter((entry) => entry.allocations.length);
+      if (!dailyTasks.length) {
+        const message = document.createElement("p");
+        message.className = "help";
+        message.textContent = `No assignments scheduled for ${formatDate(selectedDate)}.`;
+        container.appendChild(message);
+        return;
+      }
+
+      dailyTasks.forEach(({ task, card, allocations }) => {
+        const article = document.createElement("article");
+        article.className = "daily-schedule-task";
+        const heading = document.createElement("h3");
+        heading.textContent = task.name;
+        const status = card?.dataset.taskStatus || "Status unavailable";
+        const assignees = Array.from(new Set(allocations.map((allocation) => allocation.employeeName))).join(", ");
+        const progress = card ? taskProgress(card) : 0;
+        const details = document.createElement("p");
+        details.className = "help";
+        details.textContent = `${status} · ${assignees} · ${formatDate(task.startDate)}–${formatDate(task.endDate)} · ${progress}% complete`;
+        const list = document.createElement("ul");
+        allocations.forEach((allocation) => {
+          const item = document.createElement("li");
+          item.textContent = `${allocation.employeeName}: ${allocation.hours} ${allocation.hours === 1 ? "hour" : "hours"}`;
+          list.appendChild(item);
+        });
+        article.append(heading, details, list);
+        container.appendChild(article);
+      });
+    }
+
+    function renderEmployeeGroupedSchedule() {
+      const container = document.getElementById("employeeScheduleResults");
+      container.replaceChildren();
+      if (!currentProjectSchedule) {
+        const message = document.createElement("p");
+        message.className = "help";
+        message.textContent = "Run Schedule project on the Timeline tab to group assignments by employee.";
+        container.appendChild(message);
+        return;
+      }
+
+      const groups = new Map(currentProjectSchedule.employeeTotals.map((employee) => [
+        employee.employeeName,
+        { totalHours: employee.scheduledHours, tasks: new Map() }
+      ]));
+      currentProjectSchedule.taskSchedules.forEach((task) => {
+        const card = taskCardForProject(task.name);
+        task.allocations.forEach((allocation) => {
+          if (!groups.has(allocation.employeeName)) {
+            groups.set(allocation.employeeName, { totalHours: 0, tasks: new Map() });
+          }
+          const group = groups.get(allocation.employeeName);
+          const taskEntry = group.tasks.get(task.name) || {
+            hours: 0,
+            dates: new Set(),
+            status: card?.dataset.taskStatus || "Status unavailable",
+            progress: card ? taskProgress(card) : 0
+          };
+          taskEntry.hours += allocation.hours;
+          taskEntry.dates.add(allocation.date);
+          group.tasks.set(task.name, taskEntry);
+        });
+      });
+
+      groups.forEach((group, employeeName) => {
+        const section = document.createElement("section");
+        section.className = "employee-schedule-group";
+        const heading = document.createElement("h3");
+        heading.textContent = employeeName;
+        const total = document.createElement("p");
+        total.className = "help";
+        total.textContent = `Scheduled total: ${group.totalHours} ${group.totalHours === 1 ? "hour" : "hours"}`;
+        section.append(heading, total);
+        if (!group.tasks.size) {
+          const empty = document.createElement("p");
+          empty.className = "help";
+          empty.textContent = "No scheduled assignments.";
+          section.appendChild(empty);
+        } else {
+          const list = document.createElement("ul");
+          group.tasks.forEach((task, taskName) => {
+            const item = document.createElement("li");
+            const dates = Array.from(task.dates).sort();
+            item.textContent = `${taskName}: ${task.hours} ${task.hours === 1 ? "hour" : "hours"} on ${dates.map(formatDate).join(", ")} · ${task.status} · ${task.progress}% complete`;
+            list.appendChild(item);
+          });
+          section.appendChild(list);
+        }
+        container.appendChild(section);
+      });
+    }
+
+    function csvField(value) {
+      const text = value === null || value === undefined ? "" : String(value);
+      return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+    }
+
+    function downloadScheduleCsv() {
+      if (!currentProjectSchedule) return;
+      const project = projectInfo[selectedProject];
+      const input = collectProjectSchedulingInput(selectedProject);
+      const costs = CostEngine.calculateProjectCosts(
+        currentProjectSchedule,
+        input.employees,
+        project.delivery,
+        project.budget
+      );
+      const headers = [
+        "Record type", "Project", "Task or phase", "Status", "Priority", "Employee",
+        "Assigned date", "Task start", "Task end", "Scheduled start", "Scheduled end",
+        "Progress (%)", "Allocated hours", "Hourly wage (US$/hour)", "Allocation labor cost (US$)", "Project labor cost (US$)",
+        "Delivery cost (US$)", "Total project cost (US$)", "Predetermined budget (US$)",
+        "Budget variance (US$)", "Budget status", "Phase estimate (US$)", "Notes"
+      ];
+      const rows = [headers];
+      const emptyRow = () => Array(headers.length).fill("");
+      const costNotes = costs.ok ? "" : `Cost cannot be calculated: ${costs.errors.join(" ")}`;
+      const costSummaryRow = emptyRow();
+      costSummaryRow[0] = "Project cost summary";
+      costSummaryRow[1] = project.name;
+      costSummaryRow[15] = costs.ok ? costs.laborCost : "";
+      costSummaryRow[16] = costs.ok ? costs.deliveryCost : "";
+      costSummaryRow[17] = costs.ok ? costs.totalProjectCost : "";
+      costSummaryRow[18] = costs.ok ? costs.budget : "";
+      costSummaryRow[19] = costs.ok ? costs.budgetVariance : "";
+      costSummaryRow[20] = costs.ok ? costs.budgetStatus : "Unavailable";
+      costSummaryRow[22] = costNotes;
+      rows.push(costSummaryRow);
+      project.phases.forEach((phase) => {
+        const row = emptyRow();
+        row[0] = "Phase estimate";
+        row[1] = project.name;
+        row[2] = phase[0];
+        row[21] = phase[3];
+        row[22] = "Not included in project cost";
+        rows.push(row);
+      });
+
+      const employeesByName = new Map(input.employees.map((employee) => [
+        employee.name.toLocaleLowerCase("en-US"),
+        employee
+      ]));
+      currentProjectSchedule.taskSchedules.forEach((task) => {
+        const card = taskCardForProject(task.name);
+        const status = card?.dataset.taskStatus || "Status unavailable";
+        const priority = card?.dataset.taskPriority || "";
+        const progress = card ? taskProgress(card) : "";
+        const taskStart = card?.dataset.taskStart || task.startDate || "";
+        const taskEnd = card?.dataset.taskEnd || task.endDate || "";
+        if (!task.allocations.length) {
+          const row = emptyRow();
+          row[0] = "Task";
+          row[1] = project.name;
+          row[2] = task.name;
+          row[3] = status;
+          row[4] = priority;
+          row[5] = card?.dataset.taskAssignees || "Unassigned";
+          row[7] = taskStart;
+          row[8] = taskEnd;
+          row[9] = task.startDate || "";
+          row[10] = task.endDate || "";
+          row[11] = progress;
+          row[22] = task.remainingHours > 0 ? "No scheduled allocation" : "No remaining work";
+          rows.push(row);
+          return;
+        }
+        task.allocations.forEach((allocation) => {
+          const employee = employeesByName.get(allocation.employeeName.toLocaleLowerCase("en-US"));
+          const pay = CostEngine.calculateWeeklyPay(employee?.hourlyWage, allocation.hours, allocation.hours);
+          const row = emptyRow();
+          row[0] = "Allocation";
+          row[1] = project.name;
+          row[2] = task.name;
+          row[3] = status;
+          row[4] = priority;
+          row[5] = allocation.employeeName;
+          row[6] = allocation.date;
+          row[7] = taskStart;
+          row[8] = taskEnd;
+          row[9] = task.startDate || "";
+          row[10] = task.endDate || "";
+          row[11] = progress;
+          row[12] = allocation.hours;
+          row[13] = employee ? employee.hourlyWage : "";
+          row[14] = pay.ok ? pay.actualPay : "";
+          row[22] = pay.ok ? "" : pay.errors.join(" ");
+          rows.push(row);
+        });
+      });
+
+      const csv = `\uFEFF${rows.map((row) => row.map(csvField).join(",")).join("\r\n")}`;
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      const filename = project.name.toLocaleLowerCase("en-US").replace(/[^a-z0-9]+/g, "_").replace(/^_|_$/g, "");
+      link.href = url;
+      link.download = `${filename}_schedule_cost_summary.csv`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 0);
     }
 
     function collectProjectSchedulingInput(projectKey) {
@@ -2402,6 +2695,10 @@
 
     function renderSchedulingResult(result) {
       clearSchedulingResults();
+      currentProjectSchedule = result.ok ? result : null;
+      document.getElementById("downloadProjectSchedule").disabled = !result.ok;
+      renderDailySchedule();
+      renderEmployeeGroupedSchedule();
       schedulingResults.hidden = false;
       const heading = document.createElement("h3");
       schedulingResults.appendChild(heading);
@@ -2436,7 +2733,7 @@
       table.className = "schedule-table";
       const header = document.createElement("thead");
       const headerRow = document.createElement("tr");
-      ["Task", "Scheduled dates", "Labor scheduled", "Employee-day assignments"].forEach((label) => {
+      ["Task", "Status", "Progress", "Scheduled dates", "Labor scheduled", "Employee-day assignments"].forEach((label) => {
         const cell = document.createElement("th");
         cell.scope = "col";
         cell.textContent = label;
@@ -2447,11 +2744,20 @@
 
       const body = document.createElement("tbody");
       result.taskSchedules.forEach((schedule) => {
+        const taskCard = taskCardForProject(schedule.name);
         const row = document.createElement("tr");
         const taskCell = document.createElement("th");
         taskCell.scope = "row";
         taskCell.textContent = schedule.name;
         row.appendChild(taskCell);
+
+        const status = document.createElement("td");
+        status.textContent = taskCard?.dataset.taskStatus || "Status unavailable";
+        row.appendChild(status);
+
+        const progress = document.createElement("td");
+        progress.textContent = taskCard ? `${taskProgress(taskCard)}%` : "Not available";
+        row.appendChild(progress);
 
         const dates = document.createElement("td");
         dates.textContent = schedule.startDate && schedule.endDate
@@ -2677,17 +2983,54 @@
         if (!label || !bar) return;
 
         const taskName = row.dataset.taskName || label.textContent.split(" · ")[0].trim();
-        const taskCard = taskCards.find((card) => card.dataset.taskName === taskName);
+        const projectClass = Array.from(row.classList)
+          .find((className) => ["project-riverside", "project-warehouse", "project-clinic"].includes(className));
+        const taskCard = taskCards.find((card) =>
+          card.dataset.taskName === taskName && (!projectClass || card.classList.contains(projectClass))
+        );
         const progress = taskCard ? taskProgress(taskCard) : Math.min(100, Math.max(0, Number(row.dataset.taskProgress) || 0));
         if (!bar.dataset.taskDates) bar.dataset.taskDates = bar.textContent.trim();
         const dateRange = taskCard
           ? `${formatDate(taskCard.dataset.taskStart)} – ${formatDate(taskCard.dataset.taskEnd)}`
           : bar.dataset.taskDates;
+        const status = taskCard?.dataset.taskStatus || "Status unavailable";
+        const assignees = taskCard?.dataset.taskAssignees || "Unassigned";
+        const fullDescription = `${taskName} · ${status} · ${assignees} · ${dateRange} · ${progress}% complete`;
 
+        row.dataset.taskName = taskName;
+        row.dataset.taskStatus = status;
+        row.dataset.taskAssignees = assignees;
+        row.dataset.taskStart = taskCard?.dataset.taskStart || "";
+        row.dataset.taskEnd = taskCard?.dataset.taskEnd || "";
+        row.dataset.taskProgress = String(progress);
+        row.setAttribute("aria-label", fullDescription);
+        label.textContent = `${taskName} · ${assignees} · ${status}`;
+        label.title = fullDescription;
         bar.style.setProperty("--task-progress", `${progress}%`);
         bar.textContent = `${progress}%`;
-        bar.title = `${taskName}: ${progress}% complete · ${dateRange}`;
-        bar.setAttribute("aria-label", `${taskName}, ${progress}% complete`);
+        bar.title = fullDescription;
+        bar.setAttribute("aria-label", fullDescription);
+        if (taskCard) {
+          const chart = row.closest(".gantt");
+          const axisStart = parseTaskDate(chart?.dataset.ganttStart || "");
+          const taskStart = parseTaskDate(taskCard.dataset.taskStart || "");
+          const taskEnd = parseTaskDate(taskCard.dataset.taskEnd || "");
+          const weekCount = chart?.querySelectorAll(".gantt-weeks span").length || 0;
+          if (axisStart && taskStart && taskEnd && weekCount) {
+            const axisStartDay = axisStart.getTime() / 86400000;
+            const taskStartDay = taskStart.getTime() / 86400000;
+            const taskEndDay = taskEnd.getTime() / 86400000;
+            const axisEndDay = axisStartDay + weekCount * 7;
+            if (taskEndDay < axisStartDay || taskStartDay >= axisEndDay) {
+              bar.style.display = "none";
+            } else {
+              const firstColumn = Math.max(1, Math.floor((taskStartDay - axisStartDay) / 7) + 1);
+              const lastColumn = Math.min(weekCount + 1, Math.floor((taskEndDay - axisStartDay) / 7) + 2);
+              bar.style.display = "";
+              bar.style.gridColumn = `${firstColumn} / ${Math.max(firstColumn + 1, lastColumn)}`;
+            }
+          }
+        }
       });
     }
 
@@ -2739,7 +3082,21 @@
             if (card.dataset[field] !== dateKey) return;
             const event = document.createElement("span");
             event.className = `calendar-event${project ? ` project-${project}` : ""}`;
-            event.textContent = `${card.dataset.taskName} · ${marker}`;
+            const taskName = card.dataset.taskName || "Untitled task";
+            const status = card.dataset.taskStatus || "Status unavailable";
+            const assignees = card.dataset.taskAssignees || "Unassigned";
+            const progress = taskProgress(card);
+            const startDate = card.dataset.taskStart || "";
+            const endDate = card.dataset.taskEnd || "";
+            const description = `${taskName} · ${status} · ${assignees} · ${formatDate(startDate)}–${formatDate(endDate)} · ${progress}% complete`;
+            event.textContent = `${taskName} · ${marker} · ${status} · ${assignees} · ${progress}%`;
+            event.title = description;
+            event.setAttribute("aria-label", description);
+            event.dataset.taskStatus = status;
+            event.dataset.taskAssignees = assignees;
+            event.dataset.taskStart = startDate;
+            event.dataset.taskEnd = endDate;
+            event.dataset.taskProgress = String(progress);
             cell.appendChild(event);
           });
         });
@@ -2820,7 +3177,14 @@
         row.className = `summary-gantt-row${project ? ` project-${project}` : ""}`;
         const label = document.createElement("span");
         label.className = "summary-gantt-label";
-        label.textContent = card.dataset.taskName;
+        const status = card.dataset.taskStatus || "Status unavailable";
+        const assignees = card.dataset.taskAssignees || "Unassigned";
+        const progress = taskProgress(card);
+        const dateRange = `${formatDate(card.dataset.taskStart)} – ${formatDate(card.dataset.taskEnd)}`;
+        const description = `${card.dataset.taskName} · ${status} · ${assignees} · ${dateRange} · ${progress}% complete`;
+        row.setAttribute("aria-label", description);
+        label.textContent = `${card.dataset.taskName} · ${status} · ${assignees}`;
+        label.title = description;
         const track = document.createElement("div");
         track.className = "summary-gantt-track";
         track.style.gridTemplateColumns = `repeat(${buckets.length}, minmax(0, 1fr))`;
@@ -2835,11 +3199,10 @@
         const firstBucket = matchingBuckets[0];
         const lastBucket = matchingBuckets[matchingBuckets.length - 1];
         bar.style.gridColumn = `${firstBucket + 1} / ${lastBucket + 2}`;
-        const progress = taskProgress(card);
         bar.style.setProperty("--task-progress", `${progress}%`);
         bar.textContent = `${progress}%`;
-        bar.title = `${card.dataset.taskName}: ${progress}% complete · ${formatDate(card.dataset.taskStart)} – ${formatDate(card.dataset.taskEnd)}`;
-        bar.setAttribute("aria-label", `${card.dataset.taskName}, ${progress}% complete`);
+        bar.title = description;
+        bar.setAttribute("aria-label", description);
         track.appendChild(bar);
         row.append(label, track);
         chart.appendChild(row);
@@ -3031,7 +3394,9 @@
             : "Project";
           const meta = document.createElement("span");
           meta.className = "employee-gantt-task-meta";
-          meta.textContent = `${projectName} · ${formatDate(taskDateKey(assignment.start))} – ${formatDate(taskDateKey(assignment.end))}`;
+          const taskStatus = assignment.card.dataset.taskStatus || "Status unavailable";
+          const taskProgressValue = taskProgress(assignment.card);
+          meta.textContent = `${projectName} · ${taskStatus} · ${formatDate(taskDateKey(assignment.start))} – ${formatDate(taskDateKey(assignment.end))} · ${taskProgressValue}% complete`;
           label.append(taskName, meta);
           if (overlappingAssignments.has(assignment)) {
             const badge = document.createElement("span");
@@ -3056,8 +3421,9 @@
           bar.style.width = `${(endDayExclusive - startDay) / totalDays * 100}%`;
           bar.style.setProperty("--task-progress", `${taskProgress(assignment.card)}%`);
           bar.setAttribute("role", "img");
-          bar.setAttribute("aria-label", `${assignment.card.dataset.taskName}, ${formatDate(taskDateKey(assignment.start))} through ${formatDate(taskDateKey(assignment.end))}${overlappingAssignments.has(assignment) ? ", overlaps another task" : ""}`);
-          bar.title = `${assignment.card.dataset.taskName}: ${formatDate(taskDateKey(assignment.start))} – ${formatDate(taskDateKey(assignment.end))}`;
+          const description = `${assignment.card.dataset.taskName}, ${taskStatus}, assigned to ${assignment.employeeName}, ${formatDate(taskDateKey(assignment.start))} through ${formatDate(taskDateKey(assignment.end))}, ${taskProgressValue}% complete${overlappingAssignments.has(assignment) ? ", overlaps another task" : ""}`;
+          bar.setAttribute("aria-label", description);
+          bar.title = description;
           track.appendChild(bar);
           row.append(label, track);
           employeeSection.appendChild(row);
@@ -3387,7 +3753,10 @@
         row.children[5].textContent = assignees.join(", ") || "Unassigned";
       });
       document.querySelectorAll(".gantt-row").forEach((row) => {
-        if (row.querySelector(".gantt-task-name")?.textContent.split(" · ")[0].trim() !== oldName) return;
+        const rowProjectClass = Array.from(row.classList)
+          .find((className) => ["project-riverside", "project-warehouse", "project-clinic"].includes(className));
+        if (row.querySelector(".gantt-task-name")?.textContent.split(" · ")[0].trim() !== oldName
+          || (rowProjectClass && !card.classList.contains(rowProjectClass))) return;
         row.dataset.taskName = name;
         row.querySelector(".gantt-task-name").textContent = `${name} · ${assignees.join(", ") || "Unassigned"}`;
       });
@@ -3545,6 +3914,9 @@
       const result = SchedulingEngine.scheduleProject(collectProjectSchedulingInput(selectedProject));
       renderSchedulingResult(result);
     });
+    document.getElementById("dailyScheduleDate").addEventListener("change", renderDailySchedule);
+    document.getElementById("downloadProjectSchedule").addEventListener("click", downloadScheduleCsv);
+    document.getElementById("printProjectGantt").addEventListener("click", () => window.print());
 
     document.addEventListener("input", (event) => {
       if (event.target.closest("#projectEditForm, .task-edit-form, .employee-edit-form")) {
@@ -3578,6 +3950,8 @@
       updateProjectGanttProgress();
       renderSummaryGantt();
       renderEmployeeTaskViews();
+      renderMonthCalendar("summary");
+      renderMonthCalendar("project", selectedProject);
       renderCostViews(selectedProject);
     });
     document.getElementById("employeeSort").addEventListener("change", () => {
