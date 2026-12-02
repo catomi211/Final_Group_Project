@@ -235,3 +235,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Explain what the Project snapshot button on the Summary page does.
 - **Changed:** Checked the button markup and click handler; no application code changed.
 - **Worked:** Yes. Confirmed it only displays a mockup toast saying that no calculations are run.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Remove the Project snapshot button because it does not do anything.
+- **Changed:** Removed the placeholder button from the All-project snapshot header; kept the interactive project cards.
+- **Worked:** Yes. Confirmed the button is absent, the project cards remain, and the nine spec validation cases pass.
