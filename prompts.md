@@ -205,3 +205,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Pull updates from GitHub.
 - **Changed:** Fast-forwarded `main` from `c5b9370` to `42122b2`, bringing in the scheduling and cost engines, application UI, spec updates, and teammates' prompt-log entries; recorded this request.
 - **Worked:** The pull succeeded. Validation cases 1–5 and 7–9 passed against the engines and browser UI. Case 6 remains incomplete: the Summary lacks the required recent/upcoming task lists and status, completion, and priority graphs. `git diff --check` passed.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Refresh from repo.
+- **Changed:** Fast-forwarded `main` from `9cec030` to `e2fdf89`, including persistent project schedule CSV/PDF downloads; recorded this request.
+- **Worked:** The pull succeeded. Validation cases 1-5 and 7-9 passed, including CSV/PDF exports and progress/overlap views. Case 6 remains incomplete because the Summary lacks the required recent/upcoming task lists and status, completion, and priority graphs. `git diff --check` passed.
