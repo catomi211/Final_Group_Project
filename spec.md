@@ -24,8 +24,8 @@ and the control used to enter it (number box, slider, dropdown, button).
 - When several tasks are ready on the same day, schedule higher-priority tasks first, then earlier deadlines, then original task order.
 - Calculate each task's labor hours as the sum of hours assigned to that task across employees and workdays. Do not count the same employee hours more than once.
 - Schedule ready tasks on the earliest available workdays and report the resulting projected finish date; this deterministic list-scheduling heuristic does not guarantee a globally optimal finish date.
-- Calculate labor cost as the sum of each employee's hours assigned to tasks multiplied by that employee's hourly rate.
-- Calculate total project cost as labor cost plus entered delivery costs. Compare this total with the predetermined budget, but do not create or change the budget.
+- Calculate labor cost as the sum of each employee's scheduled hours assigned to tasks multiplied by that employee's hourly rate. Display monetary values in US dollars rounded to the nearest cent. If a scheduled employee has a missing or invalid hourly rate, explain why cost is unavailable without hiding a valid schedule.
+- Calculate total project cost as labor cost plus entered delivery costs. Compare this total with the predetermined budget, but do not create or change the budget. Display entered phase cost estimates separately and do not include them in the project total.
 - Show assigned employee hours, task and project dates, labor cost, delivery cost, and total project cost. Label displayed numbers with their units.
 
 ## Outputs
@@ -59,8 +59,7 @@ The following decisions and unresolved questions document the design review:
 
 - **Task dates and progress — Stage 2 decisions:** A task's start date is its earliest allowed start; its end date is a hard, inclusive deadline. Only remaining work is scheduled, calculated from labor hours and percent complete. Project dates bound the schedule.
 
-- **Cost model:** Add delivery costs to the inputs. Clarify whether budget comparisons use scheduled or actual labor hours, how phase estimates relate to the calculated total, and the currency and rounding rules.
-- Just used scheduled hours for budget, ignore other suggestions
+- **Cost model — Stage 3 decisions:** Calculate labor cost from scheduled employee hours multiplied by each assigned employee's hourly wage; add delivery costs to produce total project cost. Compare that total with the user-entered predetermined budget. Display monetary values in US dollars rounded to the nearest cent. Show entered phase cost estimates separately; do not include them in total project cost. A missing or invalid hourly wage for an employee with scheduled hours prevents cost calculation, but does not hide a valid schedule. A wage of US$0 per hour is valid.
 
 - **Reproducible validation cases:** Some cases lack exact dates, availability, or other scheduling inputs. Give every case all inputs needed to reproduce its schedule and expected outputs.
 - Once inputs are established we will create validation cases
@@ -68,8 +67,7 @@ The following decisions and unresolved questions document the design review:
 - **Dashboard definitions:** Define what makes a task important, how completion graphs are calculated, and the timezone and inclusive boundaries for recent and upcoming date windows.
 - ignore suggestion
 
-- **Invalid and boundary inputs:** Specify behavior for zero or negative hours, missing hourly rates, invalid date ranges, weekend or holiday start dates, conflicting availability, tasks with no qualified employees, and costs at or over budget.
-- do not allow negative hours, add conflicting availability and tasks with no qualified employees
+- **Invalid and boundary inputs:** Do not allow negative hours or costs. Explain missing or invalid hourly wages when project cost cannot be calculated, while keeping a valid schedule visible. Report invalid date ranges, conflicting availability, and tasks with no qualified employees. Show costs at, under, or over the predetermined budget without changing it.
 
 - **Team handoffs:** Define the deliverables, dependencies, and acceptance owner for each stage, including final integration and review.
 - ignore this

@@ -376,6 +376,76 @@
       outline-offset: 2px;
     }
 
+    .cost-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 12px;
+    }
+
+    .cost-summary-card {
+      min-width: 0;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--project-color, var(--blue));
+      border-radius: 10px;
+      background: var(--surface);
+    }
+
+    .cost-summary-card h4 {
+      margin: 0 0 12px;
+      color: var(--ink);
+    }
+
+    .cost-metric-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 8px;
+    }
+
+    .cost-metric {
+      min-width: 0;
+      padding: 9px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--canvas);
+    }
+
+    .cost-metric span {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .cost-metric strong {
+      overflow-wrap: anywhere;
+    }
+
+    .cost-budget-status {
+      font-weight: 700;
+    }
+
+    .cost-budget-status.under { color: var(--green); }
+    .cost-budget-status.over { color: var(--danger); }
+
+    .cost-estimates {
+      margin: 12px 0 0;
+      padding-left: 20px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .cost-unavailable {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--warning);
+      border-radius: 8px;
+      background: var(--canvas);
+    }
+
+    .cost-unavailable p { margin: 0; }
+    .cost-unavailable ul { margin-bottom: 0; }
+
     .project-summary-card h3 {
       margin: 0 0 8px;
       font-size: 14px;
@@ -1475,17 +1545,27 @@
                   <div class="project-summary-grid">
                     <button class="project-summary-card project-riverside" type="button" data-project-summary="Riverside" aria-label="Open Riverside Office project details">
                       <h3 class="project-color">Riverside Office</h3>
-                      <p>Budget: US$350,000</p><p>Dec 7, 2026 – Jan 29, 2027</p><p>2 of 6 tasks done</p>
+                      <p>Budget: US$350,000.00</p><p>Dec 7, 2026 – Jan 29, 2027</p><p>2 of 6 tasks done</p>
                     </button>
                     <button class="project-summary-card project-warehouse" type="button" data-project-summary="Warehouse" aria-label="Open Warehouse Renovation project details">
                       <h3 class="project-color">Warehouse Renovation</h3>
-                      <p>Budget: US$185,000</p><p>Dec 14, 2026 – Mar 5, 2027</p><p>1 of 5 tasks done</p>
+                      <p>Budget: US$185,000.00</p><p>Dec 14, 2026 – Mar 5, 2027</p><p>1 of 5 tasks done</p>
                     </button>
                     <button class="project-summary-card project-clinic" type="button" data-project-summary="Clinic" aria-label="Open Northside Clinic project details">
                       <h3 class="project-color">Northside Clinic</h3>
-                      <p>Budget: US$520,000</p><p>Jan 4, 2027 – Jun 18, 2027</p><p>3 of 8 tasks done</p>
+                      <p>Budget: US$520,000.00</p><p>Jan 4, 2027 – Jun 18, 2027</p><p>3 of 8 tasks done</p>
                     </button>
                   </div>
+                </div>
+              </div>
+
+              <div class="card span-12">
+                <div class="card-header">
+                  <h3>Cost summary and budget</h3>
+                </div>
+                <div class="card-body">
+                  <p class="help">Projected labor cost uses scheduled hours and employee hourly wages. Phase estimates are displayed separately and are not included in project cost.</p>
+                  <div id="summaryCostResults" class="cost-summary-grid" aria-live="polite"></div>
                 </div>
               </div>
 
@@ -1618,6 +1698,9 @@
                       </div>
                       <div class="display-value project-display-description"><span>Description</span><strong id="projectDisplayDescription">Three-story office renovation including site work, foundation, electrical, interior finishes, and delivery.</strong></div>
                     </div>
+                    <h3 style="margin:22px 0 8px">Cost summary and budget</h3>
+                    <div id="projectCostResults" aria-live="polite"></div>
+                    <p class="help">Entered phase estimates remain separate from the calculated project total.</p>
                     <h3 style="margin:22px 0 8px">Project phases</h3>
                     <div class="phase-display-list" id="phaseDisplayList">
                       <div class="phase-display-row"><strong>Planning and site work</strong><span>5 workdays</span><span>Dec 7, 2026</span><span>US$45,000 estimate</span></div>
@@ -1629,8 +1712,8 @@
                     <form id="projectEditForm">
                       <div class="form-grid">
                         <div class="field"><label for="projectName">Project name</label><input id="projectName" value="Riverside Office Build" placeholder="Enter project name"></div>
-                        <div class="field"><label for="projectBudget">Predetermined budget <span class="unit-label">(US$)</span></label><input id="projectBudget" type="number" min="0" step="100" value="350000"></div>
-                        <div class="field"><label for="deliveryCost">Delivery cost <span class="unit-label">(US$)</span></label><input id="deliveryCost" type="number" min="0" step="100" value="5000"></div>
+                        <div class="field"><label for="projectBudget">Predetermined budget <span class="unit-label">(US$)</span></label><input id="projectBudget" type="number" min="0" step="0.01" value="350000"></div>
+                        <div class="field"><label for="deliveryCost">Delivery cost <span class="unit-label">(US$)</span></label><input id="deliveryCost" type="number" min="0" step="0.01" value="5000"></div>
                         <div class="project-dates-description">
                           <div class="project-date-fields">
                             <div class="field"><label for="projectStart">Start date</label><input id="projectStart" type="date" value="2026-12-07"></div>
@@ -1649,21 +1732,21 @@
                             <div><label>Phase name</label><input value="Planning and site work" placeholder="Phase name"></div>
                             <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="5"></div>
                             <div><label>Start date</label><input type="date" value="2026-12-07"></div>
-                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="45000"></div>
+                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="0.01" value="45000"></div>
                             <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
                           </div>
                           <div class="phase-row">
                             <div><label>Phase name</label><input value="Construction" placeholder="Phase name"></div>
                             <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="30"></div>
                             <div><label>Start date</label><input type="date" value="2026-12-14"></div>
-                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="240000"></div>
+                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="0.01" value="240000"></div>
                             <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
                           </div>
                           <div class="phase-row">
                             <div><label>Phase name</label><input value="Finishes and handoff" placeholder="Phase name"></div>
                             <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="12"></div>
                             <div><label>Start date</label><input type="date" value="2027-01-11"></div>
-                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="65000"></div>
+                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="0.01" value="65000"></div>
                             <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
                           </div>
                         </div>
@@ -1857,7 +1940,7 @@
                   <header><div><h3>Maya Chen</h3><span class="status">Intermediate experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
                   <div class="employee-display">
                     <div class="display-grid">
-                      <div class="display-value"><span>Hourly wage</span><strong>US$32/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>32 / 32 hours this week</strong></div>
+                      <div class="display-value"><span>Hourly wage</span><strong>US$32.00/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>32 / 32 hours this week</strong></div>
                     </div>
                     <p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Project coordination</span><span class="capability-tag">Surveying</span><span class="capability-tag">Reporting</span></div>
                     <p>Daily availability: Monday–Friday, 8 hours/day</p>
@@ -1878,17 +1961,17 @@
                 </article>
                 <article class="employee-card" data-employee-name="Leo Martinez">
                   <header><div><h3>Leo Martinez</h3><span class="status">Intermediate experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
-                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$28/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>36 / 36 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Site planning</span><span class="capability-tag">Drafting</span><span class="capability-tag">Coordination</span><span class="capability-tag">Project coordination</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
+                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$28.00/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>36 / 36 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Site planning</span><span class="capability-tag">Drafting</span><span class="capability-tag">Coordination</span><span class="capability-tag">Project coordination</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
                   <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Leo Martinez"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="28"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Site planning"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Drafting"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Project coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
                 </article>
                 <article class="employee-card" data-employee-name="Jordan Lee">
                   <header><div><h3>Jordan Lee</h3><span class="status">Advanced experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
-                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$38/hour</strong></div><div class="display-value"><span>Availability</span><strong>32 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>28 / 28 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Electrical</span><span class="capability-tag">Inspection</span><span class="capability-tag">Safety review</span></div><p>Daily availability: Monday–Thursday, 8 hours/day</p></div>
+                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$38.00/hour</strong></div><div class="display-value"><span>Availability</span><strong>32 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>28 / 28 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Electrical</span><span class="capability-tag">Inspection</span><span class="capability-tag">Safety review</span></div><p>Daily availability: Monday–Thursday, 8 hours/day</p></div>
                   <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Jordan Lee"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="38"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option>Intermediate</option><option selected>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="32"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="28"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="28"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Electrical"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Inspection"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Safety review"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="0"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
                 </article>
                 <article class="employee-card" data-employee-name="Samir Patel">
                   <header><div><h3>Samir Patel</h3><span class="status">Entry experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
-                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$26/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>24 / 24 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Finishes</span><span class="capability-tag">Materials handling</span><span class="capability-tag">Site support</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
+                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$26.00/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>24 / 24 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Finishes</span><span class="capability-tag">Materials handling</span><span class="capability-tag">Site support</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
                   <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Samir Patel"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="26"></div><div class="field"><label>Experience level</label><select name="experience"><option selected>Entry</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Finishes"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Materials handling"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Site support"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
                 </article>
               </div>
@@ -1925,6 +2008,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="scheduling-engine.js"></script>
+  <script src="cost-engine.js"></script>
   <script>
     const mainViews = document.querySelectorAll(".view");
     const navButtons = document.querySelectorAll(".nav-button");
@@ -2038,7 +2122,7 @@
           phaseInputField("Phase name", phase[0], "text"),
           phaseInputField("Duration (workdays)", phase[1], "number", { min: "0", step: "1" }),
           phaseInputField("Start date", phase[2], "date"),
-          phaseInputField("Estimated cost (US$)", phase[3], "number", { min: "0", step: "100" })
+          phaseInputField("Estimated cost (US$)", phase[3], "number", { min: "0", step: "0.01" })
         );
         const remove = document.createElement("button");
         remove.className = "remove-row";
@@ -2056,6 +2140,7 @@
       renderPastDueTasks();
       updateProjectGanttProgress();
       renderMonthCalendar("project", key);
+      renderCostViews(key);
     }
 
     navButtons.forEach((button) => {
@@ -2109,6 +2194,7 @@
         });
         return {
           name: form.elements.namedItem("name").value.trim(),
+          hourlyWage: form.elements.namedItem("wage").value,
           weeklyAvailableHours: form.elements.namedItem("available").value,
           dailyAvailabilityHours,
           capabilities: Array.from(form.querySelectorAll(".capability-editor input"))
@@ -2139,6 +2225,111 @@
         employees,
         tasks
       };
+    }
+
+    function calculateProjectCosts(projectKey) {
+      const project = projectInfo[projectKey];
+      const schedulingInput = collectProjectSchedulingInput(projectKey);
+      const schedule = SchedulingEngine.scheduleProject(schedulingInput);
+      return CostEngine.calculateProjectCosts(
+        schedule,
+        schedulingInput.employees,
+        project.delivery,
+        project.budget
+      );
+    }
+
+    function appendCostMetric(container, label, value, statusClass = "") {
+      const metric = document.createElement("div");
+      metric.className = "cost-metric";
+      const metricLabel = document.createElement("span");
+      metricLabel.textContent = label;
+      const metricValue = document.createElement("strong");
+      if (statusClass) metricValue.className = `cost-budget-status ${statusClass}`;
+      metricValue.textContent = value;
+      metric.append(metricLabel, metricValue);
+      container.appendChild(metric);
+    }
+
+    function renderCostCard(container, projectKey, result, includePhaseEstimates) {
+      const project = projectInfo[projectKey];
+      const card = document.createElement("article");
+      card.className = `cost-summary-card project-${projectKey.toLowerCase()}`;
+      const title = document.createElement("h4");
+      title.textContent = project.name;
+      card.appendChild(title);
+
+      if (!result.ok) {
+        const unavailable = document.createElement("div");
+        unavailable.className = "cost-unavailable";
+        unavailable.setAttribute("role", "status");
+        const message = document.createElement("p");
+        message.textContent = "Cost cannot be calculated from the current schedule and inputs.";
+        unavailable.appendChild(message);
+        const errors = document.createElement("ul");
+        result.errors.forEach((error) => {
+          const item = document.createElement("li");
+          item.textContent = error;
+          errors.appendChild(item);
+        });
+        unavailable.appendChild(errors);
+        card.appendChild(unavailable);
+      } else {
+        const metrics = document.createElement("div");
+        metrics.className = "cost-metric-list";
+        appendCostMetric(metrics, "Scheduled labor cost", formatMoney(result.laborCost));
+        appendCostMetric(metrics, "Delivery cost", formatMoney(result.deliveryCost));
+        appendCostMetric(metrics, "Total project cost", formatMoney(result.totalProjectCost));
+        appendCostMetric(metrics, "Predetermined budget", formatMoney(result.budget));
+        const difference = Math.abs(result.budgetVariance);
+        const comparison = result.budgetStatus === "under"
+          ? `${formatMoney(difference)} under budget`
+          : result.budgetStatus === "over"
+            ? `${formatMoney(difference)} over budget`
+            : "At budget";
+        appendCostMetric(metrics, "Budget comparison", comparison, result.budgetStatus);
+        card.appendChild(metrics);
+      }
+
+      if (includePhaseEstimates) {
+        const estimatesHeading = document.createElement("p");
+        estimatesHeading.className = "help";
+        estimatesHeading.textContent = "Entered phase cost estimates (not included in project cost):";
+        const estimates = document.createElement("ul");
+        estimates.className = "cost-estimates";
+        project.phases.forEach((phase) => {
+          const item = document.createElement("li");
+          item.textContent = `${phase[0]}: ${formatMoney(phase[3])}`;
+          estimates.appendChild(item);
+        });
+        card.append(estimatesHeading, estimates);
+      }
+      container.appendChild(card);
+    }
+
+    function renderCostViews(activeProjectKey = selectedProject) {
+      const results = new Map();
+      Object.keys(projectInfo).forEach((projectKey) => {
+        results.set(projectKey, calculateProjectCosts(projectKey));
+        const project = projectInfo[projectKey];
+        const summaryCard = document.querySelector(`[data-project-summary="${projectKey}"]`);
+        if (summaryCard) {
+          summaryCard.querySelector("h3").textContent = project.name;
+          const summaryLines = summaryCard.querySelectorAll("p");
+          summaryLines[0].textContent = `Budget: ${formatMoney(project.budget)}`;
+          summaryLines[1].textContent = `${formatDate(project.start)} – ${formatDate(project.end)}`;
+        }
+      });
+
+      const summaryContainer = document.getElementById("summaryCostResults");
+      summaryContainer.replaceChildren();
+      Object.keys(projectInfo).forEach((projectKey) => {
+        renderCostCard(summaryContainer, projectKey, results.get(projectKey), true);
+      });
+
+      const projectContainer = document.getElementById("projectCostResults");
+      projectContainer.replaceChildren();
+      renderCostCard(projectContainer, activeProjectKey, results.get(activeProjectKey), false);
     }
 
     function renderSchedulingResult(result) {
@@ -2967,9 +3158,10 @@
     }
 
     function formatMoney(value) {
+      if (value === "" || value === null || value === undefined) return "Not set";
       const amount = Number(value);
       return Number.isFinite(amount)
-        ? `US$${new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(amount)}`
+        ? `US$${new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount)}`
         : "Not set";
     }
 
@@ -3142,6 +3334,7 @@
       renderMonthCalendar("project", selectedProject);
       card.dataset.originalName = name;
       clearSchedulingResults();
+      renderCostViews(selectedProject);
     }
 
     function updateEmployeeDisplay(card, form) {
@@ -3189,7 +3382,7 @@
       card.querySelector("h3").textContent = name;
       card.querySelector("header .status").textContent = `${experience} experience`;
       const values = card.querySelectorAll(".employee-display .display-value strong");
-      values[0].textContent = `${formatMoney(wage)}/hour`;
+      values[0].textContent = wage === "" ? "Not set" : `${formatMoney(wage)}/hour`;
       values[1].textContent = `${available || 0} hours/week`;
       values[2].textContent = `${scheduled || 0} / ${actual || 0} hours this week`;
       const tags = card.querySelector(".capability-tags");
@@ -3203,6 +3396,7 @@
       renderTeamWorkload();
       renderEmployeeTaskViews();
       clearSchedulingResults();
+      renderCostViews(selectedProject);
       showToast(`${name} details updated in this mockup`);
     }
 
@@ -3314,6 +3508,7 @@
       updateProjectGanttProgress();
       renderSummaryGantt();
       renderEmployeeTaskViews();
+      renderCostViews(selectedProject);
     });
     document.getElementById("employeeSort").addEventListener("change", () => {
       updateEmployeeSortOrderLabels();
@@ -3340,7 +3535,7 @@
         <div><label>Phase name</label><input value="New phase" placeholder="Phase name"></div>
         <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="5"></div>
         <div><label>Start date</label><input type="date" value="2027-01-29"></div>
-        <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="100" value="10000"></div>
+        <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="0.01" value="10000"></div>
         <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>`;
       document.getElementById("phaseRows").appendChild(row);
       showToast("New phase row added");
@@ -3391,7 +3586,7 @@
       form.elements.namedItem("available").value = "40";
       form.elements.namedItem("scheduled").value = "0";
       form.elements.namedItem("actual").value = "0";
-      card.querySelector(".employee-display .display-value strong").textContent = "US$25/hour";
+      card.querySelector(".employee-display .display-value strong").textContent = `${formatMoney(25)}/hour`;
       card.querySelectorAll(".employee-display .display-value strong")[1].textContent = "40 hours/week";
       card.querySelectorAll(".employee-display .display-value strong")[2].textContent = "0 / 0 hours this week";
       card.querySelector("header .status").textContent = "Entry experience";

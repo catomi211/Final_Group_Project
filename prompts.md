@@ -140,3 +140,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Summarize the work that has been done since my last commit.
 - **Changed:** Reviewed the commit history and recorded this request; no application files changed.
 - **Worked:** Yes. Since the previous project commit, only a prompt-log entry was added and pushed; no application behavior changed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Plan and implement Stage 3 cost and budget monitoring, explaining the major changes and platform impact.
+- **Changed:** Added a cost calculation module, cost and budget summaries for projects and the dashboard, cent-level cost inputs and displays, missing-wage handling, separate phase estimates, and the confirmed cost rules in spec.md.
+- **Worked:** Yes. Browser validation passed for the exact cost example (US$280.00 labor, US$330.00 total, US$20.00 under budget), at/over-budget states, zero and missing wages, duplicate hours, negative delivery cost, live wage updates, and keeping valid scheduling available without a wage. `git diff --check` and editor diagnostics passed.
