@@ -250,3 +250,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Build the user guide as the first Stage 6 task.
 - **Changed:** Replaced the placeholder User guide toast with an accessible, responsive dialog covering navigation, project/task editing, input controls and units, scheduling, costs/downloads, employee pay, workload, and prototype limitations.
 - **Worked:** Yes. The guide opens and closes by button or Escape, restores keyboard focus, is scrollable and usable on phones, and all nine spec validation cases passed.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Change the guide title to “User Guide” instead of “Using ManeFrame Engineers.”
+- **Changed:** Updated the user guide dialog heading to “User Guide.”
+- **Worked:** Yes. Confirmed the heading text in the page and reran the spec validation cases.
