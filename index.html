@@ -1533,6 +1533,88 @@
       transform: translateY(0);
     }
 
+    .user-guide-dialog {
+      width: min(760px, calc(100vw - 32px));
+      max-width: calc(100vw - 32px);
+      max-height: min(86vh, 760px);
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+
+    .user-guide-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-guide-dialog::backdrop {
+      background: rgba(18, 30, 48, .58);
+    }
+
+    .user-guide-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .user-guide-header h2 {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .user-guide-kicker {
+      margin: 0 0 4px;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .user-guide-content {
+      min-height: 0;
+      overflow-y: auto;
+      padding: 18px 22px 24px;
+    }
+
+    .user-guide-content section + section {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .user-guide-content h3 {
+      margin: 0 0 6px;
+      font-size: 15px;
+    }
+
+    .user-guide-content p,
+    .user-guide-content ul {
+      margin: 6px 0 0;
+      line-height: 1.5;
+    }
+
+    .user-guide-content ul {
+      padding-left: 22px;
+    }
+
+    .user-guide-content li + li {
+      margin-top: 4px;
+    }
+
+    .user-guide-note {
+      padding: 12px 14px;
+      border-left: 4px solid var(--blue);
+      border-radius: 6px;
+      background: var(--canvas);
+    }
+
     @media (max-width: 900px) {
       .app-shell { grid-template-columns: 1fr; }
       .sidebar {
@@ -1570,8 +1652,15 @@
     }
 
     @media (max-width: 620px) {
-      .topbar-actions { display: none; }
+      .topbar-actions { display: flex; }
+      .topbar-actions .btn:not(#openUserGuide) { display: none; }
       .download-actions { width: 100%; }
+      .user-guide-dialog {
+        width: calc(100vw - 20px);
+        max-width: calc(100vw - 20px);
+        max-height: calc(100vh - 20px);
+      }
+      .user-guide-header, .user-guide-content { padding: 14px; }
       .summary-dashboard-split, .summary-dashboard-charts { grid-template-columns: 1fr; }
       .dashboard-bar-row { grid-template-columns: 74px minmax(0, 1fr) auto; gap: 6px; }
       .summary-insight-item { flex-direction: column; }
@@ -1646,7 +1735,7 @@
           <button class="btn secondary" type="button" id="downloadSchedulePdf">Download schedule PDF</button>
         </div>
         <div class="topbar-actions">
-          <button class="btn secondary" type="button" data-toast="User guide opened">User guide</button>
+          <button class="btn secondary" type="button" id="openUserGuide">User guide</button>
           <button class="btn" type="button" data-toast="New Riverside Office draft added">+ Add project</button>
         </div>
         <p class="download-status" id="downloadStatus" role="status" aria-live="polite" hidden></p>
@@ -2216,6 +2305,73 @@
     </main>
   </div>
 
+  <dialog id="userGuideDialog" class="user-guide-dialog" aria-labelledby="userGuideTitle">
+    <div class="user-guide-header">
+      <div>
+        <p class="user-guide-kicker">User guide</p>
+        <h2 id="userGuideTitle">Using ManeFrame Engineers</h2>
+      </div>
+      <button class="btn secondary" type="button" id="closeUserGuide">Close</button>
+    </div>
+    <div class="user-guide-content">
+      <p class="user-guide-note"><strong>Prototype note:</strong> Edits update this mockup but are not saved to an account or database. Refreshing the page restores the sample data. The <strong>+ Add project</strong> control is a demonstration placeholder.</p>
+
+      <section aria-labelledby="guideSummaryHeading">
+        <h3 id="guideSummaryHeading">Start from Summary</h3>
+        <ul>
+          <li>Use the project cards to open a project's details. The Summary also shows past-due work, recent updates, upcoming due dates, workload, costs, and project-wide views.</li>
+          <li>Select <strong>Edit</strong> in the task table to update a task without leaving Summary. The task progress slider updates the task card, calendars, and Gantt charts immediately.</li>
+          <li>Recent updates cover the previous 7 complete calendar days. Upcoming due dates cover today and the next 6 calendar days. Important tasks are overdue, high priority, or block another unfinished task.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="guideProjectsHeading">
+        <h3 id="guideProjectsHeading">Manage projects and tasks</h3>
+        <ul>
+          <li>Choose <strong>Projects</strong>, then a project. In <strong>Project details</strong>, edit its dates, predetermined budget, delivery cost, description, and phase estimates. Phase estimates are displayed separately and are not included in total project cost.</li>
+          <li>In <strong>Task list</strong>, add or edit tasks. Set each task's earliest start date, hard end-date deadline, required labor hours, progress, priority, required capability, assigned employees, dependencies, and splitting rule.</li>
+          <li>Dependencies must name tasks in the same project. Assign employees who have the required capability and enough daily and weekly availability. Task progress reduces the remaining labor hours to schedule.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="guideInputsHeading">
+        <h3 id="guideInputsHeading">Input controls and units</h3>
+        <ul>
+          <li><strong>Project:</strong> Enter the name and description in text fields; choose start and end dates with date pickers. Enter the predetermined budget, delivery cost, and phase estimates in nonnegative US-dollar number fields. Enter phase duration in a number field for whole workdays.</li>
+          <li><strong>Task:</strong> Enter names, required capabilities, and dependency task names in text fields. Choose dates with date pickers; enter required labor in a nonnegative number field for hours, in half-hour increments. Set progress from 0% to 100% with the task-card slider or the task editor's number field. Choose status, priority, and splitting rule from dropdowns; select assignees with checkboxes. Set maximum split in a number field from 0.5 to 8 hours per employee per task per day. Subtasks have a name text field and an assigned-employee dropdown.</li>
+          <li><strong>Employee:</strong> Enter the name and capabilities in text fields, choose experience from a dropdown, and enter hourly wage in a nonnegative number field for US dollars per hour. Choose the week with a date picker. Weekly availability and actual hours are 0–168 hours per week; each Monday–Friday daily availability is 0–8 hours per day. These hour fields use half-hour increments. Scheduled hours are calculated and read-only.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="guideScheduleHeading">
+        <h3 id="guideScheduleHeading">Create and review a schedule</h3>
+        <ul>
+          <li>Open the project's <strong>Timeline</strong> tab and select <strong>Schedule project</strong>. The schedule uses Monday through Friday, excludes U.S. federal holidays, and limits work to each employee's availability, up to 8 hours per workday.</li>
+          <li>Ready tasks are scheduled by priority, deadline, and task order. Dependent work begins on the next workday after its dependencies finish. This scheduling method is deterministic but does not guarantee a globally optimal finish date.</li>
+          <li>Review any listed schedule conflicts. Check project and task date ranges, task assignments and capabilities, employee availability, and dependency names or cycles. Use the <strong>Daily</strong> and <strong>By employee</strong> tabs to review assignments.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="guideCostsHeading">
+        <h3 id="guideCostsHeading">Understand costs and downloads</h3>
+        <ul>
+          <li>Labor cost is scheduled employee hours multiplied by each employee's hourly wage. Total project cost adds delivery cost; the app compares it with, but never changes, the predetermined budget.</li>
+          <li>Download the selected project's schedule and cost summary as CSV or PDF using the buttons in the page header. Use <strong>Print Gantt</strong> on the Timeline tab to print the chart.</li>
+          <li>If cost is unavailable, review the displayed message and its expandable list of causes. A missing wage can prevent cost calculation without making a valid schedule unavailable.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="guideEmployeesHeading">
+        <h3 id="guideEmployeesHeading">Manage employee workload and pay</h3>
+        <ul>
+          <li>Choose <strong>Employees</strong> to edit an employee's name, experience, hourly wage, capabilities, weekly availability, daily availability, selected week, and actual hours worked.</li>
+          <li>Scheduled weekly hours are calculated from assigned task allocations across projects; they are read-only. Actual pay is actual hours multiplied by hourly wage. Scheduled pay is shown separately as an estimate.</li>
+          <li>The <strong>Workload Gantt</strong> shows assigned task date ranges across projects. Overlap markers compare inclusive planned dates; they do not detect hour-by-hour collisions.</li>
+        </ul>
+      </section>
+    </div>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="scheduling-engine.js"></script>
@@ -2382,6 +2538,15 @@
 
     document.querySelectorAll("[data-toast]").forEach((button) => {
       button.addEventListener("click", () => showToast(button.dataset.toast));
+    });
+
+    const userGuideDialog = document.getElementById("userGuideDialog");
+    document.getElementById("openUserGuide").addEventListener("click", () => userGuideDialog.showModal());
+    document.getElementById("closeUserGuide").addEventListener("click", () => userGuideDialog.close());
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !userGuideDialog.open) return;
+      event.preventDefault();
+      userGuideDialog.close();
     });
 
     function showToast(message) {

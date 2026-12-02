@@ -245,3 +245,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Review Building Stage 6 and recommend an implementation approach.
 - **Changed:** Reviewed the Stage 6 requirements and existing guide, error/conflict, accessibility, responsive, and validation foundations; provided a focused integration and QA plan without changing application code.
 - **Worked:** Yes. Identified the remaining gaps and a validation-first order of work.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Build the user guide as the first Stage 6 task.
+- **Changed:** Replaced the placeholder User guide toast with an accessible, responsive dialog covering navigation, project/task editing, input controls and units, scheduling, costs/downloads, employee pay, workload, and prototype limitations.
+- **Worked:** Yes. The guide opens and closes by button or Escape, restores keyboard focus, is scrollable and usable on phones, and all nine spec validation cases passed.
