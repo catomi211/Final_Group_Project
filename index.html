@@ -650,6 +650,9 @@
       font-size: 12px;
     }
 
+    .team-workload-week { display: block; margin-bottom: 8px; }
+    .team-workload-pay { grid-template-columns: minmax(0, 1fr); margin-top: 10px; }
+
     .workload-swatch {
       width: 9px;
       height: 9px;
@@ -1814,7 +1817,12 @@
               </div>
 
               <div class="card span-12">
-                <div class="card-header"><h3>Team workload</h3></div>
+                <div class="card-header">
+                  <div>
+                    <h3>Team workload</h3>
+                    <p class="help">Scheduled hours and pay estimates use each employee's assigned task allocations for their selected week.</p>
+                  </div>
+                </div>
                 <div class="card-body team-workload-grid" id="teamWorkload"></div>
               </div>
 
@@ -2950,47 +2958,223 @@
       renderCostCard(projectContainer, activeProjectKey, results.get(activeProjectKey), false);
     }
 
-    function renderEmployeeWeeklyPay() {
+    function formatEmployeeHours(hours) {
+      const rounded = Math.round(hours * 100) / 100;
+      return `${rounded} ${rounded === 1 ? "hour" : "hours"}`;
+    }
+
+    function getDashboardEmployeeEntries() {
+      const allocations = [];
+      const failedProjects = [];
+      const employeeKey = (name) => String(name || "").trim().toLocaleLowerCase("en-US");
+
+      Object.keys(projectInfo).forEach((projectKey) => {
+        const input = collectProjectSchedulingInput(projectKey);
+        if (!input.tasks.length) return;
+        const result = SchedulingEngine.scheduleProject(input);
+        if (!result.ok) {
+          failedProjects.push({
+            projectName: projectInfo[projectKey].name,
+            assignedEmployees: new Set(input.tasks
+              .flatMap((task) => task.assignedEmployees)
+              .map(employeeKey)),
+            conflicts: result.conflicts
+          });
+          return;
+        }
+        result.taskSchedules.forEach((task) => {
+          task.allocations.forEach((allocation) => {
+            allocations.push({
+              employeeKey: employeeKey(allocation.employeeName),
+              date: allocation.date,
+              hours: allocation.hours
+            });
+          });
+        });
+      });
+
+      return Array.from(document.querySelectorAll(".employee-card")).map((card) => {
+        const form = card.querySelector(".employee-edit-form");
+        const name = form.elements.namedItem("name").value.trim() || "Unnamed employee";
+        const key = employeeKey(name);
+        const weekStartKey = form.elements.namedItem("week").value;
+        const weekStartDate = parseDashboardDate(weekStartKey);
+        const weekEndKey = weekStartDate ? calendarDateKey(addDays(weekStartDate, 6)) : "";
+        const scheduleErrors = failedProjects
+          .filter((project) => project.assignedEmployees.has(key))
+          .map((project) => `${project.projectName}: ${project.conflicts.join(" ")}`);
+        const weekAllocations = allocations.filter((allocation) =>
+          allocation.employeeKey === key
+          && weekStartDate
+          && allocation.date >= weekStartKey
+          && allocation.date <= weekEndKey
+        );
+        const scheduledHours = weekStartDate && !scheduleErrors.length
+          ? Math.round(weekAllocations.reduce((total, allocation) => total + allocation.hours, 0) * 100) / 100
+          : null;
+        const availableValue = form.elements.namedItem("available").value;
+        const availableHours = availableValue !== ""
+          && Number.isFinite(Number(availableValue))
+          && Number(availableValue) >= 0
+          && Number(availableValue) <= 168
+          ? Number(availableValue)
+          : null;
+        const dailyAvailability = Array.from(form.querySelectorAll(".availability-grid input"))
+          .map((input) => Number(input.value));
+        const dailyTotals = new Map();
+        weekAllocations.forEach((allocation) => {
+          dailyTotals.set(allocation.date, (dailyTotals.get(allocation.date) || 0) + allocation.hours);
+        });
+        const availabilityInputErrors = [];
+        const availabilityWarnings = [];
+        if (availableHours === null) {
+          availabilityInputErrors.push("Enter weekly availability between 0 and 168 hours.");
+        }
+        if (dailyAvailability.some((hours) => !Number.isFinite(hours) || hours < 0 || hours > 8)) {
+          availabilityInputErrors.push("Enter valid daily availability between 0 and 8 hours.");
+        }
+        if (scheduledHours !== null && availableHours !== null && scheduledHours > availableHours) {
+          availabilityWarnings.push(
+            `Scheduled work exceeds weekly availability by ${formatEmployeeHours(scheduledHours - availableHours)}.`
+          );
+        }
+        if (scheduledHours !== null) {
+          dailyTotals.forEach((hours, dateKey) => {
+            const date = parseDashboardDate(dateKey);
+            const weekdayIndex = date ? date.getDay() - 1 : -1;
+            const dailyLimit = weekdayIndex >= 0 && weekdayIndex < dailyAvailability.length
+              ? Math.min(8, dailyAvailability[weekdayIndex])
+              : NaN;
+            if (Number.isFinite(dailyLimit) && hours > dailyLimit) {
+              availabilityWarnings.push(
+                `${formatDate(dateKey)} exceeds daily availability by ${formatEmployeeHours(hours - dailyLimit)}.`
+              );
+            }
+          });
+        }
+        const scheduledField = form.elements.namedItem("scheduled");
+        if (scheduledField) {
+          scheduledField.readOnly = true;
+          scheduledField.setAttribute("aria-label", `Calculated scheduled hours for ${name}`);
+          scheduledField.value = scheduledHours === null ? "" : String(scheduledHours);
+          const label = scheduledField.closest(".field")?.querySelector("label");
+          if (label) label.textContent = "Scheduled (calculated hours/week)";
+        }
+        card.dataset.scheduledHours = scheduledHours === null ? "" : String(scheduledHours);
+        return {
+          card,
+          name,
+          wage: form.elements.namedItem("wage").value,
+          actualHours: form.elements.namedItem("actual").value,
+          availableHours,
+          weekStartKey,
+          weekStartDate,
+          scheduledHours,
+          scheduleErrors,
+          weekErrors: weekStartDate ? [] : ["Enter a valid week starting date."],
+          availabilityInputErrors,
+          availabilityWarnings
+        };
+      });
+    }
+
+    function renderEmployeeProfileWorkload(entries) {
+      entries.forEach((entry) => {
+        const values = entry.card.querySelectorAll(".employee-display .display-value strong");
+        const actualHours = Number(entry.actualHours);
+        values[1].textContent = entry.availableHours === null
+          ? "Unavailable"
+          : `${formatEmployeeHours(entry.availableHours)}/week`;
+        values[2].textContent =
+          `${entry.scheduledHours === null ? "Unavailable" : formatEmployeeHours(entry.scheduledHours)} scheduled / ` +
+          `${entry.actualHours !== "" && Number.isFinite(actualHours) && actualHours >= 0
+            ? formatEmployeeHours(actualHours)
+            : "Unavailable"} actual this week`;
+      });
+    }
+
+    function calculateEmployeeWeeklyPay(entry) {
+      return {
+        actual: CostEngine.calculateWeeklyPay(entry.wage, entry.actualHours, 0),
+        scheduled: entry.scheduledHours === null
+          ? null
+          : CostEngine.calculateWeeklyPay(entry.wage, 0, entry.scheduledHours)
+      };
+    }
+
+    function renderEmployeeWeeklyPay(entries = getDashboardEmployeeEntries()) {
       const container = document.getElementById("employeeWeeklyPayResults");
       container.replaceChildren();
-      document.querySelectorAll(".employee-card").forEach((employeeCard) => {
-        const form = employeeCard.querySelector(".employee-edit-form");
-        const name = form.elements.namedItem("name").value.trim() || "Unnamed employee";
-        const weekStart = form.elements.namedItem("week").value;
-        const result = CostEngine.calculateWeeklyPay(
-          form.elements.namedItem("wage").value,
-          form.elements.namedItem("actual").value,
-          form.elements.namedItem("scheduled").value
-        );
+      entries.forEach((entry) => {
+        const pay = calculateEmployeeWeeklyPay(entry);
+        const hasValidPay = pay.actual.ok || Boolean(pay.scheduled && pay.scheduled.ok);
         const card = document.createElement("article");
         card.className = "cost-summary-card employee-weekly-pay-card";
         const title = document.createElement("h3");
-        title.textContent = name;
+        title.textContent = entry.name;
         card.appendChild(title);
         const weekLabel = document.createElement("p");
         weekLabel.className = "help";
-        weekLabel.textContent = `Week starting: ${weekStart ? formatDate(weekStart) : "Not set"}`;
+        weekLabel.textContent = `Week starting: ${entry.weekStartDate ? formatDate(entry.weekStartKey) : "Not set or invalid"}`;
         card.appendChild(weekLabel);
 
-        const errors = result.ok ? [] : result.errors.slice();
-        if (!weekStart) errors.unshift("Enter a week starting date.");
-        if (!result.ok || errors.length) {
+        const metrics = document.createElement("div");
+        metrics.className = "cost-metric-list";
+        appendCostMetric(
+          metrics,
+          "Hourly wage",
+          hasValidPay ? `${formatMoney(pay.actual.ok ? pay.actual.hourlyWage : pay.scheduled.hourlyWage)}/hour` : "Unavailable"
+        );
+        appendCostMetric(
+          metrics,
+          "Actual hours worked",
+          pay.actual.ok ? formatEmployeeHours(pay.actual.actualHours) : "Unavailable"
+        );
+        appendCostMetric(
+          metrics,
+          "Employee weekly pay",
+          pay.actual.ok && entry.weekStartDate ? formatMoney(pay.actual.actualPay) : "Unavailable"
+        );
+        appendCostMetric(
+          metrics,
+          "Scheduled hours",
+          entry.scheduledHours === null ? "Unavailable" : formatEmployeeHours(entry.scheduledHours)
+        );
+        appendCostMetric(
+          metrics,
+          "Scheduled pay estimate",
+          pay.scheduled && pay.scheduled.ok && entry.weekStartDate
+            ? formatMoney(pay.scheduled.scheduledPayEstimate)
+            : "Unavailable"
+        );
+        card.appendChild(metrics);
+
+        const errors = [
+          ...entry.weekErrors,
+          ...(pay.actual.ok ? [] : pay.actual.errors),
+          ...(pay.scheduled && pay.scheduled.ok ? [] : pay.scheduled?.errors || []),
+          ...entry.scheduleErrors,
+          ...entry.availabilityInputErrors,
+          ...entry.availabilityWarnings
+        ];
+        if (errors.length) {
           const unavailable = document.createElement("div");
           unavailable.className = "cost-unavailable";
           const message = document.createElement("p");
-          message.textContent = "Weekly pay cannot be calculated from the current employee inputs.";
+          message.textContent = entry.scheduleErrors.length
+            ? "Scheduled hours and pay may be unavailable because an assigned project could not be scheduled."
+            : entry.weekErrors.length || (!pay.actual.ok && (!pay.scheduled || !pay.scheduled.ok))
+              ? "Weekly pay cannot be calculated from the current employee inputs."
+              : !pay.actual.ok
+                ? "Actual weekly pay cannot be calculated from the current employee inputs."
+                : pay.scheduled && !pay.scheduled.ok
+                  ? "Scheduled pay estimate cannot be calculated from the current employee inputs."
+              : entry.availabilityInputErrors.length
+                ? "Employee availability inputs need correction."
+                : "The scheduled workload exceeds employee availability.";
           unavailable.appendChild(message);
           appendErrorDisclosure(unavailable, errors);
           card.appendChild(unavailable);
-        } else {
-          const metrics = document.createElement("div");
-          metrics.className = "cost-metric-list";
-          appendCostMetric(metrics, "Hourly wage", `${formatMoney(result.hourlyWage)}/hour`);
-          appendCostMetric(metrics, "Actual hours worked", `${result.actualHours} hours`);
-          appendCostMetric(metrics, "Employee weekly pay", formatMoney(result.actualPay));
-          appendCostMetric(metrics, "Scheduled hours", `${result.scheduledHours} hours`);
-          appendCostMetric(metrics, "Scheduled pay estimate", formatMoney(result.scheduledPayEstimate));
-          card.appendChild(metrics);
         }
         container.appendChild(card);
       });
@@ -3798,52 +3982,117 @@
       options[1].textContent = sortByName ? "Z to A" : "Greatest to least";
     }
 
-    function renderTeamWorkload() {
+    function renderTeamWorkload(entries = getDashboardEmployeeEntries()) {
       const workload = document.getElementById("teamWorkload");
       workload.replaceChildren();
-      const formatHours = (hours) => `${hours} ${hours === 1 ? "hour" : "hours"}`;
 
-      document.querySelectorAll(".employee-card").forEach((card) => {
-        const form = card.querySelector(".employee-edit-form");
-        const name = card.querySelector("h3").textContent.trim();
-        const available = Math.max(0, Number(form.elements.namedItem("available").value) || 0);
-        const scheduled = Math.max(0, Number(form.elements.namedItem("scheduled").value) || 0);
-        const actual = Math.max(0, Number(form.elements.namedItem("actual").value) || 0);
-        const remaining = Math.max(0, available - scheduled);
-        const total = scheduled + remaining;
-        const scheduledShare = total ? (scheduled / total) * 100 : 0;
-
+      entries.forEach((entry) => {
+        const pay = calculateEmployeeWeeklyPay(entry);
         const item = document.createElement("article");
         item.className = "team-workload-card";
         const heading = document.createElement("strong");
-        heading.textContent = name;
-        const chartRow = document.createElement("div");
-        chartRow.className = "team-workload-chart";
-        const pie = document.createElement("span");
-        pie.className = "workload-pie";
-        pie.setAttribute("role", "img");
-        pie.setAttribute("aria-label", `${formatHours(scheduled)} scheduled and ${formatHours(remaining)} still available`);
-        pie.style.setProperty("--scheduled-share", `${scheduledShare}%`);
-        const legend = document.createElement("div");
-        legend.className = "workload-legend";
-        [
-          ["Scheduled", scheduled, ""],
-          ["Still available", remaining, "available"]
-        ].forEach(([label, hours, variant]) => {
-          const entry = document.createElement("span");
-          entry.className = "workload-key";
-          const swatch = document.createElement("i");
-          swatch.className = `workload-swatch ${variant}`;
-          const text = document.createElement("span");
-          text.textContent = `${label}: ${formatHours(hours)}`;
-          entry.append(swatch, text);
-          legend.appendChild(entry);
-        });
-        chartRow.append(pie, legend);
+        heading.textContent = entry.name;
+        const weekLabel = document.createElement("span");
+        weekLabel.className = "team-workload-week";
+        weekLabel.textContent = `Week starting ${entry.weekStartDate ? formatDate(entry.weekStartKey) : "not set"}`;
+        item.append(heading, weekLabel);
+
+        const availableLabel = entry.availableHours === null
+          ? "Unavailable"
+          : formatEmployeeHours(entry.availableHours);
+        if (entry.scheduledHours !== null && entry.availableHours !== null) {
+          const remaining = Math.max(0, entry.availableHours - entry.scheduledHours);
+          const total = entry.scheduledHours + remaining;
+          const scheduledShare = total ? (entry.scheduledHours / total) * 100 : 0;
+          const chartRow = document.createElement("div");
+          chartRow.className = "team-workload-chart";
+          const pie = document.createElement("span");
+          pie.className = "workload-pie";
+          pie.setAttribute("role", "img");
+          pie.setAttribute(
+            "aria-label",
+            `${formatEmployeeHours(entry.scheduledHours)} scheduled and ${formatEmployeeHours(remaining)} still available`
+          );
+          pie.style.setProperty("--scheduled-share", `${scheduledShare}%`);
+          const legend = document.createElement("div");
+          legend.className = "workload-legend";
+          [
+            ["Scheduled", entry.scheduledHours, ""],
+            ["Still available", remaining, "available"]
+          ].forEach(([label, hours, variant]) => {
+            const key = document.createElement("span");
+            key.className = "workload-key";
+            const swatch = document.createElement("i");
+            swatch.className = `workload-swatch ${variant}`;
+            const text = document.createElement("span");
+            text.textContent = `${label}: ${formatEmployeeHours(hours)}`;
+            key.append(swatch, text);
+            legend.appendChild(key);
+          });
+          chartRow.append(pie, legend);
+          item.appendChild(chartRow);
+        } else if (entry.scheduledHours !== null) {
+          const scheduledLabel = document.createElement("p");
+          scheduledLabel.className = "help";
+          scheduledLabel.textContent =
+            `${formatEmployeeHours(entry.scheduledHours)} scheduled · Availability not available`;
+          item.appendChild(scheduledLabel);
+        } else {
+          const unavailable = document.createElement("p");
+          unavailable.className = "help";
+          unavailable.textContent = "Scheduled hours are unavailable for this week.";
+          item.appendChild(unavailable);
+        }
+
         const actualLabel = document.createElement("span");
         actualLabel.className = "workload-actual";
-        actualLabel.textContent = `Actual: ${formatHours(actual)} this week`;
-        item.append(heading, chartRow, actualLabel);
+        actualLabel.textContent =
+          `Available: ${availableLabel} · Actual: ${pay.actual.ok ? formatEmployeeHours(pay.actual.actualHours) : "Unavailable"}`;
+        item.appendChild(actualLabel);
+
+        const payMetrics = document.createElement("div");
+        payMetrics.className = "cost-metric-list team-workload-pay";
+        appendCostMetric(
+          payMetrics,
+          "Actual pay",
+          pay.actual.ok && entry.weekStartDate ? formatMoney(pay.actual.actualPay) : "Unavailable"
+        );
+        appendCostMetric(
+          payMetrics,
+          "Scheduled pay estimate",
+          pay.scheduled && pay.scheduled.ok && entry.weekStartDate
+            ? formatMoney(pay.scheduled.scheduledPayEstimate)
+            : "Unavailable"
+        );
+        item.appendChild(payMetrics);
+
+        const errors = [
+          ...entry.weekErrors,
+          ...(pay.actual.ok ? [] : pay.actual.errors),
+          ...(pay.scheduled && pay.scheduled.ok ? [] : pay.scheduled?.errors || []),
+          ...entry.scheduleErrors,
+          ...entry.availabilityInputErrors,
+          ...entry.availabilityWarnings
+        ];
+        if (errors.length) {
+          const warning = document.createElement("div");
+          warning.className = "cost-unavailable";
+          const message = document.createElement("p");
+          message.textContent = entry.scheduleErrors.length
+            ? "Scheduled workload is unavailable because an assigned project could not be scheduled."
+            : entry.weekErrors.length || (!pay.actual.ok && (!pay.scheduled || !pay.scheduled.ok))
+              ? "Workload pay cannot be calculated from the current employee inputs."
+              : !pay.actual.ok
+                ? "Actual pay cannot be calculated from the current employee inputs."
+                : pay.scheduled && !pay.scheduled.ok
+                  ? "Scheduled pay estimate cannot be calculated from the current employee inputs."
+              : entry.availabilityInputErrors.length
+                ? "Employee availability inputs need correction."
+                : "The scheduled workload exceeds employee availability.";
+          warning.appendChild(message);
+          appendErrorDisclosure(warning, errors);
+          item.appendChild(warning);
+        }
         workload.appendChild(item);
       });
     }
@@ -4167,7 +4416,11 @@
       renderSummaryCompletion(document.getElementById("summaryCompletionWeek"), data.dueThisWeek, "this week");
       renderSummaryTaskTable(data.entries);
       renderPastDueTasks();
-      renderTeamWorkload();
+      const employeeEntries = getDashboardEmployeeEntries();
+      renderEmployeeProfileWorkload(employeeEntries);
+      renderTeamWorkload(employeeEntries);
+      renderEmployeeWeeklyPay(employeeEntries);
+      if (document.getElementById("employeeSort").value === "scheduled") sortEmployeeCards();
     }
 
     function formatMoney(value) {
@@ -4344,8 +4597,6 @@
       const wage = form.elements.namedItem("wage").value;
       const experience = form.elements.namedItem("experience").value;
       const available = form.elements.namedItem("available").value;
-      const scheduled = form.elements.namedItem("scheduled").value;
-      const actual = form.elements.namedItem("actual").value;
       const capabilities = Array.from(card.querySelectorAll(".capability-editor input"))
         .map((input) => input.value.trim()).filter(Boolean);
 
@@ -4385,7 +4636,6 @@
       const values = card.querySelectorAll(".employee-display .display-value strong");
       values[0].textContent = wage === "" ? "Not set" : `${formatMoney(wage)}/hour`;
       values[1].textContent = `${available || 0} hours/week`;
-      values[2].textContent = `${scheduled || 0} / ${actual || 0} hours this week`;
       const tags = card.querySelector(".capability-tags");
       tags.replaceChildren(...capabilities.map((capability) => {
         const tag = document.createElement("span");
@@ -4396,7 +4646,6 @@
       sortEmployeeCards();
       renderSummaryDashboard();
       renderEmployeeTaskViews();
-      renderEmployeeWeeklyPay();
       clearSchedulingResults();
       renderCostViews(selectedProject);
       showToast(`${name} details updated in this mockup`);
@@ -4503,7 +4752,7 @@
       if (event.target.closest("#projectEditForm, .task-edit-form, .employee-edit-form")) {
         clearSchedulingResults();
       }
-      if (event.target.closest(".employee-edit-form")) renderEmployeeWeeklyPay();
+      if (event.target.closest(".employee-edit-form")) renderSummaryDashboard();
     });
 
     document.addEventListener("submit", (event) => {
@@ -4630,7 +4879,6 @@
       sortEmployeeCards();
       renderSummaryDashboard();
       renderEmployeeTaskViews();
-      renderEmployeeWeeklyPay();
       card.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
@@ -4640,7 +4888,6 @@
     renderProject(selectedProject);
     renderSummaryGantt();
     renderEmployeeTaskViews();
-    renderEmployeeWeeklyPay();
     renderSummaryDashboard();
   </script>
 </body>
