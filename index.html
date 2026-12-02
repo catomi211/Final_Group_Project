@@ -252,6 +252,13 @@
       font-weight: 750;
     }
 
+    .field-label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 750;
+    }
+
     .unit-label {
       color: var(--muted);
       font-weight: 600;
@@ -276,6 +283,23 @@
     input:focus, select:focus, textarea:focus {
       border-color: var(--blue);
       box-shadow: 0 0 0 3px rgba(47, 105, 181, .12);
+    }
+
+    :where(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+      outline: 3px solid #1d5fa8;
+      outline-offset: 3px;
+    }
+
+    .visually-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
     }
 
     .checkbox-line {
@@ -1743,7 +1767,7 @@
 
       <div class="content">
         <section class="view active" id="summary">
-          <div class="subtabs" role="tablist" aria-label="Summary sections">
+          <div class="subtabs" aria-label="Summary sections">
             <button class="subtab active" data-subview="overview">Overview</button>
           </div>
           <div class="subview active" id="overview">
@@ -1928,7 +1952,7 @@
         </section>
 
         <section class="view" id="projects">
-          <div class="subtabs" role="tablist" aria-label="Project views">
+          <div class="subtabs" aria-label="Project views">
             <button class="subtab active" data-project-subview="projectDetails">Project details</button>
             <button class="subtab" data-project-subview="taskList">Task list</button>
             <button class="subtab" data-project-subview="dailyView">Daily</button>
@@ -2170,6 +2194,7 @@
                   <button class="btn secondary" type="button" id="printProjectGantt">Print Gantt</button>
                 </div>
               </div>
+              <p class="visually-hidden" id="schedulingAnnouncement" role="status" aria-live="polite"></p>
               <section class="scheduling-results" id="schedulingResults" aria-live="polite" hidden></section>
               <div class="card-body gantt-scroll">
                 <div class="gantt" data-gantt-start="2026-12-07" role="img" aria-label="Gantt chart showing task durations across project weeks">
@@ -2195,7 +2220,7 @@
         </section>
 
         <section class="view" id="employees">
-          <div class="subtabs" role="tablist" aria-label="Employee views">
+          <div class="subtabs" aria-label="Employee views">
             <button class="subtab active" type="button" data-employee-subview="employeeProfiles">Employee profiles</button>
             <button class="subtab" type="button" data-employee-subview="employeeWeeklyPay">Employee weekly pay</button>
             <button class="subtab" type="button" data-employee-subview="employeeGantt">Workload Gantt</button>
@@ -2241,8 +2266,8 @@
                         <div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div>
                         <div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="32"></div>
                         <div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="32"></div>
-                        <div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Project coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Surveying"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Reporting"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div>
-                        <div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div>
+                        <div class="field full" role="group" aria-label="Employee capabilities"><span class="field-label">Capabilities <span class="unit-label">(enter each capability separately)</span></span><div class="capability-editor"><div class="capability-row"><input value="Project coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Surveying"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Reporting"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div>
+                        <div class="field full" role="group" aria-label="Daily availability, maximum 8 hours per day"><span class="field-label">Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></span><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div>
                       </div>
                       <div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div>
                     </form>
@@ -2251,17 +2276,17 @@
                 <article class="employee-card" data-employee-name="Leo Martinez">
                   <header><div><h3>Leo Martinez</h3><span class="status">Intermediate experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
                   <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$28.00/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>36 / 36 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Site planning</span><span class="capability-tag">Drafting</span><span class="capability-tag">Coordination</span><span class="capability-tag">Project coordination</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
-                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Leo Martinez"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="28"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Site planning"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Drafting"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Project coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
+                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Leo Martinez"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="28"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field full" role="group" aria-label="Employee capabilities"><span class="field-label">Capabilities <span class="unit-label">(enter each capability separately)</span></span><div class="capability-editor"><div class="capability-row"><input value="Site planning"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Drafting"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Project coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full" role="group" aria-label="Daily availability, maximum 8 hours per day"><span class="field-label">Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></span><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
                 </article>
                 <article class="employee-card" data-employee-name="Jordan Lee">
                   <header><div><h3>Jordan Lee</h3><span class="status">Advanced experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
                   <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$38.00/hour</strong></div><div class="display-value"><span>Availability</span><strong>32 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>28 / 28 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Electrical</span><span class="capability-tag">Inspection</span><span class="capability-tag">Safety review</span></div><p>Daily availability: Monday–Thursday, 8 hours/day</p></div>
-                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Jordan Lee"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="38"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option>Intermediate</option><option selected>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="32"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="28"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="28"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Electrical"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Inspection"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Safety review"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="0"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
+                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Jordan Lee"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="38"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option>Intermediate</option><option selected>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="32"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="28"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="28"></div><div class="field full" role="group" aria-label="Employee capabilities"><span class="field-label">Capabilities <span class="unit-label">(enter each capability separately)</span></span><div class="capability-editor"><div class="capability-row"><input value="Electrical"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Inspection"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Safety review"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full" role="group" aria-label="Daily availability, maximum 8 hours per day"><span class="field-label">Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></span><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="0"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
                 </article>
                 <article class="employee-card" data-employee-name="Samir Patel">
                   <header><div><h3>Samir Patel</h3><span class="status">Entry experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
                   <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$26.00/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>24 / 24 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Finishes</span><span class="capability-tag">Materials handling</span><span class="capability-tag">Site support</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
-                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Samir Patel"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="26"></div><div class="field"><label>Experience level</label><select name="experience"><option selected>Entry</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field full"><label>Capabilities <span class="unit-label">(enter each capability separately)</span></label><div class="capability-editor"><div class="capability-row"><input value="Finishes"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Materials handling"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Site support"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full"><label>Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></label><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
+                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Samir Patel"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="26"></div><div class="field"><label>Experience level</label><select name="experience"><option selected>Entry</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field full" role="group" aria-label="Employee capabilities"><span class="field-label">Capabilities <span class="unit-label">(enter each capability separately)</span></span><div class="capability-editor"><div class="capability-row"><input value="Finishes"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Materials handling"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Site support"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full" role="group" aria-label="Daily availability, maximum 8 hours per day"><span class="field-label">Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></span><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
                 </article>
               </div>
             </div>
@@ -2382,6 +2407,73 @@
     const pageTitle = document.getElementById("pageTitle");
     const toast = document.getElementById("toast");
     const schedulingResults = document.getElementById("schedulingResults");
+    let generatedControlId = 0;
+
+    function associateFormLabels(root = document) {
+      root.querySelectorAll("input, select, textarea").forEach((control) => {
+        if (control.id) {
+          const existing = document.getElementById(control.id);
+          if (existing && existing !== control) {
+            const previousId = control.id;
+            control.id = `generated-control-${++generatedControlId}`;
+            root.querySelectorAll("label").forEach((label) => {
+              if (label.htmlFor === previousId && label.nextElementSibling === control) {
+                label.htmlFor = control.id;
+              }
+            });
+          }
+        }
+
+        if (control.labels.length || control.hasAttribute("aria-label") || control.hasAttribute("aria-labelledby")) return;
+        const label = control.previousElementSibling?.matches("label") ? control.previousElementSibling : null;
+        if (label) {
+          if (!control.id) control.id = `generated-control-${++generatedControlId}`;
+          label.htmlFor = control.id;
+          return;
+        }
+
+        const capabilityRow = control.closest(".capability-row");
+        const editor = capabilityRow?.closest(".capability-editor");
+        if (editor) {
+          control.setAttribute("aria-label", `Capability ${Array.from(editor.querySelectorAll("input")).indexOf(control) + 1}`);
+        }
+      });
+    }
+
+    function initializeTabGroups() {
+      document.querySelectorAll(".subtabs[aria-label]").forEach((container) => {
+        container.setAttribute("role", "tablist");
+        const tabs = Array.from(container.querySelectorAll(".subtab"));
+        tabs.forEach((tab) => {
+          const target = tab.dataset.projectSubview || tab.dataset.employeeSubview || tab.dataset.subview;
+          const panel = target ? document.getElementById(target) : null;
+          if (!panel) return;
+          tab.id = `tab-${target}`;
+          tab.setAttribute("role", "tab");
+          tab.setAttribute("aria-controls", target);
+          tab.setAttribute("aria-selected", String(tab.classList.contains("active")));
+          tab.tabIndex = tab.classList.contains("active") ? 0 : -1;
+          panel.setAttribute("role", "tabpanel");
+          panel.setAttribute("aria-labelledby", tab.id);
+          panel.tabIndex = 0;
+        });
+
+        container.addEventListener("keydown", (event) => {
+          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) return;
+          const tabs = Array.from(container.querySelectorAll('[role="tab"]'));
+          const currentIndex = tabs.indexOf(document.activeElement);
+          if (currentIndex < 0) return;
+          const nextIndex = event.key === "Home"
+            ? 0
+            : event.key === "End"
+              ? tabs.length - 1
+              : (currentIndex + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length;
+          event.preventDefault();
+          tabs[nextIndex].focus();
+          tabs[nextIndex].click();
+        });
+      });
+    }
 
     const titles = {
       summary: "Project Summary",
@@ -2432,6 +2524,7 @@
       input.value = value;
       Object.entries(attributes).forEach(([name, attributeValue]) => input.setAttribute(name, attributeValue));
       wrapper.append(label, input);
+      associateFormLabels(wrapper);
       return wrapper;
     }
 
@@ -2513,10 +2606,19 @@
       renderCostViews(key);
     }
 
+    associateFormLabels();
+    initializeTabGroups();
+    document.querySelectorAll(".nav-button.active").forEach((button) => {
+      button.setAttribute("aria-current", "page");
+    });
+
     navButtons.forEach((button) => {
       button.addEventListener("click", () => {
         navButtons.forEach((item) => item.classList.remove("active"));
         button.classList.add("active");
+        navButtons.forEach((item) => item.removeAttribute("aria-current"));
+        button.setAttribute("aria-current", "page");
+        document.querySelectorAll(".project-button").forEach((item) => item.removeAttribute("aria-current"));
         mainViews.forEach((view) => view.classList.remove("active"));
         document.getElementById(button.dataset.view).classList.add("active");
         pageTitle.textContent = titles[button.dataset.view];
@@ -2526,8 +2628,14 @@
     document.querySelectorAll(".subtab").forEach((tab) => {
       tab.addEventListener("click", () => {
         const container = tab.parentElement;
-        container.querySelectorAll(".subtab").forEach((item) => item.classList.remove("active"));
+        container.querySelectorAll(".subtab").forEach((item) => {
+          item.classList.remove("active");
+          item.setAttribute("aria-selected", "false");
+          item.tabIndex = -1;
+        });
         tab.classList.add("active");
+        tab.setAttribute("aria-selected", "true");
+        tab.tabIndex = 0;
 
         const section = tab.closest(".view");
         section.querySelectorAll(".subview").forEach((view) => view.classList.remove("active"));
@@ -2560,6 +2668,7 @@
       currentProjectSchedule = null;
       schedulingResults.replaceChildren();
       schedulingResults.hidden = true;
+      document.getElementById("schedulingAnnouncement").textContent = "";
       const downloadStatus = document.getElementById("downloadStatus");
       downloadStatus.hidden = true;
       downloadStatus.textContent = "";
@@ -3347,6 +3456,9 @@
     function renderSchedulingResult(result) {
       clearSchedulingResults();
       currentProjectSchedule = result.ok ? result : null;
+      document.getElementById("schedulingAnnouncement").textContent = result.ok
+        ? `Schedule complete. Projected finish ${formatDate(result.projectFinishDate)}. ${result.totalScheduledHours} remaining labor hours scheduled.`
+        : `Schedule unavailable. ${result.conflicts.length} ${result.conflicts.length === 1 ? "conflict" : "conflicts"} found. Review the conflict list.`;
       const downloadStatus = document.getElementById("downloadStatus");
       downloadStatus.hidden = result.ok;
       downloadStatus.textContent = result.ok
@@ -3454,8 +3566,12 @@
 
     document.querySelectorAll(".project-button").forEach((button) => {
       button.addEventListener("click", () => {
-        document.querySelectorAll(".project-button").forEach((item) => item.classList.remove("active"));
+        document.querySelectorAll(".project-button").forEach((item) => {
+          item.classList.remove("active");
+          item.removeAttribute("aria-current");
+        });
         button.classList.add("active");
+        button.setAttribute("aria-current", "page");
         const projectKey = button.dataset.project;
         pageTitle.textContent = projectKey === "Riverside" ? "Riverside Office" : projectInfo[projectKey].name;
         renderProject(projectKey);
@@ -3463,7 +3579,12 @@
         taskEditorPanel.classList.remove("active");
         taskEditorCard.style.display = "none";
         activeTaskCard = null;
-        navButtons.forEach((item) => item.classList.toggle("active", item.dataset.view === "projects"));
+        navButtons.forEach((item) => {
+          const isProjects = item.dataset.view === "projects";
+          item.classList.toggle("active", isProjects);
+          if (isProjects) item.setAttribute("aria-current", "page");
+          else item.removeAttribute("aria-current");
+        });
         mainViews.forEach((view) => view.classList.toggle("active", view.id === "projects"));
       });
     });
@@ -4631,6 +4752,7 @@
         remove.setAttribute("aria-label", "Remove subtask");
         remove.textContent = "×";
         row.append(nameField, employeeField, remove);
+        associateFormLabels(row);
         return row;
       }));
     }
@@ -4660,6 +4782,7 @@
       activeTaskCard = card;
       renderTaskSubtasks(card);
       renderAssigneeCheckboxes((card.dataset.taskAssignees || "").split(",").map((name) => name.trim()).filter(Boolean));
+      associateFormLabels(taskEditorCard);
       const values = {
         name: card.dataset.taskName || "New task",
         status: card.dataset.taskStatus || "To do",
@@ -4867,6 +4990,7 @@
         row.className = "subtask-row";
         row.innerHTML = '<div><label>Subtask name</label><input placeholder="Subtask name"></div><div><label>Assigned employee</label><select><option>Maya Chen</option><option>Leo Martinez</option><option>Jordan Lee</option><option>Samir Patel</option></select></div><button class="remove-row" type="button" aria-label="Remove subtask">&times;</button>';
         button.previousElementSibling.appendChild(row);
+        associateFormLabels(row);
       }
     });
 
@@ -4981,6 +5105,7 @@
         <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="0.01" value="10000"></div>
         <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>`;
       document.getElementById("phaseRows").appendChild(row);
+      associateFormLabels(row);
       showToast("New phase row added");
     });
 
@@ -5036,6 +5161,7 @@
       card.querySelector(".capability-tags").replaceChildren();
       card.querySelector(".capability-editor").innerHTML = '<div class="capability-row"><input placeholder="Enter capability"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div>';
       document.getElementById("employeeCards").appendChild(card);
+      associateFormLabels(card);
       renderAssigneeCheckboxes(activeTaskCard
         ? (activeTaskCard.dataset.taskAssignees || "").split(",").map((name) => name.trim()).filter(Boolean)
         : []);

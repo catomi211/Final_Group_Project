@@ -255,3 +255,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Change the guide title to “User Guide” instead of “Using ManeFrame Engineers.”
 - **Changed:** Updated the user guide dialog heading to “User Guide.”
 - **Worked:** Yes. Confirmed the heading text in the page and reran the spec validation cases.
+
+- **Entered by:** Kyson Puzey
+- **Asked:** Implement the remaining recommendations and finish Building Stage 6.
+- **Changed:** Added accessible form labels, keyboard-operable project tabs with selected-state semantics, current-page navigation state, visible focus styling, and screen-reader schedule announcements. Added a browser-injectable regression suite for the nine spec cases, errors, and accessibility.
+- **Worked:** Yes. All spec validation cases passed; missing-input errors are announced, controls and tabs are accessible, and all views and the guide fit at the tested responsive viewport sizes.

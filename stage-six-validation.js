@@ -1,0 +1,482 @@
+(function (global) {
+  "use strict";
+
+  // Load in the index.html browser context, then await window.runStageSixValidation().
+  function assert(condition, message) {
+    if (!condition) throw new Error(message);
+  }
+
+  function employee(name, options = {}) {
+    return {
+      name,
+      hourlyWage: options.wage ?? 25,
+      weeklyAvailableHours: options.weekly ?? 40,
+      dailyAvailabilityHours: options.daily ?? {
+        monday: 8, tuesday: 8, wednesday: 8, thursday: 8, friday: 8
+      },
+      capabilities: options.capabilities ?? ["Project coordination"]
+    };
+  }
+
+  function task(name, hours, assignedEmployees, options = {}) {
+    return {
+      name,
+      status: options.status ?? "To do",
+      priority: options.priority ?? "Medium",
+      requiredHours: hours,
+      progressPercent: options.progress ?? 0,
+      earliestStartDate: options.start ?? "2026-12-07",
+      deadlineDate: options.end ?? "2026-12-31",
+      assignedEmployees,
+      requiredCapability: options.capability ?? "Project coordination",
+      dependencies: options.dependencies ?? "None",
+      splittingMode: options.splitting ?? "Split across employee-days",
+      maxSplitHours: options.maxSplit ?? 8
+    };
+  }
+
+  function schedule(employees, tasks, start = "2026-12-07", end = "2026-12-31") {
+    return global.SchedulingEngine.scheduleProject({
+      projectStartDate: start,
+      projectEndDate: end,
+      employees,
+      tasks
+    });
+  }
+
+  function makeTaskCard(project, name, status, priority, progress, start, end, assignee, hours = 8, updated = "2026-12-13") {
+    const card = document.createElement("article");
+    card.className = `task-display-card project-${project.toLowerCase()}`;
+    Object.assign(card.dataset, {
+      taskName: name,
+      taskStatus: status,
+      taskPriority: priority,
+      taskProgress: String(progress),
+      taskStart: start,
+      taskEnd: end,
+      taskHours: String(hours),
+      taskMaxSplit: "8",
+      taskAssignees: assignee,
+      taskDependency: "None",
+      taskCapability: "Project coordination",
+      taskSplitting: "Split across employee-days",
+      taskUpdated: updated
+    });
+    card.innerHTML = `
+      <header><div><h3>${name}</h3><span class="status">${status}</span></div></header>
+      <div class="display-grid">
+        <div class="display-value"><span>Priority</span><strong>${priority}</strong></div>
+        <div class="display-value"><span>Progress complete (%)</span><input class="task-progress-slider" type="range" min="0" max="100" step="1" value="${progress}" aria-label="Progress complete for ${name}"><strong class="task-progress-output">${progress}%</strong></div>
+      </div>`;
+    return card;
+  }
+
+  function captureTaskCards() {
+    return Array.from(document.querySelectorAll(".task-display-card")).map((node) => ({
+      node,
+      parent: node.parentNode,
+      next: node.nextSibling
+    }));
+  }
+
+  function replaceTaskCards(cards) {
+    document.querySelectorAll(".task-display-card").forEach((card) => card.remove());
+    const root = document.getElementById("taskRows");
+    cards.forEach((card) => root.appendChild(card));
+  }
+
+  function restoreTaskCards(savedCards) {
+    document.querySelectorAll(".task-display-card").forEach((card) => card.remove());
+    for (let index = savedCards.length - 1; index >= 0; index -= 1) {
+      const { node, parent, next } = savedCards[index];
+      parent.insertBefore(node, next && next.parentNode === parent ? next : null);
+    }
+  }
+
+  function captureEmployeeForms() {
+    return Array.from(document.querySelectorAll(".employee-card")).map((card) => {
+      const form = card.querySelector(".employee-edit-form");
+      const fields = Array.from(form.querySelectorAll("input, select, textarea")).map((field) => ({
+        field,
+        value: field.value,
+        checked: field.checked,
+        readOnly: field.readOnly
+      }));
+      const scheduledLabel = form.elements.namedItem("scheduled").closest(".field").querySelector("label");
+      return {
+        card,
+        datasetScheduled: card.dataset.scheduledHours,
+        datasetEmployeeName: card.dataset.employeeName,
+        headingText: card.querySelector("h3").textContent,
+        fields,
+        scheduledLabel,
+        scheduledLabelText: scheduledLabel.textContent
+      };
+    });
+  }
+
+  function restoreEmployeeForms(savedForms) {
+    savedForms.forEach(({ card, datasetScheduled, datasetEmployeeName, headingText, fields, scheduledLabel, scheduledLabelText }) => {
+      fields.forEach(({ field, value, checked, readOnly }) => {
+        field.value = value;
+        field.checked = checked;
+        field.readOnly = readOnly;
+      });
+      card.dataset.scheduledHours = datasetScheduled ?? "";
+      card.dataset.employeeName = datasetEmployeeName ?? "";
+      card.querySelector("h3").textContent = headingText;
+      scheduledLabel.textContent = scheduledLabelText;
+    });
+  }
+
+  async function runStageSixValidation() {
+    const results = {};
+    const savedCards = captureTaskCards();
+    const savedForms = captureEmployeeForms();
+    const activeView = document.querySelector(".view.active")?.id || "summary";
+    const activeProject = document.querySelector(".project-button.active")?.dataset.project || "Riverside";
+    const activeProjectSubview = document.querySelector(".subtab.active[data-project-subview]")?.dataset.projectSubview;
+    const activeEmployeeSubview = document.querySelector(".subtab.active[data-employee-subview]")?.dataset.employeeSubview;
+    const ganttRange = document.getElementById("summaryGanttRange").value;
+    const employees = Array.from(document.querySelectorAll(".employee-card"));
+    const primaryEmployee = employees.find((card) =>
+      card.querySelector(".employee-edit-form").elements.namedItem("name").value === "Maya Chen"
+    );
+    const employeeForm = primaryEmployee.querySelector(".employee-edit-form");
+
+    try {
+      const laborEmployees = [employee("Employee A"), employee("Employee B")];
+      const laborSchedule = schedule(laborEmployees, [task("Task A", 12, ["Employee A", "Employee B"])]);
+      const hoursByEmployee = Object.fromEntries(laborSchedule.employeeTotals.map((item) => [item.employeeName, item.scheduledHours]));
+      assert(
+        laborSchedule.ok
+          && laborSchedule.taskSchedules[0].scheduledHours === 12
+          && laborSchedule.totalScheduledHours === 12
+          && hoursByEmployee["Employee A"] === 8
+          && hoursByEmployee["Employee B"] === 4,
+        "Case 1: labor hours must reconcile without double counting."
+      );
+      results.case1 = "passed";
+
+      const paidEmployees = [employee("Employee A", { wage: 20 }), employee("Employee B", { wage: 30 })];
+      const costSchedule = schedule(paidEmployees, [task("Task A", 12, ["Employee A", "Employee B"])]);
+      const projectCost = global.CostEngine.calculateProjectCosts(costSchedule, paidEmployees, 50, 350);
+      assert(
+        projectCost.ok
+          && projectCost.laborCost === 280
+          && projectCost.totalProjectCost === 330
+          && projectCost.budgetVariance === 20
+          && projectCost.budgetStatus === "under",
+        "Case 2: project cost and budget values must match the spec."
+      );
+      const invalidCost = global.CostEngine.calculateProjectCosts(
+        costSchedule,
+        [employee("Employee A", { wage: "" }), paidEmployees[1]],
+        50,
+        350
+      );
+      const costMessage = document.createElement("div");
+      global.renderCostCard(costMessage, "Riverside", invalidCost, false);
+      assert(
+        costSchedule.ok
+          && !invalidCost.ok
+          && costMessage.querySelector('[role="status"] details summary')?.textContent === "View specific errors",
+        "Case 2: a cost error must explain its cause without hiding a valid schedule."
+      );
+      results.case2 = "passed";
+
+      const dependencySchedule = schedule(
+        [employee("Employee A")],
+        [
+          task("Task A", 16, ["Employee A"], { end: "2026-12-09" }),
+          task("Task B", 8, ["Employee A"], { end: "2026-12-09", dependencies: "Task A" })
+        ],
+        "2026-12-07",
+        "2026-12-09"
+      );
+      assert(
+        dependencySchedule.ok
+          && dependencySchedule.taskSchedules.find((item) => item.name === "Task A").startDate === "2026-12-07"
+          && dependencySchedule.taskSchedules.find((item) => item.name === "Task A").endDate === "2026-12-08"
+          && dependencySchedule.taskSchedules.find((item) => item.name === "Task B").startDate === "2026-12-09"
+          && dependencySchedule.projectFinishDate === "2026-12-09",
+        "Case 3: dependent work must start on the next workday."
+      );
+      results.case3 = "passed";
+
+      const holidaySchedule = schedule(
+        [employee("Employee A")],
+        [task("Task A", 16, ["Employee A"], { start: "2026-12-24", end: "2026-12-28" })],
+        "2026-12-24",
+        "2026-12-28"
+      );
+      const holidayDates = holidaySchedule.taskSchedules[0].allocations.map((item) => item.date);
+      assert(
+        holidaySchedule.ok
+          && holidayDates.join(",") === "2026-12-24,2026-12-28",
+        "Case 4: scheduling must skip the holiday and weekend."
+      );
+      results.case4 = "passed";
+
+      const splittingSchedule = schedule(
+        [
+          employee("Employee A", { daily: { monday: 5, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 } }),
+          employee("Employee B", { daily: { monday: 3, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 } }),
+          employee("Unqualified", { capabilities: ["Other"] })
+        ],
+        [task("Task A", 8, ["Employee A", "Employee B"], { end: "2026-12-07" })]
+      );
+      const splitHours = Object.fromEntries(
+        splittingSchedule.taskSchedules[0].allocations.map((item) => [item.employeeName, item.hours])
+      );
+      const capabilityConflict = schedule(
+        [employee("Unqualified", { capabilities: ["Other"] })],
+        [task("Capability task", 1, ["Unqualified"])]
+      );
+      const missingDependency = schedule(
+        [employee("Employee A")],
+        [task("Missing task", 1, ["Employee A"], { dependencies: "Absent task" })]
+      );
+      const dependencyCycle = schedule(
+        [employee("Employee A")],
+        [
+          task("Cycle A", 1, ["Employee A"], { dependencies: "Cycle B" }),
+          task("Cycle B", 1, ["Employee A"], { dependencies: "Cycle A" })
+        ]
+      );
+      assert(
+        splittingSchedule.ok
+          && splitHours["Employee A"] === 5
+          && splitHours["Employee B"] === 3
+          && !splitHours.Unqualified
+          && !capabilityConflict.ok
+          && capabilityConflict.taskSchedules.every((item) => item.allocations.length === 0)
+          && capabilityConflict.conflicts.some((conflict) => conflict.includes("Unqualified"))
+          && !missingDependency.ok
+          && missingDependency.conflicts.some((conflict) => conflict.includes("Absent task"))
+          && !dependencyCycle.ok,
+        "Case 5: splitting, qualification, and dependency conflicts must be handled."
+      );
+      results.case5 = "passed";
+
+      const noInputSchedule = schedule([], []);
+      global.renderSchedulingResult(noInputSchedule);
+      assert(
+        !noInputSchedule.ok
+          && document.querySelectorAll("#schedulingResults .schedule-conflicts li").length > 0
+          && document.getElementById("schedulingAnnouncement").textContent.includes("Schedule unavailable"),
+        "Missing inputs must produce visible and announced scheduling errors."
+      );
+      results.errors = "passed";
+
+      const dashboardCards = [
+        makeTaskCard("Riverside", "Task A", "Done", "High", 100, "2026-12-07", "2026-12-10", "Employee A", 8, "2026-12-07"),
+        makeTaskCard("Riverside", "Task B", "In progress", "Medium", 40, "2026-12-07", "2026-12-14", "Employee A", 8, "2026-12-06"),
+        makeTaskCard("Riverside", "Task C", "To do", "High", 20, "2026-12-07", "2026-12-20", "Employee A", 8, "2026-12-13"),
+        makeTaskCard("Riverside", "Task D", "To do", "Low", 0, "2026-12-07", "2026-12-21", "Employee A", 8, "2026-11-30")
+      ];
+      replaceTaskCards(dashboardCards);
+      const dashboard = global.getSummaryTaskEntries(new Date(2026, 11, 14));
+      const average = (entries) => entries.reduce((sum, entry) => sum + entry.progress, 0) / entries.length;
+      assert(
+        dashboard.recent.map((entry) => entry.name).sort().join(",") === "Task A,Task C"
+          && dashboard.upcoming.map((entry) => entry.name).sort().join(",") === "Task B,Task C"
+          && dashboard.statusCounts.Done === 1
+          && dashboard.statusCounts["In progress"] === 1
+          && dashboard.statusCounts["To do"] === 2
+          && dashboard.priorityCounts.High === 1
+          && dashboard.priorityCounts.Medium === 1
+          && dashboard.priorityCounts.Low === 1
+          && dashboard.important.some((entry) => entry.name === "Task C" && entry.reasons.includes("High priority"))
+          && average(dashboard.dueToday) === 40
+          && average(dashboard.dueThisWeek) === 30,
+        "Case 6: dashboard windows, status, priority, and completion values must match."
+      );
+      results.case6 = "passed";
+
+      employeeForm.elements.namedItem("name").value = "Employee A";
+      primaryEmployee.dataset.employeeName = "Employee A";
+      primaryEmployee.querySelector("h3").textContent = "Employee A";
+      employeeForm.elements.namedItem("wage").value = "25";
+      employeeForm.elements.namedItem("week").value = "2026-12-14";
+      employeeForm.elements.namedItem("actual").value = "12";
+      employeeForm.elements.namedItem("available").value = "40";
+      employeeForm.querySelectorAll(".availability-grid input").forEach((input) => { input.value = "8"; });
+      replaceTaskCards([
+        makeTaskCard("Riverside", "Task A", "To do", "Medium", 0, "2026-12-14", "2026-12-14", "Employee A"),
+        makeTaskCard("Warehouse", "Task B", "To do", "Medium", 0, "2026-12-15", "2026-12-15", "Employee A")
+      ]);
+      const employeeEntries = global.getDashboardEmployeeEntries();
+      const employeeEntry = employeeEntries.find((entry) => entry.name === "Employee A");
+      const employeePay = global.calculateEmployeeWeeklyPay(employeeEntry);
+      assert(
+        employeeEntry.scheduledHours === 16
+          && employeePay.actual.ok
+          && employeePay.actual.actualPay === 300
+          && employeePay.scheduled?.scheduledPayEstimate === 400,
+        "Case 7: cross-project scheduled hours and pay must aggregate."
+      );
+      global.renderEmployeeWeeklyPay(employeeEntries);
+      const payText = document.getElementById("employeeWeeklyPayResults").textContent;
+      assert(payText.includes("US$300.00") && payText.includes("US$400.00"), "Case 7: pay values must appear in the employee view.");
+      results.case7 = "passed";
+
+      const projectButton = document.querySelector('.project-button[data-project="Riverside"]');
+      projectButton.click();
+      employeeForm.elements.namedItem("week").value = "2026-12-07";
+      const taskCard = makeTaskCard("Riverside", "Deliver draft", "In progress", "Medium", 50, "2026-12-07", "2026-12-08", "Employee A", 12);
+      replaceTaskCards([taskCard]);
+      taskCard.querySelector(".task-progress-slider").value = "60";
+      taskCard.querySelector(".task-progress-output").textContent = "50%";
+      const summaryRange = document.getElementById("summaryGanttRange");
+      summaryRange.value = "1m";
+      const NativeDate = global.Date;
+      class FixedDate extends NativeDate {
+        constructor(...args) {
+          if (args.length) super(...args);
+          else super(2026, 11, 2, 12, 0, 0, 0);
+        }
+        static now() {
+          return new NativeDate(2026, 11, 2, 12, 0, 0, 0).getTime();
+        }
+      }
+      try {
+        global.Date = FixedDate;
+        global.renderSummaryGantt("1m");
+        global.renderMonthCalendar("summary");
+        global.renderMonthCalendar("project", "Riverside");
+        taskCard.querySelector(".task-progress-slider").dispatchEvent(new Event("input", { bubbles: true }));
+      } finally {
+        global.Date = NativeDate;
+      }
+      const projectBar = document.querySelector('.gantt-row.project-riverside[data-task-name="Deliver draft"] .gantt-bar');
+      const summaryBar = document.querySelector('.summary-gantt-row.project-riverside[aria-label*="Deliver draft"] .summary-gantt-bar');
+      const calendarEvents = Array.from(document.querySelectorAll("#projectCalendar .calendar-event"))
+        .filter((event) => event.getAttribute("aria-label")?.includes("Deliver draft"));
+      assert(
+        taskCard.dataset.taskProgress === "60"
+          && taskCard.querySelector(".task-progress-output").textContent === "60%"
+          && projectBar?.textContent.trim() === "60%"
+          && projectBar.style.getPropertyValue("--task-progress") === "60%"
+          && summaryBar?.textContent.trim() === "60%"
+          && summaryBar.style.getPropertyValue("--task-progress") === "60%"
+          && calendarEvents.length === 2
+          && calendarEvents.every((event) => event.dataset.taskProgress === "60"),
+        "Case 8: the slider, calendar, and both Gantt views must stay consistent."
+      );
+      const originalCreateObjectURL = URL.createObjectURL;
+      const originalRevokeObjectURL = URL.revokeObjectURL;
+      let downloadedBlob = null;
+      URL.createObjectURL = (blob) => {
+        downloadedBlob = blob;
+        return "blob:stage-six-validation";
+      };
+      URL.revokeObjectURL = () => {};
+      let csv;
+      try {
+        global.downloadScheduleCsv();
+        assert(downloadedBlob, "Case 8: schedule CSV was not produced.");
+        csv = await downloadedBlob.text();
+      } finally {
+        URL.createObjectURL = originalCreateObjectURL;
+        URL.revokeObjectURL = originalRevokeObjectURL;
+      }
+      assert(
+        csv.includes("Deliver draft")
+          && csv.includes("In progress")
+          && csv.includes("Employee A")
+          && csv.includes("2026-12-07")
+          && csv.includes("2026-12-08")
+          && csv.includes(",60,"),
+        "Case 8: downloaded schedule must include the same task details and progress."
+      );
+      results.case8 = "passed";
+
+      const overlapCards = [
+        makeTaskCard("Riverside", "Task A", "To do", "High", 0, "2026-12-14", "2026-12-22", "Employee A"),
+        makeTaskCard("Warehouse", "Task B", "To do", "Medium", 0, "2026-12-21", "2026-12-29", "Employee A")
+      ];
+      replaceTaskCards(overlapCards);
+      global.renderEmployeeTaskViews();
+      let overlapItems = Array.from(document.querySelectorAll("#summaryTaskOverlaps .task-overlap-item"));
+      let overlapBars = Array.from(document.querySelectorAll("#employeeGanttCharts .employee-gantt-bar.overlap"));
+      assert(
+        overlapItems.length === 1
+          && overlapItems[0].textContent.includes("Employee A")
+          && overlapItems[0].textContent.includes("Task A and Task B")
+          && overlapItems[0].textContent.includes("Dec 21, 2026")
+          && overlapItems[0].textContent.includes("Dec 22, 2026")
+          && overlapBars.length === 2,
+        "Case 9: overlapping tasks must appear in the Summary and employee Gantt."
+      );
+      overlapCards[1].dataset.taskStart = "2026-12-23";
+      global.renderEmployeeTaskViews();
+      assert(
+        document.querySelectorAll("#summaryTaskOverlaps .task-overlap-item").length === 0
+          && document.querySelectorAll("#employeeGanttCharts .employee-gantt-bar.overlap").length === 0,
+        "Case 9: a non-overlapping date change must clear overlap indicators."
+      );
+      overlapCards[1].dataset.taskStart = "2026-12-22";
+      global.renderEmployeeTaskViews();
+      overlapItems = Array.from(document.querySelectorAll("#summaryTaskOverlaps .task-overlap-item"));
+      assert(
+        overlapItems.length === 1 && overlapItems[0].textContent.includes("Dec 22, 2026"),
+        "Case 9: inclusive single-day overlap must remain visible."
+      );
+      overlapCards[1].dataset.taskStart = "not-a-date";
+      global.renderEmployeeTaskViews();
+      assert(
+        !Array.from(document.querySelectorAll("#employeeGanttCharts .employee-gantt-task-label"))
+          .some((label) => label.textContent.includes("Task B"))
+          && document.querySelectorAll("#summaryTaskOverlaps .task-overlap-item").length === 0,
+        "Case 9: tasks without valid dates must be excluded."
+      );
+      results.case9 = "passed";
+
+      const controls = Array.from(document.querySelectorAll("input, select, textarea"));
+      const missingNames = controls.filter((control) =>
+        !control.labels.length && !control.hasAttribute("aria-label") && !control.hasAttribute("aria-labelledby")
+      );
+      const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+      const projectTabs = Array.from(document.querySelectorAll('.subtabs[aria-label="Project views"] [role="tab"]'));
+      projectTabs[0].focus();
+      projectTabs[0].dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowRight", bubbles: true }));
+      assert(
+        !missingNames.length
+          && tabs.length > 0
+          && tabs.every((tab) =>
+            tab.hasAttribute("aria-selected")
+            && tab.hasAttribute("aria-controls")
+            && document.getElementById(tab.getAttribute("aria-controls"))?.getAttribute("aria-labelledby") === tab.id
+          )
+          && document.activeElement === projectTabs[1]
+          && projectTabs[1].getAttribute("aria-selected") === "true"
+          && document.querySelector(".task-display-card .status")?.textContent.trim()
+          && Array.from(document.querySelectorAll(".task-display-card .display-value"))
+            .some((value) => value.querySelector("span")?.textContent === "Priority" && value.querySelector("strong")?.textContent.trim()),
+        "Form controls, tab states, and text status/priority labels must be accessible."
+      );
+      results.accessibility = "passed";
+      return results;
+    } finally {
+      restoreTaskCards(savedCards);
+      restoreEmployeeForms(savedForms);
+      document.getElementById("summaryGanttRange").value = ganttRange;
+      global.renderSummaryGantt(ganttRange);
+      global.renderProject(activeProject);
+      global.renderSummaryDashboard();
+      global.renderEmployeeTaskViews();
+      const originalProjectButton = document.querySelector(`.project-button[data-project="${activeProject}"]`);
+      originalProjectButton?.click();
+      if (activeProjectSubview) {
+        document.querySelector(`[data-project-subview="${activeProjectSubview}"]`)?.click();
+      }
+      if (activeEmployeeSubview) {
+        document.querySelector(`[data-employee-subview="${activeEmployeeSubview}"]`)?.click();
+      }
+      document.querySelector(`.nav-button[data-view="${activeView}"]`)?.click();
+    }
+  }
+
+  global.runStageSixValidation = runStageSixValidation;
+})(window);
