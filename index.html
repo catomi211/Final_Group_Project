@@ -391,7 +391,7 @@
       background: var(--surface);
     }
 
-    .cost-summary-card h4 {
+    .cost-summary-card h3, .cost-summary-card h4 {
       margin: 0 0 12px;
       color: var(--ink);
     }
@@ -445,6 +445,8 @@
 
     .cost-unavailable p { margin: 0; }
     .cost-unavailable ul { margin-bottom: 0; }
+    .cost-unavailable details { margin-top: 8px; }
+    .cost-unavailable summary { cursor: pointer; font-weight: 700; }
 
     .project-summary-card h3 {
       margin: 0 0 8px;
@@ -1561,16 +1563,6 @@
 
               <div class="card span-12">
                 <div class="card-header">
-                  <h3>Cost summary and budget</h3>
-                </div>
-                <div class="card-body">
-                  <p class="help">Projected labor cost uses scheduled hours and employee hourly wages. Phase estimates are displayed separately and are not included in project cost.</p>
-                  <div id="summaryCostResults" class="cost-summary-grid" aria-live="polite"></div>
-                </div>
-              </div>
-
-              <div class="card span-12">
-                <div class="card-header">
                   <h3>Past-due tasks across all projects <span id="summaryPastDueCount"></span></h3>
                 </div>
                 <div class="card-body">
@@ -1589,6 +1581,16 @@
                 </div>
                 <div class="card-body">
                   <div class="month-calendar" id="summaryCalendar" aria-label="All-project calendar"></div>
+                </div>
+              </div>
+
+              <div class="card span-12">
+                <div class="card-header">
+                  <h3>Cost summary and budget</h3>
+                </div>
+                <div class="card-body">
+                  <p class="help">Projected labor cost uses scheduled hours and employee hourly wages. Phase estimates are displayed separately and are not included in project cost.</p>
+                  <div id="summaryCostResults" class="cost-summary-grid" aria-live="polite"></div>
                 </div>
               </div>
 
@@ -1977,6 +1979,15 @@
               </div>
             </div>
           </div>
+            <div class="card">
+              <div class="card-header">
+                <h2>Employee weekly pay</h2>
+              </div>
+              <div class="card-body">
+                <p class="help">Pay is calculated from actual hours worked and the employee's hourly wage for the week shown. Scheduled pay is a separate estimate, not payroll.</p>
+                <div id="employeeWeeklyPayResults" class="cost-summary-grid" aria-live="polite"></div>
+              </div>
+            </div>
           </div>
           <div class="subview" id="employeeGantt">
             <div class="card">
@@ -2251,6 +2262,21 @@
       container.appendChild(metric);
     }
 
+    function appendErrorDisclosure(container, errors) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "View specific errors";
+      details.appendChild(summary);
+      const list = document.createElement("ul");
+      errors.forEach((error) => {
+        const item = document.createElement("li");
+        item.textContent = error;
+        list.appendChild(item);
+      });
+      details.appendChild(list);
+      container.appendChild(details);
+    }
+
     function renderCostCard(container, projectKey, result, includePhaseEstimates) {
       const project = projectInfo[projectKey];
       const card = document.createElement("article");
@@ -2264,15 +2290,9 @@
         unavailable.className = "cost-unavailable";
         unavailable.setAttribute("role", "status");
         const message = document.createElement("p");
-        message.textContent = "Cost cannot be calculated from the current schedule and inputs.";
+        message.textContent = "Cost cannot be calculated from the current schedule inputs.";
         unavailable.appendChild(message);
-        const errors = document.createElement("ul");
-        result.errors.forEach((error) => {
-          const item = document.createElement("li");
-          item.textContent = error;
-          errors.appendChild(item);
-        });
-        unavailable.appendChild(errors);
+        appendErrorDisclosure(unavailable, result.errors);
         card.appendChild(unavailable);
       } else {
         const metrics = document.createElement("div");
@@ -2330,6 +2350,52 @@
       const projectContainer = document.getElementById("projectCostResults");
       projectContainer.replaceChildren();
       renderCostCard(projectContainer, activeProjectKey, results.get(activeProjectKey), false);
+    }
+
+    function renderEmployeeWeeklyPay() {
+      const container = document.getElementById("employeeWeeklyPayResults");
+      container.replaceChildren();
+      document.querySelectorAll(".employee-card").forEach((employeeCard) => {
+        const form = employeeCard.querySelector(".employee-edit-form");
+        const name = form.elements.namedItem("name").value.trim() || "Unnamed employee";
+        const weekStart = form.elements.namedItem("week").value;
+        const result = CostEngine.calculateWeeklyPay(
+          form.elements.namedItem("wage").value,
+          form.elements.namedItem("actual").value,
+          form.elements.namedItem("scheduled").value
+        );
+        const card = document.createElement("article");
+        card.className = "cost-summary-card employee-weekly-pay-card";
+        const title = document.createElement("h3");
+        title.textContent = name;
+        card.appendChild(title);
+        const weekLabel = document.createElement("p");
+        weekLabel.className = "help";
+        weekLabel.textContent = `Week starting: ${weekStart ? formatDate(weekStart) : "Not set"}`;
+        card.appendChild(weekLabel);
+
+        const errors = result.ok ? [] : result.errors.slice();
+        if (!weekStart) errors.unshift("Enter a week starting date.");
+        if (!result.ok || errors.length) {
+          const unavailable = document.createElement("div");
+          unavailable.className = "cost-unavailable";
+          const message = document.createElement("p");
+          message.textContent = "Weekly pay cannot be calculated from the current employee inputs.";
+          unavailable.appendChild(message);
+          appendErrorDisclosure(unavailable, errors);
+          card.appendChild(unavailable);
+        } else {
+          const metrics = document.createElement("div");
+          metrics.className = "cost-metric-list";
+          appendCostMetric(metrics, "Hourly wage", `${formatMoney(result.hourlyWage)}/hour`);
+          appendCostMetric(metrics, "Actual hours worked", `${result.actualHours} hours`);
+          appendCostMetric(metrics, "Employee weekly pay", formatMoney(result.actualPay));
+          appendCostMetric(metrics, "Scheduled hours", `${result.scheduledHours} hours`);
+          appendCostMetric(metrics, "Scheduled pay estimate", formatMoney(result.scheduledPayEstimate));
+          card.appendChild(metrics);
+        }
+        container.appendChild(card);
+      });
     }
 
     function renderSchedulingResult(result) {
@@ -3395,6 +3461,7 @@
       sortEmployeeCards();
       renderTeamWorkload();
       renderEmployeeTaskViews();
+      renderEmployeeWeeklyPay();
       clearSchedulingResults();
       renderCostViews(selectedProject);
       showToast(`${name} details updated in this mockup`);
@@ -3481,6 +3548,7 @@
       if (event.target.closest("#projectEditForm, .task-edit-form, .employee-edit-form")) {
         clearSchedulingResults();
       }
+      if (event.target.closest(".employee-edit-form")) renderEmployeeWeeklyPay();
     });
 
     document.addEventListener("submit", (event) => {
@@ -3513,8 +3581,12 @@
     document.getElementById("employeeSort").addEventListener("change", () => {
       updateEmployeeSortOrderLabels();
       sortEmployeeCards();
+      renderEmployeeWeeklyPay();
     });
-    document.getElementById("employeeSortOrder").addEventListener("change", sortEmployeeCards);
+    document.getElementById("employeeSortOrder").addEventListener("change", () => {
+      sortEmployeeCards();
+      renderEmployeeWeeklyPay();
+    });
     document.getElementById("summaryGanttRange").addEventListener("change", (event) => {
       renderSummaryGantt(event.currentTarget.value);
     });
@@ -3600,6 +3672,7 @@
       sortEmployeeCards();
       renderTeamWorkload();
       renderEmployeeTaskViews();
+      renderEmployeeWeeklyPay();
       card.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
@@ -3611,6 +3684,7 @@
     renderProject(selectedProject);
     renderSummaryGantt();
     renderEmployeeTaskViews();
+    renderEmployeeWeeklyPay();
   </script>
 </body>
 </html>

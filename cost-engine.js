@@ -145,7 +145,30 @@
     };
   }
 
-  const api = Object.freeze({ calculateProjectCosts });
+  function calculateWeeklyPay(hourlyWage, actualHours, scheduledHours) {
+    const errors = [];
+    const wage = readMoneyAmount(hourlyWage, "Hourly wage (US$/hour)", errors);
+    const actual = readNonNegativeNumber(actualHours, "Actual hours (hours/week)", errors);
+    const scheduled = readNonNegativeNumber(scheduledHours, "Scheduled hours (hours/week)", errors);
+    if (errors.length) return { ok: false, errors };
+
+    const actualPay = roundToCents(wage * actual);
+    const scheduledPayEstimate = roundToCents(wage * scheduled);
+    if (!Number.isFinite(actualPay) || !Number.isFinite(scheduledPayEstimate)) {
+      return { ok: false, errors: ["Weekly pay exceeds the supported currency precision."] };
+    }
+
+    return {
+      ok: true,
+      hourlyWage: roundToCents(wage),
+      actualHours: actual,
+      scheduledHours: scheduled,
+      actualPay,
+      scheduledPayEstimate
+    };
+  }
+
+  const api = Object.freeze({ calculateProjectCosts, calculateWeeklyPay });
   global.CostEngine = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -145,3 +145,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Plan and implement Stage 3 cost and budget monitoring, explaining the major changes and platform impact.
 - **Changed:** Added a cost calculation module, cost and budget summaries for projects and the dashboard, cent-level cost inputs and displays, missing-wage handling, separate phase estimates, and the confirmed cost rules in spec.md.
 - **Worked:** Yes. Browser validation passed for the exact cost example (US$280.00 labor, US$330.00 total, US$20.00 under budget), at/over-budget states, zero and missing wages, duplicate hours, negative delivery cost, live wage updates, and keeping valid scheduling available without a wage. `git diff --check` and editor diagnostics passed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Move the Summary cost widget below the all-project calendar, make cost errors expandable, and add weekly pay under Employees.
+- **Changed:** Repositioned the widget, made detailed cost errors expandable under the requested concise message, and added employee weekly pay based on actual hours with scheduled pay shown as an estimate for each profile's selected week. Updated the related spec and weekly-pay validation case.
+- **Worked:** Yes. Browser checks confirmed widget placement, collapsed/expanded cost errors, actual pay of US$300.00 for 12 hours at US$25/hour, a separate scheduled estimate of US$400.00 for 16 hours, and no browser errors.
