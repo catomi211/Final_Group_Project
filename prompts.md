@@ -150,3 +150,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Move the Summary cost widget below the all-project calendar, make cost errors expandable, and add weekly pay under Employees.
 - **Changed:** Repositioned the widget, made detailed cost errors expandable under the requested concise message, and added employee weekly pay based on actual hours with scheduled pay shown as an estimate for each profile's selected week. Updated the related spec and weekly-pay validation case.
 - **Worked:** Yes. Browser checks confirmed widget placement, collapsed/expanded cost errors, actual pay of US$300.00 for 12 hours at US$25/hour, a separate scheduled estimate of US$400.00 for 16 hours, and no browser errors.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Add “Employee weekly pay” as an overall Employees section like Employee profiles and Workload Gantt.
+- **Changed:** Added a dedicated Employee weekly pay subtab and moved the existing pay card into its own subview; documented the separate subtab in spec.md.
+- **Worked:** Yes. Browser checks confirmed the three subtabs switch independently, and weekly-pay case 7 showed 12 actual hours at US$25/hour as US$300.00 pay and 16 scheduled hours as a separate US$400.00 estimate. `git diff --check` passed.
