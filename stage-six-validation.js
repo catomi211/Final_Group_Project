@@ -324,7 +324,7 @@
       const projectButton = document.querySelector('.project-button[data-project="Riverside"]');
       projectButton.click();
       employeeForm.elements.namedItem("week").value = "2026-12-07";
-      const taskCard = makeTaskCard("Riverside", "Deliver draft", "In progress", "Medium", 50, "2026-12-07", "2026-12-08", "Employee A", 12);
+      const taskCard = makeTaskCard("Riverside", "Deliver draft", "In progress", "Medium", 50, "2026-12-07", "2026-12-08", "Employee A", 40);
       replaceTaskCards([taskCard]);
       taskCard.querySelector(".task-progress-slider").value = "60";
       taskCard.querySelector(".task-progress-output").textContent = "50%";
@@ -389,6 +389,72 @@
           && csv.includes("2026-12-08")
           && csv.includes(",60,"),
         "Case 8: downloaded schedule must include the same task details and progress."
+      );
+      const csvRows = csv.replace(/^\uFEFF/, "").split("\r\n");
+      const taskTableIndex = csvRows.indexOf("Consolidated Task Table");
+      const taskHeaders = csvRows[taskTableIndex + 1] || "";
+      const taskRows = csvRows.slice(taskTableIndex + 2).filter(Boolean);
+      const draftRows = taskRows.filter((row) => row.startsWith("Deliver draft,"));
+      const draftFields = draftRows[0]?.split(",") || [];
+      const summaryValue = (label) =>
+        csvRows.find((row) => row.startsWith(`${label},`))?.split(",")[1];
+      assert(
+        csvRows[0] === "Project Summary"
+          && csvRows.includes("Additional Cost Estimates")
+          && csvRows[taskTableIndex - 1] === ""
+          && taskHeaders === "Task Name,Status,Priority,Assigned Employee(s),Scheduled Start,Scheduled End,Progress (%),Total Allocated Hours (hours),Average Hourly Wage (US$/hour),Total Labor Cost (US$)"
+          && !taskHeaders.includes("Record type")
+          && !taskHeaders.includes("Task Start")
+          && !taskHeaders.includes("Task End")
+          && draftRows.length === 1
+          && draftFields[4] === "2026-12-07"
+          && draftFields[5] === "2026-12-08"
+          && Number(draftFields[6]) === 60
+          && Number(draftFields[7]) === 16
+          && Number(draftFields[8]) === 25
+          && Number(draftFields[9]) === 400
+          && Number(summaryValue("Total Project Cost (US$)")) === 5400,
+        "Case 8: the CSV must consolidate allocations and separate project and estimate summaries."
+      );
+      const reportOriginalCreateObjectURL = URL.createObjectURL;
+      const reportOriginalRevokeObjectURL = URL.revokeObjectURL;
+      const reportDownloadUrl = "blob:stage-six-report-pdf";
+      let reportPdfBlob = null;
+      URL.createObjectURL = (blob) => {
+        if (blob.type === "application/pdf") {
+          reportPdfBlob = blob;
+          return reportDownloadUrl;
+        }
+        return reportOriginalCreateObjectURL.call(URL, blob);
+      };
+      URL.revokeObjectURL = (url) => {
+        if (url !== reportDownloadUrl) reportOriginalRevokeObjectURL.call(URL, url);
+      };
+      let reportPdf;
+      try {
+        await global.downloadSchedulePdf();
+        assert(reportPdfBlob, "Case 8: executive project summary PDF was not produced.");
+        reportPdf = await reportPdfBlob.text();
+      } finally {
+        URL.createObjectURL = reportOriginalCreateObjectURL;
+        URL.revokeObjectURL = reportOriginalRevokeObjectURL;
+      }
+      assert(
+        reportPdf.startsWith("%PDF-1.4")
+          && reportPdf.includes("/Count 2")
+          && reportPdf.includes("/MediaBox [0 0 612 792]")
+          && reportPdf.includes("/MediaBox [0 0 792 612]")
+          && reportPdf.includes("/Subtype /Image")
+          && reportPdf.includes("Project Summary")
+          && reportPdf.includes("Project Information")
+          && reportPdf.includes("Cost Summary")
+          && reportPdf.includes("BUDGET STATUS")
+          && reportPdf.includes("Additional Cost Estimates")
+          && reportPdf.includes("Not included in total project cost")
+          && reportPdf.includes("Task Schedule")
+          && !reportPdf.includes("ManeFrame Engineers")
+          && !reportPdf.includes("Project schedule and cost summary"),
+        "Case 8: the project summary PDF must be a two-page executive report with a Gantt image."
       );
       const ganttPdf = await global.createImagePdfDocument("data:image/jpeg;base64,/9j/2Q==", 1, 1, 10, 10).text();
       const downloadButtons = [

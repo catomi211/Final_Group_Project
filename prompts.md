@@ -275,3 +275,13 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Replace download button labels with the file type followed by a download icon, consistently and accessibly.
 - **Changed:** Updated schedule CSV/PDF and Summary Gantt PDF buttons to show `CSV ⬇` or `PDF ⬇`, with descriptive accessible names and decorative icons hidden from screen readers. Kept existing button IDs, classes, and handlers, preserved prior bubble widths, and extended the download validation.
 - **Worked:** Yes. All nine spec validation cases and accessibility checks passed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Redesign the project summary PDF and simplify the schedule CSV into executive-friendly reports.
+- **Changed:** Replaced the text-heavy PDF with a two-page Letter report containing project information, a budget callout, additional estimates, and an embedded selected-project Gantt. Restructured the CSV into project metrics, estimate rows, and one consolidated row per task; updated the export regression checks and download specification.
+- **Worked:** Yes. All nine spec validation cases passed, including aggregated task hours and cost, PDF page/image structure, and accessibility; diff checks passed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Redesign the project summary PDF and simplify the schedule CSV into executive-friendly reports.
+- **Changed:** Replaced the text-heavy PDF with a two-page Letter report containing project information, a budget callout, additional estimates, and an embedded selected-project Gantt. Restructured the CSV into project metrics, estimate rows, and one consolidated row per task; updated the export regression checks and download specification.
+- **Worked:** Yes. All nine spec validation cases passed, including aggregated task hours and cost, PDF page/image structure, and accessibility; diff checks passed.
