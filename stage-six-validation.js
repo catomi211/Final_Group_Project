@@ -390,6 +390,25 @@
           && csv.includes(",60,"),
         "Case 8: downloaded schedule must include the same task details and progress."
       );
+      const ganttPdf = await global.createImagePdfDocument("data:image/jpeg;base64,/9j/2Q==", 1, 1, 10, 10).text();
+      const downloadButtons = [
+        ["downloadScheduleCsv", "CSV ⬇", "Download CSV"],
+        ["downloadSchedulePdf", "PDF ⬇", "Download PDF"],
+        ["downloadSummaryGanttPdf", "PDF ⬇", "Download PDF"]
+      ];
+      assert(
+        downloadButtons.every(([id, label, accessibleName]) => {
+          const button = document.getElementById(id);
+          return button
+            && button.textContent.trim() === label
+            && button.getAttribute("aria-label") === accessibleName
+            && button.querySelector('[aria-hidden="true"]')?.textContent === "⬇";
+        })
+          && ganttPdf.startsWith("%PDF-1.4")
+          && ganttPdf.includes("/Subtype /Image")
+          && ganttPdf.includes("/Filter /DCTDecode"),
+        "Case 8: download buttons must use consistent labels, accessible names, and a chart-image PDF."
+      );
       results.case8 = "passed";
 
       const overlapCards = [

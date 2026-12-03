@@ -265,3 +265,13 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Make sure to commit and push everything.
 - **Changed:** Verified the Stage 6 changes were already pushed; tracked the remaining Windows folder metadata file and recorded this request.
 - **Worked:** Yes. The working tree changes were validated and pushed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Add a Download PDF button to the All-project Gantt chart in Project Summary and export the currently displayed chart.
+- **Changed:** Added a header button that exports the current chart range as a high-resolution image in a proportionally sized PDF, and documented the new download.
+- **Worked:** Not fully verified. HTML structure and diff checks passed, but browser execution was declined, so the PDF download and the nine spec validation cases could not be run.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Replace download button labels with the file type followed by a download icon, consistently and accessibly.
+- **Changed:** Updated schedule CSV/PDF and Summary Gantt PDF buttons to show `CSV ⬇` or `PDF ⬇`, with descriptive accessible names and decorative icons hidden from screen readers. Kept existing button IDs, classes, and handlers, preserved prior bubble widths, and extended the download validation.
+- **Worked:** Yes. All nine spec validation cases and accessibility checks passed.

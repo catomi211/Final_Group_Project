@@ -150,6 +150,15 @@
       gap: 8px;
     }
 
+    .download-actions #downloadScheduleCsv,
+    .download-actions #downloadSchedulePdf {
+      min-width: 207px;
+    }
+
+    .summary-gantt-header-title #downloadSummaryGanttPdf {
+      min-width: 137px;
+    }
+
     .download-context {
       color: var(--muted);
       font-size: 12px;
@@ -222,6 +231,13 @@
     .card-header h2, .card-header h3 {
       margin: 0;
       font-size: 16px;
+    }
+
+    .summary-gantt-header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
     .card-body { padding: 20px; }
@@ -1679,6 +1695,7 @@
       .topbar-actions { display: flex; }
       .topbar-actions .btn:not(#openUserGuide) { display: none; }
       .download-actions { width: 100%; }
+      .summary-gantt-card-header, .summary-gantt-header-title { flex-wrap: wrap; }
       .user-guide-dialog {
         width: calc(100vw - 20px);
         max-width: calc(100vw - 20px);
@@ -1755,8 +1772,8 @@
         <h1 id="pageTitle">Project Summary</h1>
         <div class="download-actions" role="group" aria-label="Project downloads">
           <span class="download-context">Selected project: <strong id="downloadProjectName">Riverside Office Build</strong></span>
-          <button class="btn secondary" type="button" id="downloadScheduleCsv">Download schedule CSV</button>
-          <button class="btn secondary" type="button" id="downloadSchedulePdf">Download schedule PDF</button>
+          <button class="btn secondary" type="button" id="downloadScheduleCsv" aria-label="Download CSV">CSV <span aria-hidden="true">⬇</span></button>
+          <button class="btn secondary" type="button" id="downloadSchedulePdf" aria-label="Download PDF">PDF <span aria-hidden="true">⬇</span></button>
         </div>
         <div class="topbar-actions">
           <button class="btn secondary" type="button" id="openUserGuide">User guide</button>
@@ -1878,8 +1895,11 @@
               </div>
 
               <div class="card span-12">
-                <div class="card-header">
-                  <h3>All-project Gantt chart</h3>
+                <div class="card-header summary-gantt-card-header">
+                  <div class="summary-gantt-header-title">
+                    <h3>All-project Gantt chart</h3>
+                    <button class="btn secondary" type="button" id="downloadSummaryGanttPdf" aria-label="Download PDF">PDF <span aria-hidden="true">⬇</span></button>
+                  </div>
                   <label class="sort-control" for="summaryGanttRange">Show
                     <select id="summaryGanttRange">
                       <option value="3d">Next 3 days</option>
@@ -2381,7 +2401,7 @@
         <h3 id="guideCostsHeading">Understand costs and downloads</h3>
         <ul>
           <li>Labor cost is scheduled employee hours multiplied by each employee's hourly wage. Total project cost adds delivery cost; the app compares it with, but never changes, the predetermined budget.</li>
-          <li>Download the selected project's schedule and cost summary as CSV or PDF using the buttons in the page header. Use <strong>Print Gantt</strong> on the Timeline tab to print the chart.</li>
+          <li>Download the selected project's schedule and cost summary as CSV or PDF using the buttons in the page header. Use <strong>Download PDF</strong> on the Summary's All-project Gantt chart to save its current range, or use <strong>Print Gantt</strong> on the Timeline tab.</li>
           <li>If cost is unavailable, review the displayed message and its expandable list of causes. A missing wage can prevent cost calculation without making a valid schedule unavailable.</li>
         </ul>
       </section>
@@ -3011,6 +3031,137 @@
       pdf += `trailer\n<< /Size ${objects.length} /Root 1 0 R >>\n`;
       pdf += `startxref\n${crossReferenceOffset}\n%%EOF\n`;
       return pdf;
+    }
+
+    function createImagePdfDocument(imageDataUrl, imageWidth, imageHeight, pageWidth, pageHeight) {
+      const imageBytes = Uint8Array.from(atob(imageDataUrl.split(",")[1]), (character) => character.charCodeAt(0));
+      const encoder = new TextEncoder();
+      const toBytes = (value) => encoder.encode(value);
+      const chunks = [toBytes("%PDF-1.4\n")];
+      const offsets = [0];
+      let byteLength = chunks[0].length;
+      const addObject = (id, parts) => {
+        offsets[id] = byteLength;
+        const objectParts = [toBytes(`${id} 0 obj\n`), ...parts, toBytes("\nendobj\n")];
+        objectParts.forEach((part) => {
+          chunks.push(part);
+          byteLength += part.length;
+        });
+      };
+      const pageContent = toBytes(`q ${pageWidth.toFixed(2)} 0 0 ${pageHeight.toFixed(2)} 0 0 cm /Chart Do Q`);
+
+      addObject(1, [toBytes("<< /Type /Catalog /Pages 2 0 R >>")]);
+      addObject(2, [toBytes("<< /Type /Pages /Kids [3 0 R] /Count 1 >>")]);
+      addObject(3, [toBytes(
+        `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pageWidth.toFixed(2)} ${pageHeight.toFixed(2)}] ` +
+        `/Resources << /XObject << /Chart 4 0 R >> >> /Contents 5 0 R >>`
+      )]);
+      addObject(4, [
+        toBytes(
+          `<< /Type /XObject /Subtype /Image /Width ${imageWidth} /Height ${imageHeight} ` +
+          `/ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${imageBytes.length} >>\nstream\n`
+        ),
+        imageBytes,
+        toBytes("\nendstream")
+      ]);
+      addObject(5, [
+        toBytes(`<< /Length ${pageContent.length} >>\nstream\n`),
+        pageContent,
+        toBytes("\nendstream")
+      ]);
+
+      const crossReferenceOffset = byteLength;
+      let crossReference = `xref\n0 ${offsets.length}\n0000000000 65535 f \n`;
+      for (let id = 1; id < offsets.length; id += 1) {
+        crossReference += `${String(offsets[id]).padStart(10, "0")} 00000 n \n`;
+      }
+      crossReference +=
+        `trailer\n<< /Size ${offsets.length} /Root 1 0 R >>\n` +
+        `startxref\n${crossReferenceOffset}\n%%EOF\n`;
+      chunks.push(toBytes(crossReference));
+      return new Blob(chunks, { type: "application/pdf" });
+    }
+
+    async function downloadSummaryGanttPdf() {
+      const chart = document.getElementById("summaryGantt");
+      const period = document.getElementById("summaryGanttPeriod");
+      const chartWidth = chart?.getBoundingClientRect().width || 0;
+      const chartHeight = chart?.getBoundingClientRect().height || 0;
+      if (!chart || !period || !chartWidth || !chartHeight) {
+        showToast("The All-project Gantt chart is not available to download.");
+        return;
+      }
+
+      let svgUrl;
+      try {
+        const padding = 18;
+        const titleHeight = 28;
+        const periodHeight = 24;
+        const exportWidth = Math.ceil(chartWidth + padding * 2);
+        const exportHeight = Math.ceil(chartHeight + titleHeight + periodHeight + padding * 2);
+        const scale = 3;
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+        svg.setAttribute("width", String(exportWidth));
+        svg.setAttribute("height", String(exportHeight));
+        svg.setAttribute("viewBox", `0 0 ${exportWidth} ${exportHeight}`);
+
+        const stylesheet = document.createElementNS("http://www.w3.org/2000/svg", "style");
+        stylesheet.textContent = document.querySelector("head style")?.textContent || "";
+        stylesheet.textContent +=
+          `\n.summary-gantt-export { box-sizing: border-box; width: ${exportWidth}px; padding: ${padding}px; ` +
+          `background: #fff; color: #18324a; font-family: Inter, "Segoe UI", Arial, sans-serif; }`;
+        svg.appendChild(stylesheet);
+
+        const foreignObject = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject");
+        foreignObject.setAttribute("width", String(exportWidth));
+        foreignObject.setAttribute("height", String(exportHeight));
+        const wrapper = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
+        wrapper.setAttribute("class", "summary-gantt-export");
+        const heading = document.createElementNS("http://www.w3.org/1999/xhtml", "h2");
+        heading.textContent = "All-project Gantt chart";
+        heading.setAttribute("style", `margin: 0 0 8px; font-size: 18px; line-height: ${titleHeight - 8}px;`);
+        const periodCopy = document.createElementNS("http://www.w3.org/1999/xhtml", "p");
+        periodCopy.textContent = period.textContent;
+        periodCopy.setAttribute("style", `margin: 0 0 6px; color: #66788a; font-size: 12px; line-height: ${periodHeight - 6}px;`);
+        const chartCopy = chart.cloneNode(true);
+        chartCopy.style.width = `${chartWidth}px`;
+        chartCopy.style.maxWidth = "none";
+        wrapper.append(heading, periodCopy, chartCopy);
+        foreignObject.appendChild(wrapper);
+        svg.appendChild(foreignObject);
+
+        const svgBlob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml;charset=utf-8" });
+        svgUrl = URL.createObjectURL(svgBlob);
+        const image = new Image();
+        await new Promise((resolve, reject) => {
+          image.onload = resolve;
+          image.onerror = () => reject(new Error("The chart image could not be rendered."));
+          image.src = svgUrl;
+        });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = exportWidth * scale;
+        canvas.height = exportHeight * scale;
+        const context = canvas.getContext("2d");
+        if (!context) throw new Error("The browser could not create a chart image.");
+        context.fillStyle = "#ffffff";
+        context.fillRect(0, 0, canvas.width, canvas.height);
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        const imageDataUrl = canvas.toDataURL("image/jpeg", 0.96);
+        const pdf = createImagePdfDocument(
+          imageDataUrl,
+          canvas.width,
+          canvas.height,
+          exportWidth * 0.75,
+          exportHeight * 0.75
+        );
+        triggerFileDownload(pdf, "all_project_gantt_chart.pdf");
+      } catch (error) {
+        showToast(`Could not download the Gantt PDF: ${error.message || "Chart rendering failed."}`);
+      } finally {
+        if (svgUrl) URL.revokeObjectURL(svgUrl);
+      }
     }
 
     function downloadSchedulePdf() {
@@ -5034,6 +5185,7 @@
     document.getElementById("dailyScheduleDate").addEventListener("change", renderDailySchedule);
     document.getElementById("downloadScheduleCsv").addEventListener("click", downloadScheduleCsv);
     document.getElementById("downloadSchedulePdf").addEventListener("click", downloadSchedulePdf);
+    document.getElementById("downloadSummaryGanttPdf").addEventListener("click", downloadSummaryGanttPdf);
     document.getElementById("printProjectGantt").addEventListener("click", () => window.print());
 
     document.addEventListener("input", (event) => {
