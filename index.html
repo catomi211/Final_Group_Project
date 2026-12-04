@@ -2966,10 +2966,26 @@
         costs.ok ? costs.budgetVariance : "",
         budgetStatus
       ];
-      const summaryWidths = [22, 42, 18, 18, 18, 18];
+      const taskTableHeaders = ["Task Name", "Priority", "Assigned Employee", "Start", "End", "Progress"];
+      const taskTableRows = taskRows.map((row) => [
+        row[0],
+        row[2],
+        row[3],
+        row[4],
+        row[5],
+        row[6]
+      ]);
+      const summaryWidths = [
+        columnWidth(["Task Name", ...taskTableRows.map((row) => row[0])]),
+        columnWidth(["Priority", ...taskTableRows.map((row) => row[1])]),
+        columnWidth(["Assigned Employee", ...taskTableRows.map((row) => row[2])]),
+        columnWidth(["Start", ...taskTableRows.map((row) => shortDate(row[3]))]),
+        columnWidth(["End", ...taskTableRows.map((row) => shortDate(row[4]))]),
+        columnWidth(["Progress", ...taskTableRows.map((row) => row[5])])
+      ];
       const summaryWorksheet =
         worksheetStart("Project Summary")
-        + `<Column ss:Width="${summaryWidths[0]}"/><Column ss:Width="${summaryWidths[1]}"/>`
+        + summaryWidths.map((width) => `<Column ss:Width="${width}"/>`).join("")
         + summaryRows.join("")
         + textRow(["Cost Summary"], ["Section"], 22)
         + `<Row>${costHeaders.map((header) => cell(header, "Header")).join("")}</Row>`
@@ -2977,6 +2993,17 @@
           ? (value === "" ? cell("", "CurrencyAlt") : numericCell(value, "CurrencyAlt"))
           : cell(value, "TextAlt")).join("")}</Row>`
         + (costs.ok ? "" : textRow(["Cost Calculation Note", costs.errors.join(" ")], ["Text", "Text"]))
+        + textRow(["Consolidated Task Table"], ["Section"], 22)
+        + `<Row>${taskTableHeaders.map((header) => cell(header, "Header")).join("")}</Row>`
+        + taskTableRows.map((row, rowIndex) => {
+          const alternate = rowIndex % 2 === 1;
+          return `<Row>${row.map((value, index) => {
+            if (index === 3 || index === 4) return cell(shortDate(value), alternate ? "DateAlt" : "Date");
+            if (index === 5) return numericCell(value === "" ? 0 : Number(value) / 100, alternate ? "PercentAlt" : "Percent");
+            return cell(value, alternate ? "TextAlt" : "Text");
+          }).join("")}</Row>`;
+        }).join("")
+        + `<x:AutoFilter x:Range="R${summaryRows.length + 5}C1:R${summaryRows.length + taskTableRows.length + 5}C6"/>`
         + worksheetEnd;
       const estimateHeaders = ["Estimate", "Amount"];
       const estimateRows = project.phases.length

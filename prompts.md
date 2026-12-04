@@ -307,6 +307,11 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Worked:** Static workbook-source checks and `git diff --check` passed. The export includes separate styled worksheets, filters, fitted widths, concise headers, date/currency/percentage styles, and left/right alignment.
 
 - **Entered by:** Naomi Catalan
+- **Asked:** Add a consolidated task table back to the Excel Project Summary worksheet.
+- **Changed:** Added the consolidated table with Task Name, Priority, Assigned Employee, Start, End, and Progress using the cost summary header and alternating-row styles, MM/DD/YY dates, percentage formatting, and fitted column widths.
+- **Worked:** Static task-table source checks and `git diff --check` passed.
+
+- **Entered by:** Naomi Catalan
 - **Asked:** Explain the difference between scheduled and actual hours.
 - **Changed:** Explained that scheduled hours are calculated task allocations from project schedules, while actual hours are employee-entered hours worked for the selected week. Clarified that scheduled hours drive labor cost and scheduled-pay estimates, and actual hours drive actual weekly pay; no application files changed.
 - **Worked:** Yes. The existing schedule and pay implementation matches the explanation, and no code or validation behavior was changed.
