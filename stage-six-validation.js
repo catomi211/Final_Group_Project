@@ -202,10 +202,26 @@
             && gidWorkloadCard?.textContent.includes("Scheduled: 14.24 hours")
             && gidWorkloadCard.textContent.includes("US$1,352.80")
             && gidPayCard?.textContent.includes("14.24 hours")
-            && gidPayCard.textContent.includes("US$1,352.80"),
+            && gidPayCard.textContent.includes("US$1,352.80")
+            && document.getElementById("calculateProjectSchedule").textContent === "Clear schedule",
           "Case 11: scheduling Bountiful must refresh Gid's weekly hours from allocations across projects."
         );
         results.case11 = "passed";
+        document.querySelector('.nav-button[data-view="summary"]').click();
+        document.querySelector('.project-button[data-project="Bountiful"]').click();
+        document.querySelector('[data-project-subview="ganttView"]').click();
+        assert(
+          !document.getElementById("schedulingResults").hidden
+            && document.getElementById("calculateProjectSchedule").textContent === "Clear schedule",
+          "Case 17: a scheduled project must retain its schedule and toggle state across project navigation."
+        );
+        document.getElementById("calculateProjectSchedule").click();
+        assert(
+          document.getElementById("schedulingResults").hidden
+            && document.getElementById("calculateProjectSchedule").textContent === "Schedule project",
+          "Case 17: clicking Clear schedule must clear the saved result and restore the schedule action."
+        );
+        results.case17 = "passed";
       } finally {
         gidForm.elements.namedItem("week").value = originalGidWeek;
         global.renderSummaryDashboard();
@@ -236,6 +252,30 @@
       );
       if (!sectionWasExpanded) sectionToggle.click();
       results.case12 = "passed";
+
+      ["Recent updates and upcoming due dates", "Team workload"].forEach((headingText) => {
+        const card = Array.from(document.querySelectorAll("#overview > .grid > .card"))
+          .find((item) => item.querySelector(".card-header h3")?.textContent.trim() === headingText);
+        const body = card?.querySelector(":scope > .card-body");
+        const toggle = card?.querySelector(".summary-section-toggle");
+        const otherBody = Array.from(document.querySelectorAll("#overview > .grid > .card > .card-body"))
+          .find((item) => item !== body);
+        assert(card && body && toggle, `Case 15: the ${headingText} section must have a body and toggle.`);
+        toggle.click();
+        assert(
+          body.hidden
+            && getComputedStyle(body).display === "none"
+            && !card.querySelector(".card-header").hidden
+            && (!otherBody || !otherBody.hidden),
+          `Case 15: collapsing ${headingText} must hide its content while retaining its header.`
+        );
+        toggle.click();
+        assert(
+          !body.hidden && getComputedStyle(body).display !== "none",
+          `Case 15: expanding ${headingText} must reveal its content.`
+        );
+      });
+      results.case15 = "passed";
 
       const laborEmployees = [employee("Captain Moroni"), employee("Pahoran")];
       const laborSchedule = schedule(laborEmployees, [task("Task A", 12, ["Captain Moroni", "Pahoran"])]);
@@ -1064,6 +1104,84 @@
             if (card.classList.contains(`project-${remainingDeleteProjectKey.toLowerCase()}`)) card.remove();
           });
         }
+      }
+
+      const employeeCountBeforeDeleteTest = document.querySelectorAll(".employee-card").length;
+      let employeeFixtureCard = null;
+      let employeeTaskFixture = null;
+      const employeeDeleteConfirm = window.confirm;
+      try {
+        document.querySelector('.nav-button[data-view="employees"]').click();
+        document.getElementById("addEmployee").click();
+        employeeFixtureCard = Array.from(document.querySelectorAll(".employee-card"))
+          .find((card) => card.querySelector(".employee-edit-form").elements.namedItem("name").value === "New Employee");
+        const employeeFixtureForm = employeeFixtureCard.querySelector(".employee-edit-form");
+        employeeFixtureForm.elements.namedItem("name").value = "Validation Employee";
+        employeeFixtureForm.requestSubmit();
+        assert(
+          employeeFixtureCard.isConnected
+            && employeeFixtureCard.querySelector("h3").textContent === "Validation Employee",
+          "Case 16: the temporary employee must be created before deletion is tested."
+        );
+
+        document.querySelector('.project-button[data-project="Moroni"]').click();
+        document.querySelector('[data-project-subview="taskList"]').click();
+        document.getElementById("addTask").click();
+        employeeTaskFixture = activeTaskCard;
+        taskEditorForm.elements.namedItem("name").value = "Employee deletion fixture";
+        taskEditorForm.elements.namedItem("start").value = "2027-03-26";
+        taskEditorForm.elements.namedItem("end").value = "2027-03-26";
+        taskEditorForm.elements.namedItem("dependency").value = "None";
+        const employeeAssignment = Array.from(taskEditorForm.querySelectorAll('input[name="assignees"]'))
+          .find((input) => input.value === "Validation Employee");
+        assert(employeeAssignment, "Case 16: the temporary employee must be assignable to a task.");
+        employeeAssignment.checked = true;
+        taskEditorForm.requestSubmit();
+        assert(
+          employeeTaskFixture.dataset.taskAssignees === "Validation Employee",
+          "Case 16: the temporary task must record its employee assignment."
+        );
+
+        document.querySelector('.nav-button[data-view="employees"]').click();
+        employeeFixtureCard.querySelector(".edit-employee").click();
+        let employeeDeleteConfirmation = "";
+        window.confirm = (message) => {
+          employeeDeleteConfirmation = message;
+          return false;
+        };
+        employeeFixtureCard.querySelector(".delete-employee").click();
+        assert(
+          employeeFixtureCard.isConnected
+            && employeeTaskFixture.dataset.taskAssignees === "Validation Employee"
+            && employeeDeleteConfirmation.includes("1 assigned task will become unassigned"),
+          "Case 16: employee deletion must be cancelable and warn about assigned tasks."
+        );
+        window.confirm = () => true;
+        employeeFixtureCard.querySelector(".delete-employee").click();
+        assert(
+          !employeeFixtureCard.isConnected
+            && employeeTaskFixture.isConnected
+            && employeeTaskFixture.dataset.taskAssignees === ""
+            && employeeTaskFixture.querySelectorAll(".display-grid .display-value strong")[4].textContent === "Unassigned"
+            && !Array.from(document.querySelectorAll("#teamWorkload .team-workload-card strong"))
+              .some((heading) => heading.textContent === "Validation Employee")
+            && !Array.from(document.querySelectorAll("#employeeWeeklyPayResults .employee-weekly-pay-card h3"))
+              .some((heading) => heading.textContent === "Validation Employee")
+            && document.querySelectorAll(".employee-card").length === employeeCountBeforeDeleteTest,
+          "Case 16: confirming employee deletion must remove the employee and clear assigned task and workload references."
+        );
+        results.case16 = "passed";
+      } finally {
+        window.confirm = employeeDeleteConfirm;
+        if (employeeTaskFixture?.isConnected) employeeTaskFixture.remove();
+        if (employeeFixtureCard?.isConnected) employeeFixtureCard.remove();
+        invalidateProjectSchedules();
+        renderProject(selectedProject);
+        renderSummaryGantt();
+        renderSummaryDashboard();
+        renderEmployeeTaskViews();
+        renderMonthCalendar("summary");
+        renderMonthCalendar("project", selectedProject);
       }
 
       const controls = Array.from(document.querySelectorAll("input, select, textarea"));

@@ -395,3 +395,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Make Schedule project update employee scheduled hours; allow Summary sections to collapse and expand; add project and task deletion controls.
 - **Changed:** Refresh employee workload and pay summaries after scheduling; add accessible Summary disclosure buttons; add confirmed project/task deletion with dependent-task warnings and protection against deleting the final project. Updated the user guide, specification, and browser validation cases.
 - **Worked:** Yes. All fourteen specification cases and accessibility checks passed; `git diff --check` passed.
+
+- **Entered by:** Brittney Simagna
+- **Asked:** Fix Summary sections that did not actually collapse; add employee deletion; keep a project schedule active until toggled off.
+- **Changed:** Made hidden Summary card bodies override their grid display styles; added employee deletion with confirmation, task unassignment, and refreshed employee/project views; retained successful schedules per project across navigation with a Clear schedule toggle. Updated the user guide, specification, and browser checks.
+- **Worked:** Yes. All seventeen specification cases and accessibility checks passed; `git diff --check` passed.

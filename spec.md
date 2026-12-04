@@ -77,7 +77,7 @@ The following decisions and unresolved questions document the design review:
 - **Team handoffs:** Define the deliverables, dependencies, and acceptance owner for each stage, including final integration and review.
 - ignore this
 
-## Validation (fourteen cases)
+## Validation (seventeen cases)
 
 The following hand-worked cases define exact inputs and expected outputs.
 
@@ -102,6 +102,9 @@ The following hand-worked cases define exact inputs and expected outputs.
 12. **Summary section collapse and expand:** Every top-level Summary section must have a keyboard-accessible Collapse/Expand button with `aria-expanded` and a valid `aria-controls`. Collapse must hide only that section's body while retaining its header; expanding must restore its content without changing other sections.
 13. **Task deletion:** In the task editor, canceling Delete task must leave the task and its views unchanged. Confirming deletion must remove the task from its project, Summary, calendar, Gantt, cost, and workload views. If other tasks depend on it, the confirmation must explain that those dependencies will become unresolved.
 14. **Project deletion:** In Project details, canceling Delete project must leave the project unchanged. Confirming deletion must remove the project and its tasks from the sidebar, Summary, project views, and reports. The app must prevent deleting the final project.
+15. **Summary section visibility:** Collapse the "Recent updates and upcoming due dates" and "Team workload" sections. Their contents must have computed `display: none` while their headers remain visible. Expanding either section must restore its content without affecting the other section.
+16. **Employee deletion:** Canceling Delete employee must leave the employee and assignments unchanged. Confirming deletion must remove the employee from employee views and unassign them from their tasks, updating the assignment displays and dependent workload views.
+17. **Persistent project schedule:** Schedule a project, navigate to Summary and another project, then return to the scheduled project's Timeline. Its schedule results and Clear schedule button state must remain. Clicking Clear schedule must hide the results and restore the Schedule project button state.
 
 ## Out of scope
 - The app must not calculate or create a budget for a project; users provide the predetermined budget.

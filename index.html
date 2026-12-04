@@ -363,6 +363,7 @@
 
     #overview > .grid > .card > .card-header { flex-wrap: wrap; }
     .summary-section-toggle { flex: 0 0 auto; }
+    #overview > .grid > .card > .card-body[hidden] { display: none !important; }
 
     .summary-metrics {
       display: grid;
@@ -2279,7 +2280,7 @@
                     <div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="0"></div>
                     <div class="field full" role="group" aria-label="Employee capabilities"><span class="field-label">Capabilities <span class="unit-label">(enter each capability separately)</span></span><div class="capability-editor"><div class="capability-row"><input value=""><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div>
                     <div class="field full" role="group" aria-label="Daily availability, maximum 8 hours per day"><span class="field-label">Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></span><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div>
-                  </div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
+                  </div><div class="form-actions"><button class="btn danger delete-employee" type="button">Delete employee</button><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
                 </article>
               </div>
               </div>
@@ -2391,7 +2392,7 @@
       <section aria-labelledby="guideScheduleHeading">
         <h3 id="guideScheduleHeading">Create and review a schedule</h3>
         <ul>
-          <li>Open the project's <strong>Timeline</strong> tab and select <strong>Schedule project</strong>. The schedule uses Monday through Friday, excludes U.S. federal holidays, and limits work to each employee's availability, up to 8 hours per workday. Employee scheduled hours, workload, and pay estimates refresh from the task allocations.</li>
+          <li>Open the project's <strong>Timeline</strong> tab and select <strong>Schedule project</strong>. The schedule uses Monday through Friday, excludes U.S. federal holidays, and limits work to each employee's availability, up to 8 hours per workday. The schedule remains available as you navigate between views and projects; select <strong>Clear schedule</strong> to hide it. Editing project, task, or employee details invalidates saved schedules. Employee scheduled hours, workload, and pay estimates refresh from task allocations.</li>
           <li>Ready tasks are scheduled by priority, deadline, and task order. Dependent work begins on the next workday after its dependencies finish. This scheduling method is deterministic but does not guarantee a globally optimal finish date.</li>
           <li>Review any listed schedule conflicts. Check project and task date ranges, task assignments and capabilities, employee availability, and dependency names or cycles. Use the <strong>Daily</strong> and <strong>By employee</strong> tabs to review assignments.</li>
         </ul>
@@ -2409,7 +2410,7 @@
       <section aria-labelledby="guideEmployeesHeading">
         <h3 id="guideEmployeesHeading">Manage employee workload and pay</h3>
         <ul>
-          <li>Choose <strong>Employees</strong> to edit an employee's name, experience, hourly wage, capabilities, weekly availability, daily availability, selected week, and actual hours worked.</li>
+          <li>Choose <strong>Employees</strong> to edit an employee's name, experience, hourly wage, capabilities, weekly availability, daily availability, selected week, and actual hours worked. Use <strong>Delete employee</strong> in the edit form to remove an employee; tasks assigned to them will become unassigned.</li>
           <li>Scheduled weekly hours are calculated from assigned task allocations across projects; they are read-only. Actual pay is actual hours multiplied by hourly wage. Scheduled pay is shown separately as an estimate.</li>
           <li>The <strong>Workload Gantt</strong> shows assigned task date ranges across projects. Overlap markers compare inclusive planned dates; they do not detect hour-by-hour collisions.</li>
         </ul>
@@ -2686,6 +2687,7 @@
     }
 
     let selectedProject = "Moroni";
+    const projectSchedules = new Map();
     let currentProjectSchedule = null;
 
     function phaseInputField(labelText, value, type, attributes = {}) {
@@ -2779,6 +2781,8 @@
       updateProjectGanttProgress();
       renderMonthCalendar("project", key);
       renderCostViews(key);
+      const savedSchedule = projectSchedules.get(key);
+      if (savedSchedule) renderSchedulingResult(savedSchedule);
     }
 
     associateFormLabels();
@@ -2835,16 +2839,30 @@
       showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 2200);
     }
 
+    function updateProjectScheduleButton() {
+      const button = document.getElementById("calculateProjectSchedule");
+      const scheduled = projectSchedules.has(selectedProject);
+      button.textContent = scheduled ? "Clear schedule" : "Schedule project";
+      button.setAttribute("aria-pressed", String(scheduled));
+      button.setAttribute("aria-label", scheduled ? "Clear scheduled project plan" : "Schedule project");
+    }
+
     function clearSchedulingResults() {
       currentProjectSchedule = null;
       schedulingResults.replaceChildren();
       schedulingResults.hidden = true;
       document.getElementById("schedulingAnnouncement").textContent = "";
+      updateProjectScheduleButton();
       const downloadStatus = document.getElementById("downloadStatus");
       downloadStatus.hidden = true;
       downloadStatus.textContent = "";
       renderDailySchedule();
       renderEmployeeGroupedSchedule();
+    }
+
+    function invalidateProjectSchedules() {
+      projectSchedules.clear();
+      clearSchedulingResults();
     }
 
     function taskCardForProject(taskName) {
@@ -5908,7 +5926,7 @@
       renderMonthCalendar("summary");
       renderMonthCalendar("project", selectedProject);
       card.dataset.originalName = name;
-      clearSchedulingResults();
+      invalidateProjectSchedules();
       renderCostViews(selectedProject);
     }
 
@@ -5966,7 +5984,6 @@
       sortEmployeeCards();
       renderSummaryDashboard();
       renderEmployeeTaskViews();
-      clearSchedulingResults();
       renderCostViews(selectedProject);
       showToast(`${name} details updated in this mockup`);
     }
@@ -5978,7 +5995,7 @@
       if (button.matches(".remove-row")) {
         const affectedForm = button.closest("#projectEditForm, .employee-edit-form, .task-edit-form");
         button.closest(".phase-row, .subtask-row, .employee-row, .capability-row")?.remove();
-        if (affectedForm) clearSchedulingResults();
+        if (affectedForm) invalidateProjectSchedules();
       }
 
       if (button.matches(".edit-toggle")) setProjectEdit(true);
@@ -6031,7 +6048,7 @@
         activeTaskCard = null;
         taskEditorPanel.classList.remove("active");
         taskEditorCard.style.display = "none";
-        clearSchedulingResults();
+        invalidateProjectSchedules();
         renderProject(selectedProject);
         renderSummaryGantt();
         renderSummaryDashboard();
@@ -6043,6 +6060,64 @@
 
       if (button.matches(".edit-employee")) button.closest(".employee-card").classList.add("is-editing");
       if (button.matches(".cancel-employee-edit")) button.closest(".employee-card").classList.remove("is-editing");
+
+      if (button.matches(".delete-employee")) {
+        const employeeCard = button.closest(".employee-card");
+        const employeeForm = employeeCard?.querySelector(".employee-edit-form");
+        if (!employeeCard || !employeeForm) {
+          showToast("Unable to identify the employee to delete.");
+          return;
+        }
+        const employeeName = employeeForm.elements.namedItem("name").value.trim();
+        const employeeKey = employeeName.toLocaleLowerCase("en-US");
+        const assignedTasks = Array.from(document.querySelectorAll(".task-display-card"))
+          .filter((taskCard) => (taskCard.dataset.taskAssignees || "")
+            .split(",")
+            .map((name) => name.trim().toLocaleLowerCase("en-US"))
+            .includes(employeeKey));
+        const taskLabel = assignedTasks.length === 1 ? "task" : "tasks";
+        const warning = assignedTasks.length
+          ? ` ${assignedTasks.length} assigned ${taskLabel} will become unassigned.`
+          : "";
+        if (!window.confirm(`Delete "${employeeName}"?${warning} This cannot be undone.`)) return;
+
+        assignedTasks.forEach((taskCard) => {
+          taskCard.dataset.taskAssignees = (taskCard.dataset.taskAssignees || "")
+            .split(",")
+            .map((name) => name.trim())
+            .filter((name) => name && name.toLocaleLowerCase("en-US") !== employeeKey)
+            .join(", ");
+          const assignedDisplay = taskCard.querySelectorAll(".display-grid .display-value strong")[4];
+          if (assignedDisplay) assignedDisplay.textContent = taskCard.dataset.taskAssignees || "Unassigned";
+          const projectKey = projectKeyForElement(taskCard);
+          if (!projectKey) return;
+          document.querySelectorAll(`.project-task-row.${projectClassName(projectKey)}`).forEach((row) => {
+            if (row.children[1]?.textContent.trim() === taskCard.dataset.taskName) {
+              row.children[5].textContent = taskCard.dataset.taskAssignees || "Unassigned";
+            }
+          });
+          document.querySelectorAll(`.gantt-row.${projectClassName(projectKey)}`).forEach((row) => {
+            const label = row.querySelector(".gantt-task-name");
+            if (label?.textContent.split(" · ")[0].trim() === taskCard.dataset.taskName) {
+              label.textContent = `${taskCard.dataset.taskName} · ${taskCard.dataset.taskAssignees || "Unassigned"}`;
+            }
+          });
+        });
+        employeeCard.remove();
+        if (activeTaskCard) {
+          renderAssigneeCheckboxes((activeTaskCard.dataset.taskAssignees || "")
+            .split(",").map((name) => name.trim()).filter(Boolean));
+        }
+        invalidateProjectSchedules();
+        renderProject(selectedProject);
+        renderSummaryGantt();
+        renderSummaryDashboard();
+        renderEmployeeTaskViews();
+        renderMonthCalendar("summary");
+        renderMonthCalendar("project", selectedProject);
+        showToast(`${employeeName} employee deleted`);
+        return;
+      }
 
       if (button.matches(".add-capability")) {
         const row = document.createElement("div");
@@ -6096,6 +6171,7 @@
           return [inputs[0].value, inputs[1].value, inputs[2].value, inputs[3].value];
         })
       };
+      invalidateProjectSchedules();
       renderProject(selectedProject);
       pageTitle.textContent = projectInfo[selectedProject].name;
       setProjectEdit(false);
@@ -6127,6 +6203,7 @@
         ?.remove();
       projectTasks.forEach((card) => card.remove());
       delete projectInfo[projectKey];
+      projectSchedules.delete(projectKey);
 
       const fallbackProjectKey = Object.keys(projectInfo)[0];
       currentProjectSchedule = null;
@@ -6157,7 +6234,13 @@
     });
 
     document.getElementById("calculateProjectSchedule").addEventListener("click", () => {
+      if (projectSchedules.has(selectedProject)) {
+        projectSchedules.delete(selectedProject);
+        clearSchedulingResults();
+        return;
+      }
       const result = SchedulingEngine.scheduleProject(collectProjectSchedulingInput(selectedProject));
+      if (result.ok) projectSchedules.set(selectedProject, result);
       renderSchedulingResult(result);
       renderSummaryDashboard();
     });
@@ -6168,10 +6251,18 @@
     document.getElementById("downloadSummaryGanttPdf").addEventListener("click", downloadSummaryGanttPdf);
 
     document.addEventListener("input", (event) => {
-      if (event.target.closest("#projectEditForm, .task-edit-form, .employee-edit-form")) {
-        clearSchedulingResults();
+      const target = event.target;
+      const employeeForm = target.closest(".employee-edit-form");
+      const employeeScheduleInput = employeeForm && (
+        target.name === "name"
+        || target.name === "available"
+        || target.closest(".availability-grid")
+        || target.closest(".capability-editor")
+      );
+      if (target.closest("#projectEditForm, .task-edit-form") || employeeScheduleInput) {
+        invalidateProjectSchedules();
       }
-      if (event.target.closest(".employee-edit-form")) renderSummaryDashboard();
+      if (employeeForm) renderSummaryDashboard();
     });
 
     document.addEventListener("submit", (event) => {
@@ -6226,7 +6317,7 @@
     });
 
     document.getElementById("addTask").addEventListener("click", () => {
-      clearSchedulingResults();
+      invalidateProjectSchedules();
       const template = document.querySelector(".task-display-card");
       const card = template.cloneNode(true);
       Object.keys(projectInfo).forEach((projectKey) => card.classList.remove(projectClassName(projectKey)));
@@ -6260,7 +6351,7 @@
     });
 
     document.getElementById("addEmployee").addEventListener("click", () => {
-      clearSchedulingResults();
+      invalidateProjectSchedules();
       const template = document.querySelector(".employee-card");
       const card = template.cloneNode(true);
       card.dataset.employeeName = "New Employee";
