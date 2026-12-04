@@ -1347,9 +1347,10 @@
       background: var(--project-color, var(--line));
     }
 
-    .employee-gantt-legend i.project-riverside,
-    .employee-gantt-legend i.project-warehouse,
-    .employee-gantt-legend i.project-clinic {
+    .employee-gantt-legend i.project-moroni,
+    .employee-gantt-legend i.project-nephihah,
+    .employee-gantt-legend i.project-bountiful,
+    .employee-gantt-legend i.project-zarahemla {
       background: rgb(var(--project-rgb));
     }
 
@@ -1814,17 +1815,18 @@
       </ul>
       <div class="section-label">Projects</div>
       <ul class="project-list">
-        <li><button class="project-button project-riverside" data-project="Riverside">Riverside Office</button></li>
-        <li><button class="project-button project-warehouse" data-project="Warehouse">Warehouse Renovation</button></li>
-        <li><button class="project-button project-clinic" data-project="Clinic">Northside Clinic</button></li>
+        <li><button class="project-button project-moroni" data-project="Moroni">City of Moroni</button></li>
+        <li><button class="project-button project-nephihah" data-project="Nephihah">City of Nephihah</button></li>
+        <li><button class="project-button project-bountiful" data-project="Bountiful">City of Bountiful</button></li>
+        <li><button class="project-button project-zarahemla" data-project="Zarahemla">City of Zarahemla</button></li>
       </ul>
     </aside>
 
     <main class="main">
       <header class="topbar">
-        <h1 id="pageTitle">Project Summary</h1>
+        <h1 id="pageTitle">Program Summary</h1>
         <div class="download-actions" role="group" aria-label="Project downloads">
-          <span class="download-context">Selected project: <strong id="downloadProjectName">Riverside Office Build</strong></span>
+          <span class="download-context">Selected project: <strong id="downloadProjectName">City of Moroni</strong></span>
           <button class="btn secondary" type="button" id="downloadScheduleCsv" aria-label="Download Excel">Excel <span aria-hidden="true">⬇</span></button>
           <button class="btn secondary" type="button" id="downloadSchedulePdf" aria-label="Download PDF">PDF <span aria-hidden="true">⬇</span></button>
         </div>
@@ -1844,21 +1846,26 @@
             <div class="grid">
               <div class="card span-12">
                 <div class="card-header">
-                  <h2>All-project snapshot</h2>
+                  <h2>Nephite Fortification Program · All-project snapshot</h2>
                 </div>
                 <div class="card-body">
+                  <p class="help">Executive sponsor: Pahoran · Program director: Captain Moroni · Total budget: US$100,000,000.00</p>
                   <div class="project-summary-grid">
-                    <button class="project-summary-card project-riverside" type="button" data-project-summary="Riverside" aria-label="Open Riverside Office project details">
-                      <h3 class="project-color">Riverside Office</h3>
-                      <p>Budget: US$350,000.00</p><p>Dec 7, 2026 – Jan 29, 2027</p><p>2 of 6 tasks done</p>
+                    <button class="project-summary-card project-moroni" type="button" data-project-summary="Moroni" aria-label="Open City of Moroni project details">
+                      <h3 class="project-color">City of Moroni</h3>
+                      <p>Budget: US$28,500,000.00</p><p>Jan 5, 2026 – Dec 18, 2026</p><p>0 of 7 tasks done</p><p>Project progress: 72%</p>
                     </button>
-                    <button class="project-summary-card project-warehouse" type="button" data-project-summary="Warehouse" aria-label="Open Warehouse Renovation project details">
-                      <h3 class="project-color">Warehouse Renovation</h3>
-                      <p>Budget: US$185,000.00</p><p>Dec 14, 2026 – Mar 5, 2027</p><p>1 of 5 tasks done</p>
+                    <button class="project-summary-card project-nephihah" type="button" data-project-summary="Nephihah" aria-label="Open City of Nephihah project details">
+                      <h3 class="project-color">City of Nephihah</h3>
+                      <p>Budget: US$22,000,000.00</p><p>Jan 5, 2026 – Oct 30, 2026</p><p>0 of 9 tasks done</p><p>Project progress: 58%</p>
                     </button>
-                    <button class="project-summary-card project-clinic" type="button" data-project-summary="Clinic" aria-label="Open Northside Clinic project details">
-                      <h3 class="project-color">Northside Clinic</h3>
-                      <p>Budget: US$520,000.00</p><p>Jan 4, 2027 – Jun 18, 2027</p><p>3 of 8 tasks done</p>
+                    <button class="project-summary-card project-bountiful" type="button" data-project-summary="Bountiful" aria-label="Open City of Bountiful project details">
+                      <h3 class="project-color">City of Bountiful</h3>
+                      <p>Budget: US$17,500,000.00</p><p>Jan 5, 2026 – Sep 25, 2026</p><p>0 of 10 tasks done</p><p>Project progress: 84%</p>
+                    </button>
+                    <button class="project-summary-card project-zarahemla" type="button" data-project-summary="Zarahemla" aria-label="Open City of Zarahemla project details">
+                      <h3 class="project-color">City of Zarahemla</h3>
+                      <p>Budget: US$32,000,000.00</p><p>Jan 5, 2026 – Mar 12, 2027</p><p>0 of 11 tasks done</p><p>Project progress: 46%</p>
                     </button>
                   </div>
                 </div>
@@ -2038,45 +2045,41 @@
             <div class="grid">
               <div class="card span-12">
                 <div class="card-header">
-                  <h2 id="projectDetailsHeading">Project details · Riverside Office</h2>
+                  <h2 id="projectDetailsHeading">Project details · City of Moroni</h2>
                   <button class="btn edit-toggle" type="button" data-edit-target="projectEditPanel">Edit project</button>
                 </div>
                 <div class="card-body">
                   <div class="project-display display-mode">
                     <div class="project-display-overview">
-                      <div class="display-value"><span>Project name</span><strong id="projectDisplayName">Riverside Office Build</strong></div>
-                      <div class="display-value"><span>Predetermined budget</span><strong id="projectDisplayBudget">US$350,000</strong></div>
-                      <div class="display-value"><span>Delivery cost</span><strong id="projectDisplayDelivery">US$5,000</strong></div>
+                      <div class="display-value"><span>Project name</span><strong id="projectDisplayName">City of Moroni</strong></div>
+                      <div class="display-value"><span>Predetermined budget</span><strong id="projectDisplayBudget">US$28,500,000.00</strong></div>
+                      <div class="display-value"><span>Delivery cost</span><strong id="projectDisplayDelivery">US$0.00</strong></div>
                     </div>
                     <div class="project-display-dates-description">
                       <div class="project-display-date-fields">
-                        <div class="display-value"><span>Start date</span><strong id="projectDisplayStart">December 7, 2026</strong></div>
-                        <div class="display-value"><span>End date</span><strong id="projectDisplayEnd">January 29, 2027</strong></div>
+                        <div class="display-value"><span>Start date</span><strong id="projectDisplayStart">January 5, 2026</strong></div>
+                        <div class="display-value"><span>End date</span><strong id="projectDisplayEnd">December 18, 2026</strong></div>
                       </div>
-                      <div class="display-value project-display-description"><span>Description</span><strong id="projectDisplayDescription">Three-story office renovation including site work, foundation, electrical, interior finishes, and delivery.</strong></div>
+                      <div class="display-value project-display-description"><span>Description</span><strong id="projectDisplayDescription">Nephite Fortification Program. Executive sponsor: Pahoran. Program director: Captain Moroni. Project progress: 72%. Jan 5, 2026 start date is a neutral default; delivery cost defaults to US$0.00 because none was provided.</strong></div>
                     </div>
                     <h3 style="margin:22px 0 8px">Cost summary and budget</h3>
                     <div id="projectCostResults" aria-live="polite"></div>
                     <p class="help">Entered phase estimates remain separate from the calculated project total.</p>
                     <h3 style="margin:22px 0 8px">Project phases</h3>
-                    <div class="phase-display-list" id="phaseDisplayList">
-                      <div class="phase-display-row"><strong>Planning and site work</strong><span>5 workdays</span><span>Dec 7, 2026</span><span>US$45,000 estimate</span></div>
-                      <div class="phase-display-row"><strong>Construction</strong><span>30 workdays</span><span>Dec 14, 2026</span><span>US$240,000 estimate</span></div>
-                      <div class="phase-display-row"><strong>Finishes and handoff</strong><span>12 workdays</span><span>Jan 11, 2027</span><span>US$65,000 estimate</span></div>
-                    </div>
+                    <div class="phase-display-list" id="phaseDisplayList"></div>
                   </div>
                   <div class="project-edit-panel" id="projectEditPanel">
                     <form id="projectEditForm">
                       <div class="form-grid">
-                        <div class="field"><label for="projectName">Project name</label><input id="projectName" value="Riverside Office Build" placeholder="Enter project name"></div>
-                        <div class="field"><label for="projectBudget">Predetermined budget <span class="unit-label">(US$)</span></label><input id="projectBudget" type="number" min="0" step="0.01" value="350000"></div>
-                        <div class="field"><label for="deliveryCost">Delivery cost <span class="unit-label">(US$)</span></label><input id="deliveryCost" type="number" min="0" step="0.01" value="5000"></div>
+                        <div class="field"><label for="projectName">Project name</label><input id="projectName" value="City of Moroni" placeholder="Enter project name"></div>
+                        <div class="field"><label for="projectBudget">Predetermined budget <span class="unit-label">(US$)</span></label><input id="projectBudget" type="number" min="0" step="0.01" value="28500000"></div>
+                        <div class="field"><label for="deliveryCost">Delivery cost <span class="unit-label">(US$)</span></label><input id="deliveryCost" type="number" min="0" step="0.01" value="0"></div>
                         <div class="project-dates-description">
                           <div class="project-date-fields">
-                            <div class="field"><label for="projectStart">Start date</label><input id="projectStart" type="date" value="2026-12-07"></div>
-                            <div class="field"><label for="projectEnd">End date</label><input id="projectEnd" type="date" value="2027-01-29"></div>
+                            <div class="field"><label for="projectStart">Start date</label><input id="projectStart" type="date" value="2026-01-05"></div>
+                            <div class="field"><label for="projectEnd">End date</label><input id="projectEnd" type="date" value="2026-12-18"></div>
                           </div>
-                          <div class="field project-description-field"><label for="projectDescription">Project description</label><textarea id="projectDescription">Three-story office renovation including site work, foundation, electrical, interior finishes, and delivery.</textarea></div>
+                          <div class="field project-description-field"><label for="projectDescription">Project description</label><textarea id="projectDescription">Nephite Fortification Program. Executive sponsor: Pahoran. Program director: Captain Moroni. Project progress: 72%. Jan 5, 2026 start date is a neutral default; delivery cost defaults to US$0.00 because none was provided.</textarea></div>
                         </div>
                       </div>
                       <div class="card" style="margin-top:16px">
@@ -2084,29 +2087,7 @@
                           <h3>Project phases</h3>
                           <button class="btn secondary" type="button" id="addPhase">+ Add phase</button>
                         </div>
-                        <div class="card-body" id="phaseRows">
-                          <div class="phase-row">
-                            <div><label>Phase name</label><input value="Planning and site work" placeholder="Phase name"></div>
-                            <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="5"></div>
-                            <div><label>Start date</label><input type="date" value="2026-12-07"></div>
-                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="0.01" value="45000"></div>
-                            <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
-                          </div>
-                          <div class="phase-row">
-                            <div><label>Phase name</label><input value="Construction" placeholder="Phase name"></div>
-                            <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="30"></div>
-                            <div><label>Start date</label><input type="date" value="2026-12-14"></div>
-                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="0.01" value="240000"></div>
-                            <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
-                          </div>
-                          <div class="phase-row">
-                            <div><label>Phase name</label><input value="Finishes and handoff" placeholder="Phase name"></div>
-                            <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="12"></div>
-                            <div><label>Start date</label><input type="date" value="2027-01-11"></div>
-                            <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="0.01" value="65000"></div>
-                            <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>
-                          </div>
-                        </div>
+                        <div class="card-body" id="phaseRows"></div>
                       </div>
                       <div class="form-actions">
                         <button class="btn secondary cancel-edit" type="button" data-edit-target="projectEditPanel">Cancel</button>
@@ -2122,7 +2103,7 @@
           <div class="subview" id="taskList">
                 <div class="card">
                   <div class="card-header">
-                    <h2 id="taskListHeading">Riverside Office tasks</h2>
+                    <h2 id="taskListHeading">City of Moroni tasks</h2>
                     <button class="btn" type="button" id="addTask">+ Add task</button>
                   </div>
                   <div class="card-body" id="taskRows">
@@ -2130,83 +2111,47 @@
                       <h3 id="projectPastDueHeading">Past-due tasks in this project <span id="projectPastDueCount"></span></h3>
                       <div id="projectPastDueList" aria-live="polite"></div>
                     </section>
-                    <article class="task-display-card project-riverside" data-task-name="Deliver draft" data-task-status="In progress" data-task-priority="Medium" data-task-start="2026-12-07" data-task-end="2026-12-08" data-task-hours="12" data-task-progress="50" data-task-assignees="Maya Chen, Leo Martinez" data-task-dependency="None" data-task-capability="Project coordination" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13" data-task-subtasks="Prepare layout|Review draft">
+                    <article class="task-display-card project-moroni" data-task-name="New task" data-task-status="To do" data-task-priority="Medium" data-task-start="" data-task-end="" data-task-hours="8" data-task-progress="0" data-task-assignees="" data-task-dependency="None" data-task-capability="" data-task-splitting="Split across employee-days" data-task-updated="">
                       <header>
-                        <div><h3>Deliver draft</h3><span class="status">In progress</span></div>
+                        <div><h3>New task</h3><span class="status todo">To do</span></div>
                         <button class="btn secondary edit-task" type="button">Edit task</button>
                       </header>
                       <div class="display-grid">
                         <div class="display-value"><span>Priority</span><strong>Medium</strong></div>
-                        <div class="display-value"><span>Dates</span><strong>Dec 7–8, 2026</strong></div>
-                        <div class="display-value"><span>Labor requirement</span><strong>12 hours</strong></div>
-                        <div class="display-value"><span>Progress</span><strong>50%</strong></div>
-                        <div class="display-value"><span>Assigned employees</span><strong>Maya Chen, Leo Martinez</strong></div>
+                        <div class="display-value"><span>Dates</span><strong>Dates not set</strong></div>
+                        <div class="display-value"><span>Labor requirement</span><strong>8 hours</strong></div>
+                        <div class="display-value"><span>Progress</span><strong>0%</strong></div>
+                        <div class="display-value"><span>Assigned employees</span><strong>Unassigned</strong></div>
                         <div class="display-value"><span>Dependency</span><strong>None</strong></div>
                         <div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div>
                       </div>
-                      <p>Required capability: Project coordination · Updated Dec 13, 2026</p>
+                      <p>Required capability: Not specified · Updated Not set</p>
                       <div class="task-edit-panel">
                         <form class="task-edit-form">
                           <div class="form-grid">
-                            <div class="field"><label>Task name</label><input name="name" value="Deliver draft"></div>
-                            <div class="field"><label>Status</label><select name="status"><option>To do</option><option selected>In progress</option><option>Done</option></select></div>
+                            <div class="field"><label>Task name</label><input name="name" value="New task"></div>
+                            <div class="field"><label>Status</label><select name="status"><option selected>To do</option><option>In progress</option><option value="Done">Completed</option></select></div>
                             <div class="field quarter"><label>Priority</label><select name="priority"><option>Low</option><option selected>Medium</option><option>High</option></select></div>
-                            <div class="field quarter"><label>Start date</label><input name="start" type="date" value="2026-12-07"></div>
-                            <div class="field quarter"><label>End date</label><input name="end" type="date" value="2026-12-08"></div>
-                            <div class="field quarter"><label>Labor requirement <span class="unit-label">(hours)</span></label><input name="hours" type="number" min="0" step="0.5" value="12"></div>
-                            <div class="field quarter"><label>Progress complete <span class="unit-label">(%)</span></label><input name="progress" type="number" min="0" max="100" step="1" value="50"></div>
+                            <div class="field quarter"><label>Start date</label><input name="start" type="date" value=""></div>
+                            <div class="field quarter"><label>End date</label><input name="end" type="date" value=""></div>
+                            <div class="field quarter"><label>Labor requirement <span class="unit-label">(hours)</span></label><input name="hours" type="number" min="0" step="0.5" value="8"></div>
+                            <div class="field quarter"><label>Progress complete <span class="unit-label">(%)</span></label><input name="progress" type="number" min="0" max="100" step="1" value="0"></div>
                             <fieldset class="field assignee-field"><legend>Assigned employees <span class="unit-label">(select all that apply)</span></legend><div class="assignee-checkboxes"></div></fieldset>
                             <div class="field"><label>Dependencies</label><input name="dependency" value="None" placeholder="Task names"></div>
-                            <div class="field"><label>Required capability</label><input name="capability" value="Project coordination"></div>
+                            <div class="field"><label>Required capability</label><input name="capability" value=""></div>
                             <div class="field"><label>Permitted task splitting</label><select name="splitting"><option selected>Split across employee-days</option><option>Keep on one employee</option><option>Do not split within a day</option></select></div>
                             <div class="field"><label>Maximum split <span class="unit-label">(hours)</span></label><input name="maxSplit" type="number" min="0.5" max="8" step="0.5" value="8"></div>
-                            <div class="field"><label>Updated on</label><input name="updated" type="date" value="2026-12-13"></div>
+                            <div class="field"><label>Updated on</label><input name="updated" type="date" value=""></div>
                           </div>
                           <div style="margin-top:16px">
                             <h3>Subtasks</h3>
                             <div class="subtask-list">
-                              <div class="subtask-row"><div><label>Subtask name</label><input value="Prepare layout"></div><div><label>Assigned employee</label><select><option selected>Maya Chen</option><option>Leo Martinez</option><option>Jordan Lee</option></select></div><button class="remove-row" type="button" aria-label="Remove subtask">&times;</button></div>
-                              <div class="subtask-row"><div><label>Subtask name</label><input value="Review draft"></div><div><label>Assigned employee</label><select><option>Maya Chen</option><option selected>Leo Martinez</option><option>Jordan Lee</option></select></div><button class="remove-row" type="button" aria-label="Remove subtask">&times;</button></div>
                             </div>
                             <button class="btn secondary add-subtask" type="button">+ Add subtask</button>
                           </div>
                           <div class="form-actions"><button class="btn secondary cancel-task-edit" type="button">Cancel</button><button class="btn" type="submit">Save task</button></div>
                         </form>
                       </div>
-                    </article>
-                    <article class="task-display-card project-riverside" data-task-name="Foundation layout" data-task-status="In progress" data-task-priority="Medium" data-task-start="2026-12-14" data-task-end="2026-12-18" data-task-hours="24" data-task-progress="50" data-task-assignees="Leo Martinez" data-task-dependency="Deliver draft" data-task-capability="Site planning" data-task-splitting="Split across employee-days" data-task-updated="2026-12-12">
-                      <header><div><h3>Foundation layout</h3><span class="status">In progress</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
-                      <div class="display-grid">
-                        <div class="display-value"><span>Priority</span><strong>Medium</strong></div><div class="display-value"><span>Dates</span><strong>Dec 14–18, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>24 hours</strong></div><div class="display-value"><span>Progress</span><strong>50%</strong></div><div class="display-value"><span>Assigned employees</span><strong>Leo Martinez</strong></div><div class="display-value"><span>Dependency</span><strong>Deliver draft</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div>
-                      </div>
-                      <p>Required capability: Site planning · Updated Dec 12, 2026</p>
-                    </article>
-                    <article class="task-display-card project-riverside" data-task-name="Electrical rough-in" data-task-status="To do" data-task-priority="High" data-task-start="2026-12-21" data-task-end="2026-12-29" data-task-hours="40" data-task-progress="0" data-task-assignees="Jordan Lee" data-task-dependency="Foundation layout" data-task-capability="Electrical" data-task-splitting="Split across employee-days" data-task-updated="2026-12-11">
-                      <header><div><h3>Electrical rough-in</h3><span class="status todo">To do</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
-                      <div class="display-grid">
-                        <div class="display-value"><span>Priority</span><strong>High</strong></div><div class="display-value"><span>Dates</span><strong>Dec 21–29, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>40 hours</strong></div><div class="display-value"><span>Progress</span><strong>0%</strong></div><div class="display-value"><span>Assigned employees</span><strong>Jordan Lee</strong></div><div class="display-value"><span>Dependency</span><strong>Foundation layout</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div>
-                      </div>
-                      <p>Required capability: Electrical · Updated Dec 11, 2026</p>
-                    </article>
-                    <article class="task-display-card project-warehouse project-hidden" data-task-name="Replace dock doors" data-task-status="In progress" data-task-priority="High" data-task-start="2026-12-14" data-task-end="2026-12-22" data-task-hours="32" data-task-progress="50" data-task-assignees="Jordan Lee" data-task-dependency="None" data-task-capability="Installation" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13">
-                      <header><div><h3>Replace dock doors</h3><span class="status">In progress</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
-                      <div class="display-grid"><div class="display-value"><span>Priority</span><strong>High</strong></div><div class="display-value"><span>Dates</span><strong>Dec 14–22, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>32 hours</strong></div><div class="display-value"><span>Progress</span><strong>50%</strong></div><div class="display-value"><span>Assigned employees</span><strong>Jordan Lee</strong></div><div class="display-value"><span>Dependency</span><strong>Clear loading bay</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div></div>
-                      <p>Required capability: Installation · Updated Dec 13, 2026</p>
-                    </article>
-                    <article class="task-display-card project-warehouse project-hidden" data-task-name="Inspect loading equipment" data-task-status="To do" data-task-priority="Medium" data-task-start="2026-12-23" data-task-end="2026-12-29" data-task-hours="16" data-task-progress="0" data-task-assignees="Samir Patel" data-task-dependency="Replace dock doors" data-task-capability="Equipment inspection" data-task-splitting="Split across employee-days" data-task-updated="2026-12-12">
-                      <header><div><h3>Inspect loading equipment</h3><span class="status todo">To do</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
-                      <div class="display-grid"><div class="display-value"><span>Priority</span><strong>Medium</strong></div><div class="display-value"><span>Dates</span><strong>Dec 23–29, 2026</strong></div><div class="display-value"><span>Labor requirement</span><strong>16 hours</strong></div><div class="display-value"><span>Progress</span><strong>0%</strong></div><div class="display-value"><span>Assigned employees</span><strong>Samir Patel</strong></div><div class="display-value"><span>Dependency</span><strong>Replace dock doors</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div></div>
-                      <p>Required capability: Equipment inspection · Updated Dec 12, 2026</p>
-                    </article>
-                    <article class="task-display-card project-clinic project-hidden" data-task-name="Order imaging equipment" data-task-status="To do" data-task-priority="High" data-task-start="2027-01-18" data-task-end="2027-02-02" data-task-hours="24" data-task-progress="0" data-task-assignees="Leo Martinez" data-task-dependency="None" data-task-capability="Procurement coordination" data-task-splitting="Split across employee-days" data-task-updated="2026-12-13">
-                      <header><div><h3>Order imaging equipment</h3><span class="status todo">To do</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
-                      <div class="display-grid"><div class="display-value"><span>Priority</span><strong>High</strong></div><div class="display-value"><span>Dates</span><strong>Jan 18–Feb 2, 2027</strong></div><div class="display-value"><span>Labor requirement</span><strong>24 hours</strong></div><div class="display-value"><span>Progress</span><strong>0%</strong></div><div class="display-value"><span>Assigned employees</span><strong>Leo Martinez</strong></div><div class="display-value"><span>Dependency</span><strong>Review room plan</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div></div>
-                      <p>Required capability: Procurement coordination · Updated Dec 13, 2026</p>
-                    </article>
-                    <article class="task-display-card project-clinic project-hidden" data-task-name="Prepare clinic rooms" data-task-status="In progress" data-task-priority="Medium" data-task-start="2027-02-08" data-task-end="2027-03-05" data-task-hours="64" data-task-progress="50" data-task-assignees="Maya Chen, Samir Patel" data-task-dependency="Order imaging equipment" data-task-capability="Project coordination" data-task-splitting="Split across employee-days" data-task-updated="2026-12-11">
-                      <header><div><h3>Prepare clinic rooms</h3><span class="status">In progress</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
-                      <div class="display-grid"><div class="display-value"><span>Priority</span><strong>Medium</strong></div><div class="display-value"><span>Dates</span><strong>Feb 8–Mar 5, 2027</strong></div><div class="display-value"><span>Labor requirement</span><strong>64 hours</strong></div><div class="display-value"><span>Progress</span><strong>50%</strong></div><div class="display-value"><span>Assigned employees</span><strong>Maya Chen, Samir Patel</strong></div><div class="display-value"><span>Dependency</span><strong>Order imaging equipment</strong></div><div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div></div>
-                      <p>Required capability: Project coordination · Updated Dec 11, 2026</p>
                     </article>
                     <p class="help">Project task details are shown read-only by default. Select Edit task to change an entry.</p>
                   </div>
@@ -2260,7 +2205,7 @@
           <div class="subview" id="ganttView">
             <div class="card">
               <div class="card-header">
-                <h2 id="ganttHeading">Riverside Office Gantt chart</h2>
+                <h2 id="ganttHeading">City of Moroni Gantt chart</h2>
                 <div class="card-header-actions">
                   <span class="help" id="projectGanttPeriod"></span>
                   <button class="btn" type="button" id="calculateProjectSchedule">Schedule project</button>
@@ -2307,44 +2252,22 @@
             </div>
             <div class="card-body">
               <div class="employee-cards" id="employeeCards">
-                <article class="employee-card" data-employee-name="Maya Chen">
-                  <header><div><h3>Maya Chen</h3><span class="status">Intermediate experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
-                  <div class="employee-display">
-                    <div class="display-grid">
-                      <div class="display-value"><span>Hourly wage</span><strong>US$32.00/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>32 / 32 hours this week</strong></div>
-                    </div>
-                    <p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Project coordination</span><span class="capability-tag">Surveying</span><span class="capability-tag">Reporting</span></div>
-                    <p>Daily availability: Monday–Friday, 8 hours/day</p>
-                  </div>
-                  <div class="employee-edit edit-only">
-                    <form class="employee-edit-form">
-                      <div class="form-grid">
-                        <div class="field"><label>Employee name</label><input name="name" value="Maya Chen"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="32"></div>
-                        <div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div>
-                        <div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="32"></div>
-                        <div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="32"></div>
-                        <div class="field full" role="group" aria-label="Employee capabilities"><span class="field-label">Capabilities <span class="unit-label">(enter each capability separately)</span></span><div class="capability-editor"><div class="capability-row"><input value="Project coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Surveying"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Reporting"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div>
-                        <div class="field full" role="group" aria-label="Daily availability, maximum 8 hours per day"><span class="field-label">Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></span><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div>
-                      </div>
-                      <div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div>
-                    </form>
-                  </div>
+                <article class="employee-card" data-employee-name="New employee">
+                  <header><div><h3>New employee</h3><span class="status">Intermediate experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
+                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>Not set</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week (default)</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>0 / 0 hours this week (default)</strong></div></div><p><strong>Role / capabilities</strong></p><div class="capability-tags"></div><p>Daily availability: Monday?Friday, 8 hours/day (default)</p></div>
+                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid">
+                    <div class="field"><label>Employee name</label><input name="name" value="New employee"></div>
+                    <div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="0"></div>
+                    <div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div>
+                    <div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div>
+                    <div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div>
+                    <div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="0"></div>
+                    <div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="0"></div>
+                    <div class="field full" role="group" aria-label="Employee capabilities"><span class="field-label">Capabilities <span class="unit-label">(enter each capability separately)</span></span><div class="capability-editor"><div class="capability-row"><input value=""><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div>
+                    <div class="field full" role="group" aria-label="Daily availability, maximum 8 hours per day"><span class="field-label">Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></span><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div>
+                  </div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
                 </article>
-                <article class="employee-card" data-employee-name="Leo Martinez">
-                  <header><div><h3>Leo Martinez</h3><span class="status">Intermediate experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
-                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$28.00/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>36 / 36 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Site planning</span><span class="capability-tag">Drafting</span><span class="capability-tag">Coordination</span><span class="capability-tag">Project coordination</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
-                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Leo Martinez"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="28"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option selected>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="36"></div><div class="field full" role="group" aria-label="Employee capabilities"><span class="field-label">Capabilities <span class="unit-label">(enter each capability separately)</span></span><div class="capability-editor"><div class="capability-row"><input value="Site planning"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Drafting"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Project coordination"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full" role="group" aria-label="Daily availability, maximum 8 hours per day"><span class="field-label">Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></span><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
-                </article>
-                <article class="employee-card" data-employee-name="Jordan Lee">
-                  <header><div><h3>Jordan Lee</h3><span class="status">Advanced experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
-                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$38.00/hour</strong></div><div class="display-value"><span>Availability</span><strong>32 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>28 / 28 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Electrical</span><span class="capability-tag">Inspection</span><span class="capability-tag">Safety review</span></div><p>Daily availability: Monday–Thursday, 8 hours/day</p></div>
-                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Jordan Lee"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="38"></div><div class="field"><label>Experience level</label><select name="experience"><option>Entry</option><option>Intermediate</option><option selected>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="32"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="28"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="28"></div><div class="field full" role="group" aria-label="Employee capabilities"><span class="field-label">Capabilities <span class="unit-label">(enter each capability separately)</span></span><div class="capability-editor"><div class="capability-row"><input value="Electrical"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Inspection"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Safety review"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full" role="group" aria-label="Daily availability, maximum 8 hours per day"><span class="field-label">Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></span><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="0"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
-                </article>
-                <article class="employee-card" data-employee-name="Samir Patel">
-                  <header><div><h3>Samir Patel</h3><span class="status">Entry experience</span></div><button class="btn secondary edit-employee" type="button">Edit details</button></header>
-                  <div class="employee-display"><div class="display-grid"><div class="display-value"><span>Hourly wage</span><strong>US$26.00/hour</strong></div><div class="display-value"><span>Availability</span><strong>40 hours/week</strong></div><div class="display-value"><span>Scheduled / actual</span><strong>24 / 24 hours this week</strong></div></div><p><strong>Capabilities</strong></p><div class="capability-tags"><span class="capability-tag">Finishes</span><span class="capability-tag">Materials handling</span><span class="capability-tag">Site support</span></div><p>Daily availability: Monday–Friday, 8 hours/day</p></div>
-                  <div class="employee-edit edit-only"><form class="employee-edit-form"><div class="form-grid"><div class="field"><label>Employee name</label><input name="name" value="Samir Patel"></div><div class="field"><label>Hourly wage <span class="unit-label">(US$/hour)</span></label><input name="wage" type="number" min="0" step="0.01" value="26"></div><div class="field"><label>Experience level</label><select name="experience"><option selected>Entry</option><option>Intermediate</option><option>Advanced</option><option>Expert</option></select></div><div class="field"><label>Week starting</label><input name="week" type="date" value="2026-12-07"></div><div class="field"><label>Available <span class="unit-label">(hours/week)</span></label><input name="available" type="number" min="0" max="168" step="0.5" value="40"></div><div class="field"><label>Scheduled <span class="unit-label">(hours/week)</span></label><input name="scheduled" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field"><label>Actual <span class="unit-label">(hours/week)</span></label><input name="actual" type="number" min="0" max="168" step="0.5" value="24"></div><div class="field full" role="group" aria-label="Employee capabilities"><span class="field-label">Capabilities <span class="unit-label">(enter each capability separately)</span></span><div class="capability-editor"><div class="capability-row"><input value="Finishes"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Materials handling"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div><div class="capability-row"><input value="Site support"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div></div><button class="btn secondary add-capability" type="button">+ Add capability</button></div><div class="field full" role="group" aria-label="Daily availability, maximum 8 hours per day"><span class="field-label">Daily availability <span class="unit-label">(hours/day, maximum 8 hours)</span></span><div class="availability-grid"><label>Mon<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Tue<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Wed<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Thu<input type="number" min="0" max="8" step="0.5" value="8"></label><label>Fri<input type="number" min="0" max="8" step="0.5" value="8"></label></div></div></div><div class="form-actions"><button class="btn secondary cancel-employee-edit" type="button">Cancel</button><button class="btn" type="submit">Save employee</button></div></form></div>
-                </article>
+              </div>
               </div>
             </div>
           </div>
@@ -2370,9 +2293,10 @@
               </div>
               <div class="card-body">
                 <div class="employee-gantt-legend" aria-label="Project color legend">
-                  <span><i class="project-riverside"></i> Riverside Office</span>
-                  <span><i class="project-warehouse"></i> Warehouse Renovation</span>
-                  <span><i class="project-clinic"></i> Northside Clinic</span>
+                  <span><i class="project-moroni"></i> City of Moroni</span>
+                  <span><i class="project-nephihah"></i> City of Nephihah</span>
+                  <span><i class="project-bountiful"></i> City of Bountiful</span>
+                  <span><i class="project-zarahemla"></i> City of Zarahemla</span>
                   <span><i class="overlap-key"></i> Overlapping date range</span>
                 </div>
                 <p class="help" id="employeeGanttPeriod"></p>
@@ -2558,8 +2482,8 @@
     }
 
     const titles = {
-      summary: "Project Summary",
-      projects: "Riverside Office",
+      summary: "Program Summary",
+      projects: "City of Moroni",
       employees: "Employees"
     };
     let activeNavigationItem = "summary";
@@ -2582,40 +2506,104 @@
       });
     }
     const projectInfo = {
-      Riverside: {
-        name: "Riverside Office Build", budget: 350000, delivery: 5000,
+      Moroni: {
+        name: "City of Moroni", budget: 28500000, delivery: 0, progress: 72,
         color: "#3478c8",
-        start: "2026-12-07", end: "2027-01-29",
-        description: "Three-story office renovation including site work, foundation, electrical, interior finishes, and delivery.",
-        phases: [
-          ["Planning and site work", 5, "2026-12-07", 45000],
-          ["Construction", 30, "2026-12-14", 240000],
-          ["Finishes and handoff", 12, "2027-01-11", 65000]
-        ]
+        start: "2026-01-05", end: "2026-12-18",
+        description: "Nephite Fortification Program. Executive sponsor: Pahoran. Program director: Captain Moroni. Project progress: 72%. Jan 5, 2026 start date is a neutral default; delivery cost defaults to US$0.00 because none was provided.",
+        phases: []
       },
-      Warehouse: {
-        name: "Warehouse Renovation", budget: 185000, delivery: 3200,
+      Nephihah: {
+        name: "City of Nephihah", budget: 22000000, delivery: 0, progress: 58,
         color: "#c17b20",
-        start: "2026-12-14", end: "2027-03-05",
-        description: "Loading bay improvements, dock door replacement, and equipment inspection.",
-        phases: [
-          ["Loading bay preparation", 5, "2026-12-07", 28000],
-          ["Dock door replacement", 15, "2026-12-14", 112000],
-          ["Inspection and handoff", 5, "2027-02-22", 44800]
-        ]
+        start: "2026-01-05", end: "2026-10-30",
+        description: "Nephite Fortification Program. Executive sponsor: Pahoran. Program director: Captain Moroni. Project progress: 58%. Jan 5, 2026 start date and US$0.00 delivery cost are neutral defaults. Task details are placeholders pending project documentation.",
+        phases: []
       },
-      Clinic: {
-        name: "Northside Clinic", budget: 520000, delivery: 8800,
+      Bountiful: {
+        name: "City of Bountiful", budget: 17500000, delivery: 0, progress: 84,
         color: "#8057ad",
-        start: "2027-01-04", end: "2027-06-18",
-        description: "Clinic room planning, imaging equipment coordination, and room preparation.",
-        phases: [
-          ["Room planning", 7, "2027-01-04", 72000],
-          ["Equipment ordering", 12, "2027-01-18", 235000],
-          ["Room preparation", 20, "2027-02-08", 204200]
-        ]
+        start: "2026-01-05", end: "2026-09-25",
+        description: "Nephite Fortification Program. Executive sponsor: Pahoran. Program director: Captain Moroni. Project progress: 84%. Jan 5, 2026 start date and US$0.00 delivery cost are neutral defaults. Task details are placeholders pending project documentation.",
+        phases: []
+      },
+      Zarahemla: {
+        name: "City of Zarahemla", budget: 32000000, delivery: 0, progress: 46,
+        color: "#3b9b73",
+        start: "2026-01-05", end: "2027-03-12",
+        description: "Nephite Fortification Program. Executive sponsor: Pahoran. Program director: Captain Moroni. Project progress: 46%. Jan 5, 2026 start date and US$0.00 delivery cost are neutral defaults. Task details are placeholders pending project documentation.",
+        phases: []
       }
     };
+
+    const seedEmployees = [
+      { name: "Captain Moroni", role: "Chief Project Director", wage: 165 },
+      { name: "Pahoran", role: "Executive Sponsor", wage: 145 },
+      { name: "Helaman", role: "Logistics Director", wage: 125 },
+      { name: "Lehi", role: "Field Operations Superintendent", wage: 115 },
+      { name: "Teancum", role: "Security Director", wage: 120 },
+      { name: "Antipus", role: "Construction Operations Manager", wage: 110 },
+      { name: "Gid", role: "Supply Chain Superintendent", wage: 95 },
+      { name: "Giddonah", role: "Quality Assurance Manager", wage: 90 }
+    ];
+    const moroniTaskData = [
+      ["M-01 Survey defensive perimeter", "Lehi", "Done", 100, "2026-01-16", "None"],
+      ["M-02 Cast up banks of earth", "Lehi", "Done", 100, "2026-03-06", "M-01 Survey defensive perimeter"],
+      ["M-03 Compact and reinforce banks", "Antipus", "Done", 100, "2026-03-20", "M-02 Cast up banks of earth"],
+      ["M-06 Build timber walls", "Antipus", "In progress", 80, "2026-08-28", "M-03 Compact and reinforce banks"],
+      ["M-08 Install pickets", "Lehi", "In progress", 60, "2026-10-02", "M-06 Build timber walls"],
+      ["M-09 Construct watchtowers", "Teancum", "In progress", 45, "2026-11-13", "M-06 Build timber walls"],
+      ["M-10 Stock supply depots", "Gid", "To do", 0, "2026-12-18", "M-09 Construct watchtowers"]
+    ];
+    const nephihahTaskNames = [
+      "N-01 Establish construction boundaries",
+      "N-02 Cast up banks of earth",
+      "N-03 Excavate drainage channels",
+      "N-04 Build timber walls",
+      "N-05 Construct secondary berms",
+      "N-06 Produce double line of pickets",
+      "N-07 Install pickets",
+      "N-08 Construct beacon towers",
+      "N-09 Establish warrior training grounds"
+    ];
+    const seedTaskRecords = [
+      ...moroniTaskData.map(([name, owner, status, progress, due, dependency]) => ({
+        project: "Moroni", name, status, progress, due, dependency, assignee: owner,
+        priority: "Medium", hours: 8,
+        capability: seedEmployees.find((employee) => employee.name === owner).role
+      })),
+      ...nephihahTaskNames.map((name) => ({
+        project: "Nephihah", name, status: "To do",         progress: 0,
+        due: projectInfo.Nephihah.end, dependency: "None", assignee: "",
+        priority: "Medium", hours: 8, capability: ""
+      })),
+      ...Array.from({ length: 10 }, (_, index) => ({
+        project: "Bountiful",
+        name: `B-${String(index + 1).padStart(2, "0")} (details to be entered)`,
+        status: "To do", progress: 0, due: projectInfo.Bountiful.end,
+        dependency: "None", assignee: "", priority: "Medium", hours: 8, capability: ""
+      })),
+      ...Array.from({ length: 11 }, (_, index) => ({
+        project: "Zarahemla",
+        name: `Z-${String(index + 1).padStart(2, "0")} (details to be entered)`,
+        status: "To do", progress: 0, due: projectInfo.Zarahemla.end,
+        dependency: "None", assignee: "", priority: "Medium", hours: 8, capability: ""
+      }))
+    ].map((task) => ({
+      ...task,
+      start: task.due,
+      maxSplit: 8,
+      splitting: "Split across employee-days",
+      updated: task.due,
+      assumptions: [
+        `Scheduling defaults: ${task.project === "Moroni"
+          ? "start on provided due date"
+          : "due date set to project target; start on that date"}, 8 hours, Medium priority.`,
+        ...(task.project === "Moroni"
+          ? []
+          : ["Owner, status, progress, and dependencies await documentation (shown as unassigned, To do, 0%)."])
+      ].join(" ")
+    }));
 
     function projectSlug(projectKey) {
       return String(projectKey).toLocaleLowerCase("en-US").replace(/[^a-z0-9]+/g, "-");
@@ -2667,7 +2655,7 @@
       });
     }
 
-    let selectedProject = "Riverside";
+    let selectedProject = "Moroni";
     let currentProjectSchedule = null;
 
     function phaseInputField(labelText, value, type, attributes = {}) {
@@ -2691,7 +2679,7 @@
       updateProjectSummaryCards();
       document.getElementById("downloadProjectName").textContent = project.name;
       const colorClass = projectClassName(key);
-      const projectLabel = key === "Riverside" ? "Riverside Office" : project.name;
+      const projectLabel = project.name;
       const firstTaskStart = Array.from(document.querySelectorAll(".task-display-card"))
         .filter((card) => card.classList.contains(colorClass))
         .map((card) => new Date(`${card.dataset.taskStart}T12:00:00`))
@@ -4400,7 +4388,7 @@
 
     function openProject(projectKey) {
       setActiveNavigation("projects", projectKey);
-      pageTitle.textContent = projectKey === "Riverside" ? "Riverside Office" : projectInfo[projectKey].name;
+      pageTitle.textContent = projectInfo[projectKey].name;
       renderProject(projectKey);
       setProjectEdit(false);
       taskEditorPanel.classList.remove("active");
@@ -4472,6 +4460,7 @@
         name,
         budget: Number(addProjectForm.elements.namedItem("budget").value),
         delivery: 0,
+        progress: 0,
         color: colors[Object.keys(projectInfo).length % colors.length],
         start: newProjectStart.value,
         end: newProjectEnd.value,
@@ -4502,7 +4491,9 @@
       dates.textContent = `${formatDate(projectInfo[projectKey].start)} – ${formatDate(projectInfo[projectKey].end)}`;
       const tasks = document.createElement("p");
       tasks.textContent = "0 of 0 tasks done";
-      summaryCard.append(heading, budget, dates, tasks);
+      const progress = document.createElement("p");
+      progress.textContent = "Project progress: 0%";
+      summaryCard.append(heading, budget, dates, tasks, progress);
       document.querySelector(".project-summary-grid").appendChild(summaryCard);
       attachProjectSummaryCard(summaryCard);
 
@@ -5707,7 +5698,7 @@
     function renderTaskSubtasks(card) {
       const list = taskEditorForm.querySelector(".subtask-list");
       const names = (card.dataset.taskSubtasks || "").split("|").filter(Boolean);
-      list.replaceChildren(...names.map((name, index) => {
+      list.replaceChildren(...names.map((name) => {
         const row = document.createElement("div");
         row.className = "subtask-row";
         const nameField = document.createElement("div");
@@ -5720,11 +5711,10 @@
         const employeeLabel = document.createElement("label");
         const employeeSelect = document.createElement("select");
         employeeLabel.textContent = "Assigned employee";
-        ["Maya Chen", "Leo Martinez", "Jordan Lee", "Samir Patel"].forEach((employee, employeeIndex) => {
+        getEmployeeNames().forEach((employee) => {
           const option = document.createElement("option");
           option.value = employee;
           option.textContent = employee;
-          option.selected = employeeIndex === index % 2;
           employeeSelect.appendChild(option);
         });
         employeeField.append(employeeLabel, employeeSelect);
@@ -5758,6 +5748,12 @@
         label.append(checkbox, text);
         return label;
       }));
+    }
+
+    function getEmployeeNames() {
+      return Array.from(document.querySelectorAll(".employee-card .employee-edit-form"))
+        .map((form) => form.elements.namedItem("name").value.trim())
+        .filter(Boolean);
     }
 
     function openTaskEditor(card) {
@@ -5824,7 +5820,7 @@
 
       card.querySelector("h3").textContent = name;
       const badge = card.querySelector(".status");
-      badge.textContent = status;
+      badge.textContent = status === "Done" ? "Completed" : status;
       badge.classList.remove("done", "todo");
       if (status === "Done") badge.classList.add("done");
       if (status === "To do") badge.classList.add("todo");
@@ -5841,7 +5837,7 @@
 
       document.querySelectorAll(".gantt-row").forEach((row) => {
         const rowProjectClass = Array.from(row.classList)
-          .find((className) => ["project-riverside", "project-warehouse", "project-clinic"].includes(className));
+          .find((className) => Object.keys(projectInfo).some((projectKey) => projectClassName(projectKey) === className));
         if (row.querySelector(".gantt-task-name")?.textContent.split(" · ")[0].trim() !== oldName
           || (rowProjectClass && !card.classList.contains(rowProjectClass))) return;
         row.dataset.taskName = name;
@@ -5969,7 +5965,25 @@
       if (button.matches(".add-subtask")) {
         const row = document.createElement("div");
         row.className = "subtask-row";
-        row.innerHTML = '<div><label>Subtask name</label><input placeholder="Subtask name"></div><div><label>Assigned employee</label><select><option>Maya Chen</option><option>Leo Martinez</option><option>Jordan Lee</option><option>Samir Patel</option></select></div><button class="remove-row" type="button" aria-label="Remove subtask">&times;</button>';
+        const nameField = document.createElement("div");
+        nameField.innerHTML = '<label>Subtask name</label><input placeholder="Subtask name">';
+        const employeeField = document.createElement("div");
+        const employeeLabel = document.createElement("label");
+        const employeeSelect = document.createElement("select");
+        employeeLabel.textContent = "Assigned employee";
+        getEmployeeNames().forEach((name) => {
+          const option = document.createElement("option");
+          option.value = name;
+          option.textContent = name;
+          employeeSelect.appendChild(option);
+        });
+        employeeField.append(employeeLabel, employeeSelect);
+        const remove = document.createElement("button");
+        remove.className = "remove-row";
+        remove.type = "button";
+        remove.setAttribute("aria-label", "Remove subtask");
+        remove.textContent = "×";
+        row.append(nameField, employeeField, remove);
         button.previousElementSibling.appendChild(row);
         associateFormLabels(row);
       }
@@ -5993,7 +6007,7 @@
         })
       };
       renderProject(selectedProject);
-      pageTitle.textContent = selectedProject === "Riverside" ? "Riverside Office" : projectInfo[selectedProject].name;
+      pageTitle.textContent = projectInfo[selectedProject].name;
       setProjectEdit(false);
       showToast("Project details updated in this mockup");
     });
@@ -6068,8 +6082,8 @@
       row.innerHTML = `
         <div><label>Phase name</label><input value="New phase" placeholder="Phase name"></div>
         <div><label>Duration <span class="unit-label">(workdays)</span></label><input type="number" min="0" step="1" value="5"></div>
-        <div><label>Start date</label><input type="date" value="2027-01-29"></div>
-        <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="0.01" value="10000"></div>
+        <div><label>Start date</label><input type="date" value="${projectInfo[selectedProject].start}"></div>
+        <div><label>Estimated cost <span class="unit-label">(US$)</span></label><input type="number" min="0" step="0.01" value="0"></div>
         <button class="remove-row" type="button" aria-label="Remove phase">&times;</button>`;
       document.getElementById("phaseRows").appendChild(row);
       associateFormLabels(row);
@@ -6125,7 +6139,7 @@
       form.elements.namedItem("actual").value = "0";
       card.querySelector(".employee-display .display-value strong").textContent = `${formatMoney(25)}/hour`;
       card.querySelectorAll(".employee-display .display-value strong")[1].textContent = "40 hours/week";
-      card.querySelectorAll(".employee-display .display-value strong")[2].textContent = "0 / 0 hours this week";
+      card.querySelectorAll(".employee-display .display-value strong")[2].textContent = "0 / 0 hours this week (default)";
       card.querySelector("header .status").textContent = "Entry experience";
       card.querySelector(".capability-tags").replaceChildren();
       card.querySelector(".capability-editor").innerHTML = '<div class="capability-row"><input placeholder="Enter capability"><button class="remove-row" type="button" aria-label="Remove capability">&times;</button></div>';
@@ -6141,6 +6155,87 @@
       card.scrollIntoView({ behavior: "smooth", block: "center" });
     });
 
+    function renderSeedEmployeeCards() {
+      const container = document.getElementById("employeeCards");
+      const template = container.querySelector(".employee-card");
+      container.replaceChildren();
+      seedEmployees.forEach((employee) => {
+        const card = template.cloneNode(true);
+        const form = card.querySelector(".employee-edit-form");
+        card.dataset.employeeName = employee.name;
+        card.querySelector("h3").textContent = employee.name;
+        card.querySelector("header .status").textContent = "Intermediate experience (default)";
+        form.elements.namedItem("name").value = employee.name;
+        form.elements.namedItem("wage").value = String(employee.wage);
+        form.elements.namedItem("experience").value = "Intermediate";
+        form.elements.namedItem("week").value = "2026-12-07";
+        form.elements.namedItem("available").value = "40";
+        form.elements.namedItem("scheduled").value = "0";
+        form.elements.namedItem("actual").value = "0";
+        card.querySelector(".employee-display .display-value strong").textContent = `${formatMoney(employee.wage)}/hour`;
+        card.querySelectorAll(".employee-display .display-value strong")[1].textContent = "40 hours/week (default)";
+        card.querySelectorAll(".employee-display .display-value strong")[2].textContent = "0 / 0 hours this week (default)";
+        card.querySelector(".employee-display p strong").textContent = "Role / capabilities";
+        card.querySelector(".employee-display .capability-tags").replaceChildren(
+          Object.assign(document.createElement("span"), { className: "capability-tag", textContent: employee.role })
+        );
+        const capabilityInput = card.querySelector(".capability-editor input");
+        capabilityInput.value = employee.role;
+        card.querySelectorAll(".availability-grid input").forEach((input) => { input.value = "8"; });
+        card.querySelector(".employee-display p:last-child").textContent = "Daily availability: Monday–Friday, 8 hours/day (default)";
+        associateFormLabels(card);
+        container.appendChild(card);
+      });
+    }
+
+    function renderSeedTaskCards() {
+      const template = document.querySelector(".task-display-card");
+      document.querySelectorAll(".task-display-card").forEach((card) => card.remove());
+      seedTaskRecords.forEach((task) => {
+        const card = template.cloneNode(true);
+        const statusLabel = task.status === "Done" ? "Completed" : task.status;
+        card.className = `task-display-card ${projectClassName(task.project)}`;
+        Object.assign(card.dataset, {
+          taskName: task.name,
+          taskStatus: task.status,
+          taskPriority: task.priority,
+          taskStart: task.start,
+          taskEnd: task.due,
+          taskHours: String(task.hours),
+          taskProgress: String(task.progress),
+          taskMaxSplit: String(task.maxSplit),
+          taskAssignees: task.assignee,
+          taskDependency: task.dependency,
+          taskCapability: task.capability,
+          taskSplitting: task.splitting,
+          taskUpdated: task.updated,
+          taskSubtasks: "",
+          originalName: task.name
+        });
+        card.querySelector("h3").textContent = task.name;
+        const badge = card.querySelector(".status");
+        badge.textContent = statusLabel;
+        badge.classList.remove("done", "todo");
+        if (task.status === "Done") badge.classList.add("done");
+        if (task.status === "To do") badge.classList.add("todo");
+        const values = card.querySelectorAll(".display-grid .display-value strong");
+        values[0].textContent = task.priority;
+        values[1].textContent = `${formatDate(task.start, { month: "short", day: "numeric" })}–${formatDate(task.due, { month: "short", day: "numeric", year: "numeric" })}`;
+        values[2].textContent = `${task.hours} hours`;
+        values[3].textContent = `${task.progress}%`;
+        values[4].textContent = task.assignee || "Unassigned";
+        values[5].textContent = task.dependency;
+        values[6].textContent = task.splitting;
+        card.querySelector("p").textContent = `Required capability: ${task.capability || "Not specified"} · Updated ${formatDate(task.updated)} · ${task.assumptions}`;
+        setTaskProgress(card, task.progress);
+        applyProjectColor(card, task.project);
+        moveTaskCardToGroup(card, task.status);
+      });
+      updateTaskGroupCounts();
+    }
+
+    renderSeedEmployeeCards();
+    renderSeedTaskCards();
     updateEmployeeSortOrderLabels();
     sortEmployeeCards();
     renderMonthCalendar("summary");

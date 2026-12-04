@@ -140,13 +140,14 @@
     const savedCards = captureTaskCards();
     const savedForms = captureEmployeeForms();
     const activeView = document.querySelector(".view.active")?.id || "summary";
-    const activeProject = document.querySelector(".project-button.active")?.dataset.project || "Riverside";
+    const activeProject = document.querySelector(".project-button.active")?.dataset.project || "Moroni";
+    const savedMoroniEndDate = projectInfo.Moroni.end;
     const activeProjectSubview = document.querySelector(".subtab.active[data-project-subview]")?.dataset.projectSubview;
     const activeEmployeeSubview = document.querySelector(".subtab.active[data-employee-subview]")?.dataset.employeeSubview;
     const ganttRange = document.getElementById("summaryGanttRange").value;
     const employees = Array.from(document.querySelectorAll(".employee-card"));
     const primaryEmployee = employees.find((card) =>
-      card.querySelector(".employee-edit-form").elements.namedItem("name").value === "Maya Chen"
+      card.querySelector(".employee-edit-form").elements.namedItem("name").value === "Captain Moroni"
     );
     const employeeForm = primaryEmployee.querySelector(".employee-edit-form");
 
@@ -164,10 +165,10 @@
         "Sidebar: Employees must be active with no project highlighted."
       );
       document.querySelector('.nav-button[data-view="summary"]').click();
-      document.querySelector('.project-button[data-project="Riverside"]').click();
+      document.querySelector('.project-button[data-project="Moroni"]').click();
       assert(
         document.querySelectorAll(".project-button.active").length === 1
-          && document.querySelector(".project-button.active")?.dataset.project === "Riverside"
+          && document.querySelector(".project-button.active")?.dataset.project === "Moroni"
           && document.querySelectorAll(".nav-button.active").length === 0,
         "Sidebar: only the viewed project may be highlighted."
       );
@@ -179,21 +180,21 @@
       } else {
         document.querySelector(`.nav-button[data-view="${activeView}"]`)?.click();
       }
-      const laborEmployees = [employee("Employee A"), employee("Employee B")];
-      const laborSchedule = schedule(laborEmployees, [task("Task A", 12, ["Employee A", "Employee B"])]);
+      const laborEmployees = [employee("Captain Moroni"), employee("Pahoran")];
+      const laborSchedule = schedule(laborEmployees, [task("Task A", 12, ["Captain Moroni", "Pahoran"])]);
       const hoursByEmployee = Object.fromEntries(laborSchedule.employeeTotals.map((item) => [item.employeeName, item.scheduledHours]));
       assert(
         laborSchedule.ok
           && laborSchedule.taskSchedules[0].scheduledHours === 12
           && laborSchedule.totalScheduledHours === 12
-          && hoursByEmployee["Employee A"] === 8
-          && hoursByEmployee["Employee B"] === 4,
+          && hoursByEmployee["Captain Moroni"] === 8
+          && hoursByEmployee["Pahoran"] === 4,
         "Case 1: labor hours must reconcile without double counting."
       );
       results.case1 = "passed";
 
-      const paidEmployees = [employee("Employee A", { wage: 20 }), employee("Employee B", { wage: 30 })];
-      const costSchedule = schedule(paidEmployees, [task("Task A", 12, ["Employee A", "Employee B"])]);
+      const paidEmployees = [employee("Captain Moroni", { wage: 20 }), employee("Pahoran", { wage: 30 })];
+      const costSchedule = schedule(paidEmployees, [task("Task A", 12, ["Captain Moroni", "Pahoran"])]);
       const projectCost = global.CostEngine.calculateProjectCosts(costSchedule, paidEmployees, 50, 350);
       assert(
         projectCost.ok
@@ -205,12 +206,12 @@
       );
       const invalidCost = global.CostEngine.calculateProjectCosts(
         costSchedule,
-        [employee("Employee A", { wage: "" }), paidEmployees[1]],
+        [employee("Captain Moroni", { wage: "" }), paidEmployees[1]],
         50,
         350
       );
       const costMessage = document.createElement("div");
-      global.renderCostCard(costMessage, "Riverside", invalidCost, false);
+      global.renderCostCard(costMessage, "Moroni", invalidCost, false);
       const costUnavailable = costMessage.querySelector('[role="status"]');
       document.body.appendChild(costMessage);
       const costUnavailableStyle = getComputedStyle(costUnavailable);
@@ -228,10 +229,10 @@
       results.case2 = "passed";
 
       const dependencySchedule = schedule(
-        [employee("Employee A")],
+        [employee("Captain Moroni")],
         [
-          task("Task A", 16, ["Employee A"], { end: "2026-12-09" }),
-          task("Task B", 8, ["Employee A"], { end: "2026-12-09", dependencies: "Task A" })
+          task("Task A", 16, ["Captain Moroni"], { end: "2026-12-09" }),
+          task("Task B", 8, ["Captain Moroni"], { end: "2026-12-09", dependencies: "Task A" })
         ],
         "2026-12-07",
         "2026-12-09"
@@ -247,8 +248,8 @@
       results.case3 = "passed";
 
       const holidaySchedule = schedule(
-        [employee("Employee A")],
-        [task("Task A", 16, ["Employee A"], { start: "2026-12-24", end: "2026-12-28" })],
+        [employee("Captain Moroni")],
+        [task("Task A", 16, ["Captain Moroni"], { start: "2026-12-24", end: "2026-12-28" })],
         "2026-12-24",
         "2026-12-28"
       );
@@ -262,11 +263,11 @@
 
       const splittingSchedule = schedule(
         [
-          employee("Employee A", { daily: { monday: 5, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 } }),
-          employee("Employee B", { daily: { monday: 3, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 } }),
+          employee("Captain Moroni", { daily: { monday: 5, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 } }),
+          employee("Pahoran", { daily: { monday: 3, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 } }),
           employee("Unqualified", { capabilities: ["Other"] })
         ],
-        [task("Task A", 8, ["Employee A", "Employee B"], { end: "2026-12-07" })]
+        [task("Task A", 8, ["Captain Moroni", "Pahoran"], { end: "2026-12-07" })]
       );
       const splitHours = Object.fromEntries(
         splittingSchedule.taskSchedules[0].allocations.map((item) => [item.employeeName, item.hours])
@@ -276,20 +277,20 @@
         [task("Capability task", 1, ["Unqualified"])]
       );
       const missingDependency = schedule(
-        [employee("Employee A")],
-        [task("Missing task", 1, ["Employee A"], { dependencies: "Absent task" })]
+        [employee("Captain Moroni")],
+        [task("Missing task", 1, ["Captain Moroni"], { dependencies: "Absent task" })]
       );
       const dependencyCycle = schedule(
-        [employee("Employee A")],
+        [employee("Captain Moroni")],
         [
-          task("Cycle A", 1, ["Employee A"], { dependencies: "Cycle B" }),
-          task("Cycle B", 1, ["Employee A"], { dependencies: "Cycle A" })
+          task("Cycle A", 1, ["Captain Moroni"], { dependencies: "Cycle B" }),
+          task("Cycle B", 1, ["Captain Moroni"], { dependencies: "Cycle A" })
         ]
       );
       assert(
         splittingSchedule.ok
-          && splitHours["Employee A"] === 5
-          && splitHours["Employee B"] === 3
+          && splitHours["Captain Moroni"] === 5
+          && splitHours["Pahoran"] === 3
           && !splitHours.Unqualified
           && !capabilityConflict.ok
           && capabilityConflict.taskSchedules.every((item) => item.allocations.length === 0)
@@ -313,10 +314,10 @@
       results.errors = "passed";
 
       const dashboardCards = [
-        makeTaskCard("Riverside", "Task A", "Done", "High", 100, "2026-12-07", "2026-12-10", "Employee A", 8, "2026-12-07"),
-        makeTaskCard("Riverside", "Task B", "In progress", "Medium", 40, "2026-12-07", "2026-12-14", "Employee A", 8, "2026-12-06"),
-        makeTaskCard("Riverside", "Task C", "To do", "High", 20, "2026-12-07", "2026-12-20", "Employee A", 8, "2026-12-13"),
-        makeTaskCard("Riverside", "Task D", "To do", "Low", 0, "2026-12-07", "2026-12-21", "Employee A", 8, "2026-11-30")
+        makeTaskCard("Moroni", "Task A", "Done", "High", 100, "2026-12-07", "2026-12-10", "Captain Moroni", 8, "2026-12-07"),
+        makeTaskCard("Moroni", "Task B", "In progress", "Medium", 40, "2026-12-07", "2026-12-14", "Captain Moroni", 8, "2026-12-06"),
+        makeTaskCard("Moroni", "Task C", "To do", "High", 20, "2026-12-07", "2026-12-20", "Captain Moroni", 8, "2026-12-13"),
+        makeTaskCard("Moroni", "Task D", "To do", "Low", 0, "2026-12-07", "2026-12-21", "Captain Moroni", 8, "2026-11-30")
       ];
       replaceTaskCards(dashboardCards);
       const dashboard = global.getSummaryTaskEntries(new Date(2026, 11, 14));
@@ -337,20 +338,21 @@
       );
       results.case6 = "passed";
 
-      employeeForm.elements.namedItem("name").value = "Employee A";
-      primaryEmployee.dataset.employeeName = "Employee A";
-      primaryEmployee.querySelector("h3").textContent = "Employee A";
+      employeeForm.elements.namedItem("name").value = "Captain Moroni";
+      primaryEmployee.dataset.employeeName = "Captain Moroni";
+      primaryEmployee.querySelector("h3").textContent = "Captain Moroni";
       employeeForm.elements.namedItem("wage").value = "25";
       employeeForm.elements.namedItem("week").value = "2026-12-14";
       employeeForm.elements.namedItem("actual").value = "12";
       employeeForm.elements.namedItem("available").value = "40";
       employeeForm.querySelectorAll(".availability-grid input").forEach((input) => { input.value = "8"; });
+      employeeForm.querySelector(".capability-editor input").value = "Project coordination";
       replaceTaskCards([
-        makeTaskCard("Riverside", "Task A", "To do", "Medium", 0, "2026-12-14", "2026-12-14", "Employee A"),
-        makeTaskCard("Warehouse", "Task B", "To do", "Medium", 0, "2026-12-15", "2026-12-15", "Employee A")
+        makeTaskCard("Moroni", "Task A", "To do", "Medium", 0, "2026-12-14", "2026-12-14", "Captain Moroni"),
+        makeTaskCard("Zarahemla", "Task B", "To do", "Medium", 0, "2026-12-15", "2026-12-15", "Captain Moroni")
       ]);
       const employeeEntries = global.getDashboardEmployeeEntries();
-      const employeeEntry = employeeEntries.find((entry) => entry.name === "Employee A");
+      const employeeEntry = employeeEntries.find((entry) => entry.name === "Captain Moroni");
       const employeePay = global.calculateEmployeeWeeklyPay(employeeEntry);
       assert(
         employeeEntry.scheduledHours === 16
@@ -379,11 +381,11 @@
       global.renderEmployeeWeeklyPay(employeeEntries);
       results.case7 = "passed";
 
-      const projectButton = document.querySelector('.project-button[data-project="Riverside"]');
+      const projectButton = document.querySelector('.project-button[data-project="Moroni"]');
       projectButton.click();
       employeeForm.elements.namedItem("week").value = "2026-12-07";
-      const taskCard = makeTaskCard("Riverside", "Deliver draft", "In progress", "Medium", 50, "2026-12-07", "2026-12-08", "Employee A", 40);
-      const secondTaskCard = makeTaskCard("Riverside", "Review drawings", "To do", "Low", 0, "2026-12-09", "2026-12-09", "Employee A", 8);
+      const taskCard = makeTaskCard("Moroni", "Deliver draft", "In progress", "Medium", 50, "2026-12-07", "2026-12-08", "Captain Moroni", 40);
+      const secondTaskCard = makeTaskCard("Moroni", "Review drawings", "To do", "Low", 0, "2026-12-09", "2026-12-09", "Captain Moroni", 8);
       replaceTaskCards([taskCard, secondTaskCard]);
       const progressMeter = taskCard.querySelector(".task-progress-meter");
       assert(
@@ -417,12 +419,12 @@
         global.Date = FixedDate;
         global.renderSummaryGantt("1m");
         global.renderMonthCalendar("summary");
-        global.renderMonthCalendar("project", "Riverside");
+        global.renderMonthCalendar("project", "Moroni");
       } finally {
         global.Date = NativeDate;
       }
-      const projectBar = document.querySelector('.gantt-row.project-riverside[data-task-name="Deliver draft"] .gantt-bar');
-      const summaryBar = document.querySelector('.summary-gantt-row.project-riverside[aria-label*="Deliver draft"] .summary-gantt-bar');
+      const projectBar = document.querySelector('.gantt-row.project-moroni[data-task-name="Deliver draft"] .gantt-bar');
+      const summaryBar = document.querySelector('.summary-gantt-row.project-moroni[aria-label*="Deliver draft"] .summary-gantt-bar');
       const calendarEvents = Array.from(document.querySelectorAll("#projectCalendar .calendar-event"))
         .filter((event) => event.getAttribute("aria-label")?.includes("Deliver draft"));
       assert(
@@ -458,7 +460,7 @@
         csv.includes("Deliver draft")
           && csv.includes("Review drawings")
           && csv.includes("In progress")
-          && csv.includes("Employee A")
+          && csv.includes("Captain Moroni")
           && csv.includes("12/07/26")
           && csv.includes("12/08/26")
           && csv.includes("<x:AutoFilter")
@@ -599,27 +601,27 @@
       try {
         const projectCases = [
           {
-            key: "Riverside", name: "Riverside Office Build", color: "#3478c8",
+            key: "Moroni", name: "City of Moroni", color: "#3478c8",
             start: "2026-12-14", end: "2026-12-22",
             tasks: [
-              ["Riverside planning", "2026-12-14", "2026-12-18"],
-              ["Riverside follow-up", "2026-12-21", "2026-12-22"]
+              ["M-01 Survey defensive perimeter", "2026-12-14", "2026-12-18"],
+              ["M-10 Stock supply depots", "2026-12-21", "2026-12-22"]
             ]
           },
           {
-            key: "Warehouse", name: "Warehouse Renovation", color: "#c17b20",
+            key: "Nephihah", name: "City of Nephihah", color: "#c17b20",
             start: "2026-12-14", end: "2026-12-29",
             tasks: [
-              ["Warehouse planning", "2026-12-14", "2026-12-18"],
-              ["Warehouse follow-up", "2026-12-23", "2026-12-29"]
+              ["N-01 Establish construction boundaries", "2026-12-14", "2026-12-18"],
+              ["N-09 Establish warrior training grounds", "2026-12-23", "2026-12-29"]
             ]
           },
           {
-            key: "Clinic", name: "Northside Clinic", color: "#8057ad",
+            key: "Bountiful", name: "City of Bountiful", color: "#8057ad",
             start: "2027-01-18", end: "2027-02-03",
             tasks: [
-              ["Clinic planning", "2027-01-18", "2027-01-20"],
-              ["Clinic follow-up", "2027-02-01", "2027-02-03"]
+              ["B-01 (details to be entered)", "2027-01-18", "2027-01-20"],
+              ["B-10 (details to be entered)", "2027-02-01", "2027-02-03"]
             ]
           }
         ];
@@ -627,7 +629,7 @@
           projectGanttPdfBlob = null;
           projectGanttSvgBlob = null;
           replaceTaskCards(tasks.map(([taskName, startDate, endDate]) =>
-            makeTaskCard(projectKey, taskName, "To do", "Medium", 0, startDate, endDate, "Employee A")
+            makeTaskCard(projectKey, taskName, "To do", "Medium", 0, startDate, endDate, "Captain Moroni")
           ));
           document.querySelector(`.project-button[data-project="${projectKey}"]`).click();
           assert(
@@ -676,8 +678,8 @@
       results.case8 = "passed";
 
       const overlapCards = [
-        makeTaskCard("Riverside", "Task A", "To do", "High", 0, "2026-12-14", "2026-12-22", "Employee A"),
-        makeTaskCard("Warehouse", "Task B", "To do", "Medium", 0, "2026-12-21", "2026-12-29", "Employee A")
+        makeTaskCard("Moroni", "Task A", "To do", "High", 0, "2026-12-14", "2026-12-22", "Captain Moroni"),
+        makeTaskCard("Nephihah", "Task B", "To do", "Medium", 0, "2026-12-21", "2026-12-29", "Captain Moroni")
       ];
       replaceTaskCards(overlapCards);
       global.renderEmployeeTaskViews();
@@ -685,7 +687,7 @@
       let overlapBars = Array.from(document.querySelectorAll("#employeeGanttCharts .employee-gantt-bar.overlap"));
       assert(
         overlapItems.length === 1
-          && overlapItems[0].textContent.includes("Employee A")
+          && overlapItems[0].textContent.includes("Captain Moroni")
           && overlapItems[0].textContent.includes("Task A and Task B")
           && overlapItems[0].textContent.includes("Dec 21, 2026")
           && overlapItems[0].textContent.includes("Dec 22, 2026")
@@ -718,38 +720,39 @@
 
       const ganttCases = [
         {
-          key: "Riverside",
+          key: "Moroni",
           color: "52, 120, 200",
           tasks: [
-            { name: "Riverside kickoff", date: "2026-12-07" },
-            { name: "Riverside closeout", date: "2026-12-18" }
+            { name: "M-01 Survey defensive perimeter", date: "2026-12-07" },
+            { name: "M-10 Stock supply depots", date: "2026-12-18" }
           ]
         },
         {
-          key: "Warehouse",
+          key: "Nephihah",
           color: "193, 123, 32",
           tasks: [
-            { name: "Warehouse kickoff", date: "2026-12-14" },
-            { name: "Warehouse closeout", date: "2026-12-29" }
+            { name: "N-01 Establish construction boundaries", date: "2026-12-14" },
+            { name: "N-09 Establish warrior training grounds", date: "2026-12-29" }
           ]
         },
         {
-          key: "Clinic",
+          key: "Bountiful",
           color: "128, 87, 173",
           tasks: [
-            { name: "Clinic kickoff", date: "2027-01-04" },
-            { name: "Clinic closeout", date: "2027-01-15" }
+            { name: "B-01 (details to be entered)", date: "2027-01-04" },
+            { name: "B-10 (details to be entered)", date: "2027-01-15" }
           ]
         }
       ];
       const ganttCards = ganttCases.flatMap(({ key, tasks }) =>
         tasks.map(({ name, date }) =>
-          makeTaskCard(key, name, "To do", "Medium", 0, date, date, "Employee A")
+          makeTaskCard(key, name, "To do", "Medium", 0, date, date, "Captain Moroni")
         )
       );
       replaceTaskCards(ganttCards);
       global.renderSummaryGantt("1y");
       global.renderSummaryDashboard();
+      projectInfo.Moroni.end = "2026-12-21";
       for (const { key, color, tasks } of ganttCases) {
         document.querySelector(`.project-button[data-project="${key}"]`).click();
         const chart = document.querySelector("#ganttView .gantt");
@@ -779,29 +782,29 @@
           `Case 10: ${key} Gantt must show every task, use its exact date range, and keep project colors consistent.`
         );
       }
-      const riversideProject = ganttCases[0];
+      const moroniProject = ganttCases[0];
       ganttCards.push(
-        makeTaskCard("Riverside", "Riverside extension", "To do", "Medium", 0, "2026-12-21", "2026-12-21", "Employee A")
+        makeTaskCard("Moroni", "M-10 Stock supply depots extension", "To do", "Medium", 0, "2026-12-21", "2026-12-21", "Captain Moroni")
       );
       replaceTaskCards(ganttCards);
-      document.querySelector('.project-button[data-project="Riverside"]').click();
+      document.querySelector('.project-button[data-project="Moroni"]').click();
       const extendedChart = document.querySelector("#ganttView .gantt");
       assert(
         extendedChart.querySelectorAll(".gantt-row").length === 3
-          && extendedChart.dataset.ganttStart === riversideProject.tasks[0].date
+          && extendedChart.dataset.ganttStart === moroniProject.tasks[0].date
           && extendedChart.dataset.ganttEnd === "2026-12-21"
-          && extendedChart.querySelector('[data-task-name="Riverside extension"]')
-          && document.querySelector('[data-project-summary="Riverside"] p:nth-of-type(3)').textContent === "0 of 3 tasks done",
+          && extendedChart.querySelector('[data-task-name="M-10 Stock supply depots extension"]')
+          && document.querySelector('[data-project-summary="Moroni"] p:nth-of-type(3)').textContent === "0 of 3 tasks done",
         "Case 10: adding a dated task must expand the range and update the displayed project task count."
       );
       global.renderSummaryGantt("1y");
       global.renderSummaryDashboard();
-      const riversideSummaryBars = Array.from(
-        document.querySelectorAll("#summaryGantt .summary-gantt-row.project-riverside")
+      const moroniSummaryBars = Array.from(
+        document.querySelectorAll("#summaryGantt .summary-gantt-row.project-moroni")
       );
       assert(
-        riversideSummaryBars.length === 3
-          && riversideSummaryBars.every((row) => getComputedStyle(row).getPropertyValue("--project-rgb").trim() === "52, 120, 200"),
+        moroniSummaryBars.length === 3
+          && moroniSummaryBars.every((row) => getComputedStyle(row).getPropertyValue("--project-rgb").trim() === "52, 120, 200"),
         "Case 10: the All-project Gantt must retain the assigned project color for all visible tasks."
       );
       const workbookCreateObjectURL = URL.createObjectURL;
@@ -817,9 +820,9 @@
         assert(ganttWorkbookBlob, "Case 10: the complete project workbook was not produced.");
         const workbook = await ganttWorkbookBlob.text();
         assert(
-          workbook.includes("Riverside kickoff")
-            && workbook.includes("Riverside closeout")
-            && workbook.includes("Riverside extension")
+          workbook.includes("M-01 Survey defensive perimeter")
+            && workbook.includes("M-10 Stock supply depots")
+            && workbook.includes("M-10 Stock supply depots extension")
             && workbook.includes('ss:Color="#3478C8"'),
           "Case 10: the workbook must include all project tasks and use the project's assigned color."
         );
@@ -848,9 +851,9 @@
         assert(ganttPdfBlob && ganttPdfSvgBlob, "Case 10: the complete project Gantt PDF was not produced.");
         const ganttSvg = await ganttPdfSvgBlob.text();
         assert(
-          ganttSvg.includes("Riverside kickoff")
-            && ganttSvg.includes("Riverside closeout")
-            && ganttSvg.includes("Riverside extension")
+          ganttSvg.includes("M-01 Survey defensive perimeter")
+            && ganttSvg.includes("M-10 Stock supply depots")
+            && ganttSvg.includes("M-10 Stock supply depots extension")
             && ganttSvg.includes('data-gantt-start="2026-12-07"')
             && ganttSvg.includes('data-gantt-end="2026-12-21"')
             && ganttSvg.includes('fill="#3478c8"'),
@@ -861,9 +864,9 @@
         URL.revokeObjectURL = ganttPdfRevokeObjectURL;
       }
 
-      ganttCards.push(makeTaskCard("Riverside", "Undated task", "To do", "Medium", 0, "", "", "Employee A"));
+      ganttCards.push(makeTaskCard("Moroni", "Undated task", "To do", "Medium", 0, "", "", "Captain Moroni"));
       replaceTaskCards(ganttCards);
-      document.querySelector('.project-button[data-project="Riverside"]').click();
+      document.querySelector('.project-button[data-project="Moroni"]').click();
       assert(
         document.querySelectorAll("#ganttView .gantt-row").length === 3
           && !document.querySelector('#ganttView .gantt-row[data-task-name="Undated task"]'),
@@ -875,7 +878,7 @@
       const missingNames = controls.filter((control) =>
         !control.labels.length && !control.hasAttribute("aria-label") && !control.hasAttribute("aria-labelledby")
       );
-      document.querySelector('.project-button[data-project="Riverside"]').click();
+      document.querySelector('.project-button[data-project="Moroni"]').click();
       const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
       const projectTabs = Array.from(document.querySelectorAll('.subtabs[aria-label="Project views"] [role="tab"]'));
       projectTabs[0].focus();
@@ -898,6 +901,7 @@
       results.accessibility = "passed";
       return results;
     } finally {
+      projectInfo.Moroni.end = savedMoroniEndDate;
       restoreTaskCards(savedCards);
       restoreEmployeeForms(savedForms);
       document.getElementById("summaryGanttRange").value = ganttRange;
