@@ -1765,7 +1765,7 @@
       </ul>
       <div class="section-label">Projects</div>
       <ul class="project-list">
-        <li><button class="project-button active project-riverside" data-project="Riverside">Riverside Office</button></li>
+        <li><button class="project-button project-riverside" data-project="Riverside">Riverside Office</button></li>
         <li><button class="project-button project-warehouse" data-project="Warehouse">Warehouse Renovation</button></li>
         <li><button class="project-button project-clinic" data-project="Clinic">Northside Clinic</button></li>
       </ul>
@@ -2504,6 +2504,25 @@
       projects: "Riverside Office",
       employees: "Employees"
     };
+    let activeNavigationItem = "summary";
+    let activeProject = null;
+
+    function setActiveNavigation(view, projectKey = null) {
+      activeNavigationItem = projectKey ? "projects" : view;
+      activeProject = projectKey;
+      navButtons.forEach((item) => {
+        const isActive = !projectKey && item.dataset.view === view;
+        item.classList.toggle("active", isActive);
+        if (isActive) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      });
+      document.querySelectorAll(".project-button").forEach((item) => {
+        const isActive = Boolean(projectKey) && item.dataset.project === projectKey;
+        item.classList.toggle("active", isActive);
+        if (isActive) item.setAttribute("aria-current", "page");
+        else item.removeAttribute("aria-current");
+      });
+    }
     const projectInfo = {
       Riverside: {
         name: "Riverside Office Build", budget: 350000, delivery: 5000,
@@ -2638,11 +2657,7 @@
 
     navButtons.forEach((button) => {
       button.addEventListener("click", () => {
-        navButtons.forEach((item) => item.classList.remove("active"));
-        button.classList.add("active");
-        navButtons.forEach((item) => item.removeAttribute("aria-current"));
-        button.setAttribute("aria-current", "page");
-        document.querySelectorAll(".project-button").forEach((item) => item.removeAttribute("aria-current"));
+        setActiveNavigation(button.dataset.view);
         mainViews.forEach((view) => view.classList.remove("active"));
         document.getElementById(button.dataset.view).classList.add("active");
         pageTitle.textContent = titles[button.dataset.view];
@@ -4083,25 +4098,14 @@
 
     document.querySelectorAll(".project-button").forEach((button) => {
       button.addEventListener("click", () => {
-        document.querySelectorAll(".project-button").forEach((item) => {
-          item.classList.remove("active");
-          item.removeAttribute("aria-current");
-        });
-        button.classList.add("active");
-        button.setAttribute("aria-current", "page");
         const projectKey = button.dataset.project;
+        setActiveNavigation("projects", projectKey);
         pageTitle.textContent = projectKey === "Riverside" ? "Riverside Office" : projectInfo[projectKey].name;
         renderProject(projectKey);
         setProjectEdit(false);
         taskEditorPanel.classList.remove("active");
         taskEditorCard.style.display = "none";
         activeTaskCard = null;
-        navButtons.forEach((item) => {
-          const isProjects = item.dataset.view === "projects";
-          item.classList.toggle("active", isProjects);
-          if (isProjects) item.setAttribute("aria-current", "page");
-          else item.removeAttribute("aria-current");
-        });
         mainViews.forEach((view) => view.classList.toggle("active", view.id === "projects"));
       });
     });
@@ -5693,6 +5697,7 @@
     updateEmployeeSortOrderLabels();
     sortEmployeeCards();
     renderMonthCalendar("summary");
+    setActiveNavigation("summary");
     renderProject(selectedProject);
     renderSummaryGantt();
     renderEmployeeTaskViews();

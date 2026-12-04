@@ -47,6 +47,7 @@ and the control used to enter it (number box, slider, dropdown, button).
 ## Look and feel
 - Use blue and green accents, readable text, and clear labels; do not rely on color alone to communicate task status or priority.
 - Open to a summary dashboard with past-due tasks, recent changes, upcoming due dates, status and priority graphs, project and task assignments, team workload, and budget information.
+- Highlight only the current global navigation item or the actively viewed project in the left sidebar. Selected project state must not highlight a project while Summary, Employees, or another global view is open.
 - Keep project tabs and their task-list, calendar, and timeline subtabs distinct and easy to navigate. Provide a separate Employees tab with an individual tab for each employee.
 - Make task and employee-assignment adjustments easy to find from the summary page.
 - Keep the dashboard, graphs, project views, and employee information readable on phones by adapting the layout to smaller screens.

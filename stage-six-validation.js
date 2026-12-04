@@ -145,6 +145,26 @@
     const employeeForm = primaryEmployee.querySelector(".employee-edit-form");
 
     try {
+      assert(
+        document.querySelectorAll(".project-button.active").length === 0
+          && document.querySelector(".nav-button.active")?.dataset.view === "summary",
+        "Sidebar: Summary must be active with no project highlighted."
+      );
+      document.querySelector('.nav-button[data-view="employees"]').click();
+      assert(
+        document.querySelectorAll(".project-button.active").length === 0
+          && document.querySelector(".nav-button.active")?.dataset.view === "employees"
+          && document.querySelectorAll(".nav-button.active, .project-button.active").length === 1,
+        "Sidebar: Employees must be active with no project highlighted."
+      );
+      document.querySelector('.nav-button[data-view="summary"]').click();
+      document.querySelector('.project-button[data-project="Riverside"]').click();
+      assert(
+        document.querySelectorAll(".project-button.active").length === 1
+          && document.querySelector(".project-button.active")?.dataset.project === "Riverside"
+          && document.querySelectorAll(".nav-button.active").length === 0,
+        "Sidebar: only the viewed project may be highlighted."
+      );
       const laborEmployees = [employee("Employee A"), employee("Employee B")];
       const laborSchedule = schedule(laborEmployees, [task("Task A", 12, ["Employee A", "Employee B"])]);
       const hoursByEmployee = Object.fromEntries(laborSchedule.employeeTotals.map((item) => [item.employeeName, item.scheduledHours]));
@@ -550,14 +570,16 @@
       global.renderSummaryDashboard();
       global.renderEmployeeTaskViews();
       const originalProjectButton = document.querySelector(`.project-button[data-project="${activeProject}"]`);
-      originalProjectButton?.click();
+      if (activeView === "projects") originalProjectButton?.click();
       if (activeProjectSubview) {
         document.querySelector(`[data-project-subview="${activeProjectSubview}"]`)?.click();
       }
       if (activeEmployeeSubview) {
         document.querySelector(`[data-employee-subview="${activeEmployeeSubview}"]`)?.click();
       }
-      document.querySelector(`.nav-button[data-view="${activeView}"]`)?.click();
+      if (activeView !== "projects") {
+        document.querySelector(`.nav-button[data-view="${activeView}"]`)?.click();
+      }
     }
   }
 

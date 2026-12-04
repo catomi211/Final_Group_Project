@@ -317,6 +317,11 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Worked:** Static CSS checks and `git diff --check` passed. The application has no dark-mode theme, so the solid header remains identical and opaque in both standard light and dark browser preferences.
 
 - **Entered by:** Naomi Catalan
+- **Asked:** Fix project highlighting in the left sidebar navigation.
+- **Changed:** Added route-aware active navigation state, removed project active highlighting from Summary and Employees, kept the selected project separate from current navigation, and ensured project clicks highlight only the viewed project.
+- **Worked:** Static source checks and `git diff --check` passed. Browser validation was unavailable.
+
+- **Entered by:** Naomi Catalan
 - **Asked:** Explain the difference between scheduled and actual hours.
 - **Changed:** Explained that scheduled hours are calculated task allocations from project schedules, while actual hours are employee-entered hours worked for the selected week. Clarified that scheduled hours drive labor cost and scheduled-pay estimates, and actual hours drive actual weekly pay; no application files changed.
 - **Worked:** Yes. The existing schedule and pay implementation matches the explanation, and no code or validation behavior was changed.
