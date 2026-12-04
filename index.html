@@ -121,7 +121,7 @@
     .topbar {
       position: sticky;
       top: 0;
-      z-index: 10;
+      z-index: 100;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -129,8 +129,12 @@
       gap: 12px;
       min-height: 72px;
       padding: 14px 28px;
-      background: rgba(255, 255, 255, .96);
+      background: #ffffff;
+      background-image: none;
+      backdrop-filter: none;
+      opacity: 1;
       border-bottom: 1px solid var(--line);
+      box-shadow: 0 1px 0 rgba(24, 50, 74, .08);
     }
 
     .topbar h1 {
