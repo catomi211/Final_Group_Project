@@ -360,3 +360,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** "Please make the widgets that are avaliable on the main ribbon smaller so they only fit the text but don't take up extra space"
 - **Changed:** Removed the fixed minimum width from the main ribbon's Excel and PDF download buttons so each fits its label and normal padding. Documented this sizing expectation in spec.md.
 - **Worked:** Yes. Browser checks confirmed both buttons size to their labels. All ten spec validation cases and accessibility checks passed; `git diff --check` passed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** "Make all errors messages red not orange so they are not confused with project color coding. Includes widget that say cost cannot be calculated and schedule pay estimate are not available"
+- **Changed:** Restyled shared cost/pay unavailability widgets and schedule conflict messages in danger red, removing the unused orange warning color. Added browser assertions for cost and scheduled-pay error styling and documented the requirement in spec.md.
+- **Worked:** Yes. All ten spec validation cases and accessibility checks passed; `git diff --check` passed.

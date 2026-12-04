@@ -205,11 +205,19 @@
       );
       const costMessage = document.createElement("div");
       global.renderCostCard(costMessage, "Riverside", invalidCost, false);
+      const costUnavailable = costMessage.querySelector('[role="status"]');
+      document.body.appendChild(costMessage);
+      const costUnavailableStyle = getComputedStyle(costUnavailable);
+      const costUnavailableIsRed =
+        costUnavailableStyle.color === "rgb(189, 61, 74)"
+        && costUnavailableStyle.borderLeftColor === "rgb(189, 61, 74)";
+      costMessage.remove();
       assert(
         costSchedule.ok
           && !invalidCost.ok
-          && costMessage.querySelector('[role="status"] details summary')?.textContent === "View specific errors",
-        "Case 2: a cost error must explain its cause without hiding a valid schedule."
+          && costUnavailable.querySelector("details summary")?.textContent === "View specific errors"
+          && costUnavailableIsRed,
+        "Case 2: a cost error must explain its cause in red without hiding a valid schedule."
       );
       results.case2 = "passed";
 
@@ -292,8 +300,9 @@
       assert(
         !noInputSchedule.ok
           && document.querySelectorAll("#schedulingResults .schedule-conflicts li").length > 0
-          && document.getElementById("schedulingAnnouncement").textContent.includes("Schedule unavailable"),
-        "Missing inputs must produce visible and announced scheduling errors."
+          && document.getElementById("schedulingAnnouncement").textContent.includes("Schedule unavailable")
+          && getComputedStyle(document.querySelector("#schedulingResults .schedule-conflicts")).color === "rgb(189, 61, 74)",
+        "Missing inputs must produce visible red and announced scheduling errors."
       );
       results.errors = "passed";
 
@@ -347,6 +356,21 @@
       global.renderEmployeeWeeklyPay(employeeEntries);
       const payText = document.getElementById("employeeWeeklyPayResults").textContent;
       assert(payText.includes("US$300.00") && payText.includes("US$400.00"), "Case 7: pay values must appear in the employee view.");
+      const unavailablePayEntry = {
+        ...employeeEntry,
+        scheduledHours: null,
+        scheduleErrors: ["The project schedule is unavailable."]
+      };
+      global.renderEmployeeWeeklyPay([unavailablePayEntry]);
+      const unavailablePayWidget = document.querySelector("#employeeWeeklyPayResults .cost-unavailable");
+      assert(
+        unavailablePayWidget
+          && unavailablePayWidget.textContent.includes("Scheduled hours and pay may be unavailable")
+          && getComputedStyle(unavailablePayWidget).color === "rgb(189, 61, 74)"
+          && getComputedStyle(unavailablePayWidget).borderLeftColor === "rgb(189, 61, 74)",
+        "Case 7: unavailable scheduled pay must use the red error styling."
+      );
+      global.renderEmployeeWeeklyPay(employeeEntries);
       results.case7 = "passed";
 
       const projectButton = document.querySelector('.project-button[data-project="Riverside"]');
