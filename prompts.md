@@ -297,6 +297,11 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Worked:** Static source and whitespace checks passed for the month window, overlapping-task filter, clipped bars, and numeric completion labels. Browser verification was unavailable.
 
 - **Entered by:** Naomi Catalan
+- **Asked:** Remove the percent-complete text labels from the Task Schedule PDF Gantt.
+- **Changed:** Removed completion percentage text from the PDF task row details and over the PDF Gantt bars. Kept the existing month window, task filtering, bar clipping, progress-fill gradients, page layout, colors, fonts, and summary text unchanged.
+- **Worked:** Static source checks and `git diff --check` passed.
+
+- **Entered by:** Naomi Catalan
 - **Asked:** Explain the difference between scheduled and actual hours.
 - **Changed:** Explained that scheduled hours are calculated task allocations from project schedules, while actual hours are employee-entered hours worked for the selected week. Clarified that scheduled hours drive labor cost and scheduled-pay estimates, and actual hours drive actual weekly pay; no application files changed.
 - **Worked:** Yes. The existing schedule and pay implementation matches the explanation, and no code or validation behavior was changed.

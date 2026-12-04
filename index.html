@@ -3167,8 +3167,8 @@
           name.setAttribute("lengthAdjust", "spacingAndGlyphs");
         }
         const taskDetails = task.startDate && task.endDate
-          ? `${task.assignees} · ${task.status} · ${task.progress}% · ${dateLabel(task.startDate)}-${dateLabel(task.endDate)}`
-          : `${task.assignees} · ${task.status} · ${task.progress}%`;
+          ? `${task.assignees} · ${task.status} · ${dateLabel(task.startDate)}-${dateLabel(task.endDate)}`
+          : `${task.assignees} · ${task.status}`;
         const details = text(taskDetails, 16, rowY + 32, 9, "#66788a");
         if (taskDetails.length > 65) {
           details.setAttribute("textLength", "300");
@@ -3191,15 +3191,6 @@
             fill: "#2f69b5"
           });
         }
-        text(
-          `${task.progress}% complete`,
-          startX + barWidth / 2,
-          rowY + 25,
-          8,
-          task.progress >= 50 ? "#ffffff" : "#18324a",
-          700,
-          "middle"
-        );
       });
       for (let index = 0; index < visibleTasks.length; index += 1) {
         const task = visibleTasks[index];
