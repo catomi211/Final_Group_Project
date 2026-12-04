@@ -385,3 +385,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Replace the application's mock/example/seed projects, employees, tasks, and related fixtures with the Nephite Fortification Program dataset.
 - **Changed:** Replaced project, employee, and task seed data and matching browser-test fixtures. Marked neutral scheduling defaults and pending details for tasks without project documentation.
 - **Worked:** Yes. All ten specification validation cases and accessibility checks passed; `git diff --check` passed.
+
+- **Entered by:** Brittney Simagna
+- **Asked:** "now create the data in that is needed to make everything work. Don't change anything with the program. It's just the mock information about employeers and projects. Adjust start and end dates so that they were all in the future rather in the past"
+- **Changed:** Filled the remaining Nephihah, Bountiful, and Zarahemla task owners, statuses, progress, priorities, and dependencies; updated all project and task start/end dates to future dates and kept the changes limited to mock data.
+- **Worked:** Yes. All ten specification cases and accessibility checks passed. All four project schedules calculated with no conflicts; 37 tasks had future dates, assigned owners, and valid dependencies; `git diff --check` passed.
