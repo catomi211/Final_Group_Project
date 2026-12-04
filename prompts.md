@@ -302,6 +302,11 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Worked:** Static source checks and `git diff --check` passed.
 
 - **Entered by:** Naomi Catalan
+- **Asked:** Improve formatting and readability of the project Excel/CSV export.
+- **Changed:** Replaced the plain CSV report export with a formatted Excel XML workbook containing separate styled Project Summary, Additional Estimates, and Task Schedule worksheets. Added filters, alternating shading, fitted widths, concise headers, MM/DD/YY dates, currency and percentage formats, consistent alignment, and prominent project title/name formatting.
+- **Worked:** Static workbook-source checks and `git diff --check` passed. The export includes separate styled worksheets, filters, fitted widths, concise headers, date/currency/percentage styles, and left/right alignment.
+
+- **Entered by:** Naomi Catalan
 - **Asked:** Explain the difference between scheduled and actual hours.
 - **Changed:** Explained that scheduled hours are calculated task allocations from project schedules, while actual hours are employee-entered hours worked for the selected week. Clarified that scheduled hours drive labor cost and scheduled-pay estimates, and actual hours drive actual weekly pay; no application files changed.
 - **Worked:** Yes. The existing schedule and pay implementation matches the explanation, and no code or validation behavior was changed.

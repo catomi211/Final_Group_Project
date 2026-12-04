@@ -1772,7 +1772,7 @@
         <h1 id="pageTitle">Project Summary</h1>
         <div class="download-actions" role="group" aria-label="Project downloads">
           <span class="download-context">Selected project: <strong id="downloadProjectName">Riverside Office Build</strong></span>
-          <button class="btn secondary" type="button" id="downloadScheduleCsv" aria-label="Download CSV">CSV <span aria-hidden="true">⬇</span></button>
+          <button class="btn secondary" type="button" id="downloadScheduleCsv" aria-label="Download Excel">Excel <span aria-hidden="true">⬇</span></button>
           <button class="btn secondary" type="button" id="downloadSchedulePdf" aria-label="Download PDF">PDF <span aria-hidden="true">⬇</span></button>
         </div>
         <div class="topbar-actions">
@@ -2401,7 +2401,7 @@
         <h3 id="guideCostsHeading">Understand costs and downloads</h3>
         <ul>
           <li>Labor cost is scheduled employee hours multiplied by each employee's hourly wage. Total project cost adds delivery cost; the app compares it with, but never changes, the predetermined budget.</li>
-          <li>Download the selected project's schedule and cost summary as CSV or PDF using the buttons in the page header. Use <strong>Download PDF</strong> on the Summary's All-project Gantt chart to save its current range, or use <strong>Print Gantt</strong> on the Timeline tab.</li>
+          <li>Download the selected project's formatted Excel schedule and cost summary or PDF using the buttons in the page header. The Excel workbook includes styled summary, estimate, and task worksheets with filters and consistent number formatting. Use <strong>Download PDF</strong> on the Summary's All-project Gantt chart to save its current range, or use <strong>Print Gantt</strong> on the Timeline tab.</li>
           <li>If cost is unavailable, review the displayed message and its expandable list of causes. A missing wage can prevent cost calculation without making a valid schedule unavailable.</li>
         </ul>
       </section>
@@ -2860,8 +2860,8 @@
         project.budget
       );
       const headers = [
-        "Task Name", "Status", "Priority", "Assigned Employee(s)", "Scheduled Start", "Scheduled End",
-        "Progress (%)", "Total Allocated Hours (hours)", "Average Hourly Wage (US$/hour)", "Total Labor Cost (US$)"
+        "Task Name", "Status", "Priority", "Assigned Employees", "Start", "End",
+        "Progress", "Hours", "Hourly Rate", "Labor Cost"
       ];
       const employeesByName = new Map(input.employees.map((employee) => [
         employee.name.toLocaleLowerCase("en-US"),
@@ -2908,30 +2908,126 @@
       const budgetStatus = costs.ok
         ? `${costs.budgetStatus[0].toLocaleUpperCase("en-US")}${costs.budgetStatus.slice(1)} budget`
         : "Unavailable";
-      const rows = [
-        ["Project Summary"],
-        ["Metric", "Value"],
-        ["Project Name", project.name],
-        ["Total Project Cost (US$)", costs.ok ? costs.totalProjectCost : ""],
-        ["Labor Cost (US$)", costs.ok ? costs.laborCost : ""],
-        ["Delivery Cost (US$)", costs.ok ? costs.deliveryCost : ""],
-        ["Predetermined Budget (US$)", costs.ok ? costs.budget : ""],
-        ["Budget Variance (US$)", costs.ok ? costs.budgetVariance : ""],
-        ["Budget Status", budgetStatus]
+      const shortDate = (value) => {
+        if (!value) return "";
+        let date = value instanceof Date ? value : new Date(value);
+        if (Number.isNaN(date.getTime()) && /^\d{4}-\d{2}-\d{2}$/.test(String(value))) {
+          date = new Date(`${value}T00:00:00`);
+        }
+        if (Number.isNaN(date.getTime())) return String(value);
+        return `${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}/${String(date.getFullYear()).slice(-2)}`;
+      };
+      const excelEscape = (value) => String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+      const columnWidth = (values) => {
+        const longest = values.reduce((maximum, value) => Math.max(maximum, String(value ?? "").length), 0);
+        return Math.min(60, Math.max(12, longest + 3));
+      };
+      const xmlStyles = `
+        <Styles>
+          <Style ss:ID="Title"><Font ss:FontName="Arial" ss:Size="16" ss:Bold="1" ss:Color="#18324A"/><Alignment ss:Vertical="Center"/><Borders/></Style>
+          <Style ss:ID="ProjectName"><Font ss:FontName="Arial" ss:Size="12" ss:Bold="1" ss:Color="#18324A"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/></Style>
+          <Style ss:ID="Header"><Font ss:FontName="Arial" ss:Bold="1" ss:Color="#FFFFFF"/><Interior ss:Color="#2F69B5" ss:Pattern="Solid"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/></Style>
+          <Style ss:ID="Text"><Font ss:FontName="Arial" ss:Color="#18324A"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/></Style>
+          <Style ss:ID="TextAlt" ss:Parent="Text"><Interior ss:Color="#F4F7FA" ss:Pattern="Solid"/></Style>
+          <Style ss:ID="Numeric"><Font ss:FontName="Arial" ss:Color="#18324A"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="0.00"/></Style>
+          <Style ss:ID="NumericAlt" ss:Parent="Numeric"><Interior ss:Color="#F4F7FA" ss:Pattern="Solid"/></Style>
+          <Style ss:ID="Currency"><Font ss:FontName="Arial" ss:Color="#18324A"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="$#,##0.00"/></Style>
+          <Style ss:ID="CurrencyAlt" ss:Parent="Currency"><Interior ss:Color="#F4F7FA" ss:Pattern="Solid"/></Style>
+          <Style ss:ID="Percent"><Font ss:FontName="Arial" ss:Color="#18324A"/><Alignment ss:Horizontal="Right" ss:Vertical="Center"/><NumberFormat ss:Format="0%"/></Style>
+          <Style ss:ID="PercentAlt" ss:Parent="Percent"><Interior ss:Color="#F4F7FA" ss:Pattern="Solid"/></Style>
+          <Style ss:ID="Date"><Font ss:FontName="Arial" ss:Color="#18324A"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/></Style>
+          <Style ss:ID="DateAlt" ss:Parent="Date"><Interior ss:Color="#F4F7FA" ss:Pattern="Solid"/></Style>
+          <Style ss:ID="Section"><Font ss:FontName="Arial" ss:Size="13" ss:Bold="1" ss:Color="#2F69B5"/><Alignment ss:Horizontal="Left" ss:Vertical="Center"/></Style>
+        </Styles>`;
+      const worksheetStart = (name) =>
+        `<Worksheet ss:Name="${excelEscape(name)}"><Table>`;
+      const worksheetEnd = "</Table></Worksheet>";
+      const cell = (value, style, type = "String") =>
+        `<Cell ss:StyleID="${style}"><Data ss:Type="${type}">${excelEscape(value)}</Data></Cell>`;
+      const numericCell = (value, style) =>
+        `<Cell ss:StyleID="${style}"><Data ss:Type="Number">${Number(value)}</Data></Cell>`;
+      const textRow = (values, styles, height) =>
+        `<Row${height ? ` ss:Height="${height}"` : ""}>${values.map((value, index) => cell(value, styles[index] || "Text")).join("")}</Row>`;
+      const summaryRows = [
+        textRow(["Project Summary"], ["Title"], 24),
+        textRow(["Project Name", project.name], ["Text", "ProjectName"], 22),
+        textRow(["Project Dates", `${shortDate(project.start)} - ${shortDate(project.end)}`], ["Text", "Text"], 22)
       ];
-      if (!costs.ok) rows.push(["Cost Calculation Note", costs.errors.join(" ")]);
-      rows.push(
-        ["Additional Cost Estimates"],
-        ["Estimate (not included in total project cost)", "Amount (US$)"],
-        ...project.phases.map((phase) => [`${phase[0]} Estimate`, phase[3]]),
-        [],
-        ["Consolidated Task Table"],
-        headers,
-        ...taskRows
-      );
-      const csv = `\uFEFF${rows.map((row) => row.map(csvField).join(",")).join("\r\n")}`;
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
-      triggerFileDownload(blob, `${projectDownloadFilename(project)}_schedule_cost_summary.csv`);
+      const costHeaders = ["Project Cost", "Labor Cost", "Delivery Cost", "Budget", "Variance", "Status"];
+      const costValues = [
+        costs.ok ? costs.totalProjectCost : "",
+        costs.ok ? costs.laborCost : "",
+        costs.ok ? costs.deliveryCost : "",
+        costs.ok ? costs.budget : "",
+        costs.ok ? costs.budgetVariance : "",
+        budgetStatus
+      ];
+      const summaryWidths = [22, 42, 18, 18, 18, 18];
+      const summaryWorksheet =
+        worksheetStart("Project Summary")
+        + `<Column ss:Width="${summaryWidths[0]}"/><Column ss:Width="${summaryWidths[1]}"/>`
+        + summaryRows.join("")
+        + textRow(["Cost Summary"], ["Section"], 22)
+        + `<Row>${costHeaders.map((header) => cell(header, "Header")).join("")}</Row>`
+        + `<Row>${costValues.map((value, index) => index < 5
+          ? (value === "" ? cell("", "CurrencyAlt") : numericCell(value, "CurrencyAlt"))
+          : cell(value, "TextAlt")).join("")}</Row>`
+        + (costs.ok ? "" : textRow(["Cost Calculation Note", costs.errors.join(" ")], ["Text", "Text"]))
+        + worksheetEnd;
+      const estimateHeaders = ["Estimate", "Amount"];
+      const estimateRows = project.phases.length
+        ? project.phases.map((phase, index) =>
+          `<Row>${cell(`${phase[0]} Estimate`, index % 2 ? "TextAlt" : "Text")}${phase[3] === "" || phase[3] === null
+            ? cell("", index % 2 ? "CurrencyAlt" : "Currency")
+            : numericCell(phase[3], index % 2 ? "CurrencyAlt" : "Currency")}</Row>`
+        )
+        : [textRow(["No additional cost estimates.", ""], ["Text", "Text"])];
+      const estimateWorksheet =
+        worksheetStart("Additional Estimates")
+        + `<Column ss:Width="${columnWidth(["Estimate", ...project.phases.map((phase) => `${phase[0]} Estimate`)])}"/>`
+        + `<Column ss:Width="${columnWidth(["Amount", ...project.phases.map((phase) => phase[3])])}"/>`
+        + textRow(["Additional Cost Estimates"], ["Title"], 24)
+        + `<Row>${estimateHeaders.map((header) => cell(header, "Header")).join("")}</Row>`
+        + estimateRows.join("")
+        + `<x:AutoFilter x:Range="R2C1:R${project.phases.length + 2}C2"/>`
+        + worksheetEnd;
+      const taskWorksheet =
+        worksheetStart("Task Schedule")
+        + headers.map((header) => `<Column ss:Width="${columnWidth([header, ...taskRows.map((row) => row[headers.indexOf(header)])])}"/>`).join("")
+        + textRow(["Task Schedule"], ["Title"], 24)
+        + `<Row>${headers.map((header) => cell(header, "Header")).join("")}</Row>`
+        + taskRows.map((row, rowIndex) => {
+          const alternate = rowIndex % 2 === 1;
+          return `<Row>${row.map((value, index) => {
+            if (index === 4 || index === 5) return cell(shortDate(value), alternate ? "DateAlt" : "Date");
+            if (index === 6) return numericCell(value === "" ? 0 : Number(value) / 100, alternate ? "PercentAlt" : "Percent");
+            if (index === 7) return numericCell(value, alternate ? "NumericAlt" : "Numeric");
+            if (index === 8) return value === "" ? cell("", alternate ? "CurrencyAlt" : "Currency") : numericCell(value, alternate ? "CurrencyAlt" : "Currency");
+            if (index === 9) return value === "" ? cell("", alternate ? "CurrencyAlt" : "Currency") : numericCell(value, alternate ? "CurrencyAlt" : "Currency");
+            return cell(value, alternate ? "TextAlt" : "Text");
+          }).join("")}</Row>`;
+        }).join("")
+        + `<x:AutoFilter x:Range="R2C1:R${taskRows.length + 2}C${headers.length}"/>`
+        + worksheetEnd;
+      const workbook =
+        `<?xml version="1.0"?>`
+        + `<?mso-application progid="Excel.Sheet"?`
+        + `><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" `
+        + `xmlns:o="urn:schemas-microsoft-com:office:office" `
+        + `xmlns:x="urn:schemas-microsoft-com:office:excel" `
+        + `xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet" `
+        + `xmlns:html="http://www.w3.org/TR/REC-html40">`
+        + xmlStyles
+        + summaryWorksheet
+        + estimateWorksheet
+        + taskWorksheet
+        + `</Workbook>`;
+      const blob = new Blob([workbook], { type: "application/vnd.ms-excel;charset=utf-8" });
+      triggerFileDownload(blob, `${projectDownloadFilename(project)}_schedule_cost_summary.xls`);
     }
 
     function pdfText(value) {

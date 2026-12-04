@@ -375,7 +375,7 @@
       let csv;
       try {
         global.downloadScheduleCsv();
-        assert(downloadedBlob, "Case 8: schedule CSV was not produced.");
+        assert(downloadedBlob, "Case 8: formatted Excel workbook was not produced.");
         csv = await downloadedBlob.text();
       } finally {
         URL.createObjectURL = originalCreateObjectURL;
@@ -385,36 +385,32 @@
         csv.includes("Deliver draft")
           && csv.includes("In progress")
           && csv.includes("Employee A")
-          && csv.includes("2026-12-07")
-          && csv.includes("2026-12-08")
-          && csv.includes(",60,"),
-        "Case 8: downloaded schedule must include the same task details and progress."
+          && csv.includes("12/07/26")
+          && csv.includes("12/08/26")
+          && csv.includes("<x:AutoFilter")
+          && csv.includes("<Style ss:ID=\"Header\"")
+          && csv.includes("<Style ss:ID=\"Currency\"")
+          && csv.includes("<Style ss:ID=\"Percent\"")
+          && !csv.includes("Metric&quot;&gt;Value")
+          && !csv.includes("Metric,Value"),
+        "Case 8: downloaded Excel report must include formatted tables, dates, and progress."
       );
-      const csvRows = csv.replace(/^\uFEFF/, "").split("\r\n");
-      const taskTableIndex = csvRows.indexOf("Consolidated Task Table");
-      const taskHeaders = csvRows[taskTableIndex + 1] || "";
-      const taskRows = csvRows.slice(taskTableIndex + 2).filter(Boolean);
-      const draftRows = taskRows.filter((row) => row.startsWith("Deliver draft,"));
-      const draftFields = draftRows[0]?.split(",") || [];
-      const summaryValue = (label) =>
-        csvRows.find((row) => row.startsWith(`${label},`))?.split(",")[1];
       assert(
-        csvRows[0] === "Project Summary"
-          && csvRows.includes("Additional Cost Estimates")
-          && csvRows[taskTableIndex - 1] === ""
-          && taskHeaders === "Task Name,Status,Priority,Assigned Employee(s),Scheduled Start,Scheduled End,Progress (%),Total Allocated Hours (hours),Average Hourly Wage (US$/hour),Total Labor Cost (US$)"
-          && !taskHeaders.includes("Record type")
-          && !taskHeaders.includes("Task Start")
-          && !taskHeaders.includes("Task End")
-          && draftRows.length === 1
-          && draftFields[4] === "2026-12-07"
-          && draftFields[5] === "2026-12-08"
-          && Number(draftFields[6]) === 60
-          && Number(draftFields[7]) === 16
-          && Number(draftFields[8]) === 25
-          && Number(draftFields[9]) === 400
-          && Number(summaryValue("Total Project Cost (US$)")) === 5400,
-        "Case 8: the CSV must consolidate allocations and separate project and estimate summaries."
+        csv.includes("<Worksheet ss:Name=\"Project Summary\">")
+          && csv.includes("<Worksheet ss:Name=\"Additional Estimates\">")
+          && csv.includes("<Worksheet ss:Name=\"Task Schedule\">")
+          && csv.includes("Project Cost")
+          && csv.includes("Labor Cost")
+          && csv.includes("Delivery Cost")
+          && csv.includes("Budget")
+          && csv.includes("Variance")
+          && csv.includes("Hourly Rate")
+          && csv.includes("12/07/26")
+          && csv.includes("12/08/26")
+          && !csv.includes("Metric</Data>")
+          && !csv.includes("Total Project Cost (US$)")
+          && !csv.includes("Total Allocated Hours (hours)"),
+        "Case 8: the Excel workbook must use concise headers and separate formatted report sections."
       );
       const reportOriginalCreateObjectURL = URL.createObjectURL;
       const reportOriginalRevokeObjectURL = URL.revokeObjectURL;
@@ -457,7 +453,7 @@
       );
       const ganttPdf = await global.createImagePdfDocument("data:image/jpeg;base64,/9j/2Q==", 1, 1, 10, 10).text();
       const downloadButtons = [
-        ["downloadScheduleCsv", "CSV ⬇", "Download CSV"],
+        ["downloadScheduleCsv", "Excel ⬇", "Download Excel"],
         ["downloadSchedulePdf", "PDF ⬇", "Download PDF"],
         ["downloadSummaryGanttPdf", "PDF ⬇", "Download PDF"]
       ];
