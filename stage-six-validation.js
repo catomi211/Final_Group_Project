@@ -165,6 +165,14 @@
           && document.querySelectorAll(".nav-button.active").length === 0,
         "Sidebar: only the viewed project may be highlighted."
       );
+      if (activeView === "projects") {
+        document.querySelector(`.project-button[data-project="${activeProject}"]`)?.click();
+        if (activeProjectSubview) {
+          document.querySelector(`[data-project-subview="${activeProjectSubview}"]`)?.click();
+        }
+      } else {
+        document.querySelector(`.nav-button[data-view="${activeView}"]`)?.click();
+      }
       const laborEmployees = [employee("Employee A"), employee("Employee B")];
       const laborSchedule = schedule(laborEmployees, [task("Task A", 12, ["Employee A", "Employee B"])]);
       const hoursByEmployee = Object.fromEntries(laborSchedule.employeeTotals.map((item) => [item.employeeName, item.scheduledHours]));
@@ -493,6 +501,37 @@
           && ganttPdf.includes("/Filter /DCTDecode"),
         "Case 8: download buttons must use consistent labels, accessible names, and a chart-image PDF."
       );
+      const summaryGanttOriginalCreateObjectURL = URL.createObjectURL;
+      const summaryGanttOriginalRevokeObjectURL = URL.revokeObjectURL;
+      const summaryGanttPdfUrl = "blob:stage-six-summary-gantt-pdf";
+      let summaryGanttPdfBlob = null;
+      let summaryGanttSvgBlob = null;
+      URL.createObjectURL = (blob) => {
+        if (blob.type === "application/pdf") {
+          summaryGanttPdfBlob = blob;
+          return summaryGanttPdfUrl;
+        }
+        if (blob.type === "image/svg+xml;charset=utf-8") summaryGanttSvgBlob = blob;
+        return summaryGanttOriginalCreateObjectURL.call(URL, blob);
+      };
+      URL.revokeObjectURL = (url) => {
+        if (url !== summaryGanttPdfUrl) summaryGanttOriginalRevokeObjectURL.call(URL, url);
+      };
+      try {
+        document.querySelector('.nav-button[data-view="summary"]').click();
+        await global.downloadSummaryGanttPdf();
+        assert(summaryGanttPdfBlob, "Case 8: All-project Gantt PDF export did not produce a PDF.");
+        const summaryGanttSvg = await summaryGanttSvgBlob.text();
+        assert(
+          !/<foreignObject\b/i.test(summaryGanttSvg)
+            && !/<image\b/i.test(summaryGanttSvg)
+            && summaryGanttSvg.includes("Deliver draft"),
+          "Case 8: All-project Gantt export must use self-contained SVG elements and include chart tasks."
+        );
+      } finally {
+        URL.createObjectURL = summaryGanttOriginalCreateObjectURL;
+        URL.revokeObjectURL = summaryGanttOriginalRevokeObjectURL;
+      }
       results.case8 = "passed";
 
       const overlapCards = [
@@ -540,6 +579,7 @@
       const missingNames = controls.filter((control) =>
         !control.labels.length && !control.hasAttribute("aria-label") && !control.hasAttribute("aria-labelledby")
       );
+      document.querySelector('.project-button[data-project="Riverside"]').click();
       const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
       const projectTabs = Array.from(document.querySelectorAll('.subtabs[aria-label="Project views"] [role="tab"]'));
       projectTabs[0].focus();

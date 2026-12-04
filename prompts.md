@@ -322,6 +322,11 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Worked:** Static source checks and `git diff --check` passed. Browser validation was unavailable.
 
 - **Entered by:** Naomi Catalan
+- **Asked:** Investigate and fix the All-project Gantt PDF canvas-taint export failure.
+- **Changed:** Replaced the summary export's SVG `foreignObject` containing cloned HTML and copied page-wide CSS with a self-contained SVG composed of native text, lines, rectangles, clipping paths, and project-color gradients. Kept the same chart, title, period, PDF dimensions, and rasterization pipeline; added a browser regression assertion rejecting foreignObject/external image nodes.
+- **Worked:** Browser export generated a valid PDF blob (222,801 bytes) with an embedded image; the SVG included the chart task and gradients, with no foreignObject or external image. All nine validation cases and accessibility checks passed after updating the test to restore its original navigation state. No html2canvas or jsPDF integration is used.
+
+- **Entered by:** Naomi Catalan
 - **Asked:** Explain the difference between scheduled and actual hours.
 - **Changed:** Explained that scheduled hours are calculated task allocations from project schedules, while actual hours are employee-entered hours worked for the selected week. Clarified that scheduled hours drive labor cost and scheduled-pay estimates, and actual hours drive actual weekly pay; no application files changed.
 - **Worked:** Yes. The existing schedule and pay implementation matches the explanation, and no code or validation behavior was changed.

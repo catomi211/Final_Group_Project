@@ -2929,10 +2929,10 @@
         : "Unavailable";
       const shortDate = (value) => {
         if (!value) return "";
-        let date = value instanceof Date ? value : new Date(value);
-        if (Number.isNaN(date.getTime()) && /^\d{4}-\d{2}-\d{2}$/.test(String(value))) {
-          date = new Date(`${value}T00:00:00`);
-        }
+        const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(value));
+        const date = value instanceof Date
+          ? value
+          : new Date(dateOnly ? `${value}T00:00:00` : value);
         if (Number.isNaN(date.getTime())) return String(value);
         return `${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getDate()).padStart(2, "0")}/${String(date.getFullYear()).slice(-2)}`;
       };
@@ -3521,35 +3521,155 @@
         const exportHeight = Math.ceil(chartHeight + titleHeight + periodHeight + padding * 2);
         const scale = 3;
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        const svgNamespace = "http://www.w3.org/2000/svg";
         svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
         svg.setAttribute("width", String(exportWidth));
         svg.setAttribute("height", String(exportHeight));
         svg.setAttribute("viewBox", `0 0 ${exportWidth} ${exportHeight}`);
+        const chartBounds = chart.getBoundingClientRect();
+        const chartOriginX = padding;
+        const chartOriginY = padding + titleHeight + periodHeight;
+        const addSvg = (tag, attributes = {}, text = "") => {
+          const element = document.createElementNS(svgNamespace, tag);
+          Object.entries(attributes).forEach(([name, value]) => element.setAttribute(name, String(value)));
+          if (text) element.textContent = text;
+          svg.appendChild(element);
+          return element;
+        };
+        const textAt = (value, x, y, size, color, weight = 400) => addSvg("text", {
+          x, y, fill: color, "font-family": "Arial, sans-serif",
+          "font-size": size, "font-weight": weight
+        }, value);
+        const relativeBounds = (element) => {
+          const bounds = element.getBoundingClientRect();
+          return {
+            x: chartOriginX + bounds.left - chartBounds.left,
+            y: chartOriginY + bounds.top - chartBounds.top,
+            width: bounds.width,
+            height: bounds.height
+          };
+        };
+        const background = addSvg("rect", {
+          x: 0, y: 0, width: exportWidth, height: exportHeight, fill: "#ffffff"
+        });
+        background.setAttribute("aria-hidden", "true");
+        textAt("All-project Gantt chart", padding, padding + 17, 18, "#18324a", 700);
+        textAt(period.textContent, padding, padding + titleHeight + 13, 12, "#66788a");
 
-        const stylesheet = document.createElementNS("http://www.w3.org/2000/svg", "style");
-        stylesheet.textContent = document.querySelector("head style")?.textContent || "";
-        stylesheet.textContent +=
-          `\n.summary-gantt-export { box-sizing: border-box; width: ${exportWidth}px; padding: ${padding}px; ` +
-          `background: #fff; color: #18324a; font-family: Inter, "Segoe UI", Arial, sans-serif; }`;
-        svg.appendChild(stylesheet);
+        const chartChildren = Array.from(chart.children);
+        const header = chart.querySelector(".summary-gantt-header");
+        if (header) {
+          const headerBounds = relativeBounds(header);
+          addSvg("line", {
+            x1: chartOriginX, y1: headerBounds.y + headerBounds.height - 1,
+            x2: chartOriginX + chartWidth, y2: headerBounds.y + headerBounds.height - 1,
+            stroke: "#dbe4ec", "stroke-width": 1
+          });
+          const headerLabel = header.querySelector(".summary-gantt-label");
+          if (headerLabel) {
+            const labelBounds = relativeBounds(headerLabel);
+            textAt(headerLabel.textContent, labelBounds.x, labelBounds.y + labelBounds.height * 0.72, 12, "#526477", 700);
+          }
+          header.querySelectorAll(".summary-gantt-months span").forEach((month) => {
+            const bounds = relativeBounds(month);
+            textAt(month.textContent, bounds.x + 2, bounds.y + bounds.height * 0.72, 10, "#66788a", 600);
+          });
+        }
 
-        const foreignObject = document.createElementNS("http://www.w3.org/2000/svg", "foreignObject");
-        foreignObject.setAttribute("width", String(exportWidth));
-        foreignObject.setAttribute("height", String(exportHeight));
-        const wrapper = document.createElementNS("http://www.w3.org/1999/xhtml", "div");
-        wrapper.setAttribute("class", "summary-gantt-export");
-        const heading = document.createElementNS("http://www.w3.org/1999/xhtml", "h2");
-        heading.textContent = "All-project Gantt chart";
-        heading.setAttribute("style", `margin: 0 0 8px; font-size: 18px; line-height: ${titleHeight - 8}px;`);
-        const periodCopy = document.createElementNS("http://www.w3.org/1999/xhtml", "p");
-        periodCopy.textContent = period.textContent;
-        periodCopy.setAttribute("style", `margin: 0 0 6px; color: #66788a; font-size: 12px; line-height: ${periodHeight - 6}px;`);
-        const chartCopy = chart.cloneNode(true);
-        chartCopy.style.width = `${chartWidth}px`;
-        chartCopy.style.maxWidth = "none";
-        wrapper.append(heading, periodCopy, chartCopy);
-        foreignObject.appendChild(wrapper);
-        svg.appendChild(foreignObject);
+        const projectColors = {
+          riverside: "52, 120, 200",
+          warehouse: "193, 123, 32",
+          clinic: "128, 87, 173"
+        };
+        chartChildren.filter((row) => row.classList.contains("summary-gantt-row")).forEach((row) => {
+          const rowBounds = relativeBounds(row);
+          const label = row.querySelector(".summary-gantt-label");
+          const labelBounds = label ? relativeBounds(label) : null;
+          if (label && labelBounds) {
+            const labelText = textAt(
+              label.textContent,
+              labelBounds.x,
+              labelBounds.y + labelBounds.height * 0.72,
+              12,
+              "#18324a",
+              700
+            );
+            const labelClipId = `summary-label-clip-${Array.from(chart.querySelectorAll(".summary-gantt-row")).indexOf(row)}`;
+            const defs = svg.querySelector("defs") || addSvg("defs");
+            const clip = document.createElementNS(svgNamespace, "clipPath");
+            clip.setAttribute("id", labelClipId);
+            const clipRect = document.createElementNS(svgNamespace, "rect");
+            clipRect.setAttribute("x", String(labelBounds.x));
+            clipRect.setAttribute("y", String(rowBounds.y));
+            clipRect.setAttribute("width", String(labelBounds.width));
+            clipRect.setAttribute("height", String(rowBounds.height));
+            clip.appendChild(clipRect);
+            defs.appendChild(clip);
+            labelClipId && labelText.setAttribute("clip-path", `url(#${labelClipId})`);
+          }
+          addSvg("line", {
+            x1: chartOriginX, y1: rowBounds.y + rowBounds.height - 1,
+            x2: chartOriginX + chartWidth, y2: rowBounds.y + rowBounds.height - 1,
+            stroke: "#edf1f5", "stroke-width": 1
+          });
+          const track = row.querySelector(".summary-gantt-track");
+          if (!track) return;
+          const trackBounds = relativeBounds(track);
+          const monthCount = header?.querySelectorAll(".summary-gantt-months span").length || 0;
+          for (let index = 1; index < monthCount; index += 1) {
+            const x = trackBounds.x + trackBounds.width * index / monthCount;
+            addSvg("line", {
+              x1: x, y1: trackBounds.y, x2: x, y2: trackBounds.y + trackBounds.height,
+              stroke: "#e7edf3", "stroke-width": 1
+            });
+          }
+          const bar = track.querySelector(".summary-gantt-bar");
+          if (!bar) return;
+          const barBounds = relativeBounds(bar);
+          const projectKey = ["riverside", "warehouse", "clinic"]
+            .find((key) => row.classList.contains(`project-${key}`));
+          const rgb = projectColors[projectKey] || "47, 105, 181";
+          const progressValue = Number.parseFloat(bar.style.getPropertyValue("--task-progress")) || 0;
+          const gradientId = `summary-bar-gradient-${Array.from(chart.querySelectorAll(".summary-gantt-row")).indexOf(row)}`;
+          const defs = svg.querySelector("defs") || addSvg("defs");
+          const gradient = document.createElementNS(svgNamespace, "linearGradient");
+          gradient.setAttribute("id", gradientId);
+          gradient.setAttribute("x1", "0");
+          gradient.setAttribute("x2", "1");
+          gradient.setAttribute("y1", "0");
+          gradient.setAttribute("y2", "0");
+          [
+            { offset: "0%", opacity: 0.65 },
+            { offset: `${progressValue}%`, opacity: 0.65 },
+            { offset: `${progressValue}%`, opacity: 0.12 },
+            { offset: "100%", opacity: 0.12 }
+          ].forEach(({ offset, opacity }) => {
+            const stop = document.createElementNS(svgNamespace, "stop");
+            stop.setAttribute("offset", offset);
+            stop.setAttribute("stop-color", `rgb(${rgb})`);
+            stop.setAttribute("stop-opacity", String(opacity));
+            gradient.appendChild(stop);
+          });
+          defs.appendChild(gradient);
+          addSvg("rect", {
+            x: barBounds.x, y: barBounds.y, width: barBounds.width, height: barBounds.height,
+            rx: 6, fill: `url(#${gradientId})`
+          });
+          const barText = bar.textContent.trim();
+          if (barText) {
+            textAt(
+              barText,
+              barBounds.x + 7,
+              barBounds.y + barBounds.height * 0.68,
+              10,
+              "#18324a",
+              700
+            );
+          }
+        });
+        if (!chart.querySelector(".summary-gantt-row")) {
+          textAt("No tasks scheduled in this range.", chartOriginX, chartOriginY + 18, 12, "#66788a");
+        }
 
         const svgBlob = new Blob([new XMLSerializer().serializeToString(svg)], { type: "image/svg+xml;charset=utf-8" });
         svgUrl = URL.createObjectURL(svgBlob);
