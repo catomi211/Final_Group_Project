@@ -1741,7 +1741,7 @@
 
     @media (max-width: 620px) {
       .topbar-actions { display: flex; }
-      .topbar-actions .btn:not(#openUserGuide) { display: none; }
+      .topbar-actions .btn:not(#openUserGuide):not(#addProjectButton) { display: none; }
       .download-actions { width: 100%; }
       .summary-gantt-card-header, .summary-gantt-header-title { flex-wrap: wrap; }
       .user-guide-dialog {
@@ -1830,7 +1830,7 @@
         </div>
         <div class="topbar-actions">
           <button class="btn secondary" type="button" id="openUserGuide">User guide</button>
-          <button class="btn" type="button" data-toast="New Riverside Office draft added">+ Add project</button>
+          <button class="btn" type="button" id="addProjectButton">+ Add project</button>
         </div>
         <p class="download-status" id="downloadStatus" role="status" aria-live="polite" hidden></p>
       </header>
@@ -2387,6 +2387,31 @@
     </main>
   </div>
 
+  <dialog id="addProjectDialog" class="user-guide-dialog" aria-labelledby="addProjectTitle">
+    <div class="user-guide-header">
+      <div>
+        <p class="user-guide-kicker">New project</p>
+        <h2 id="addProjectTitle">Add project</h2>
+      </div>
+      <button class="btn secondary" type="button" id="closeAddProject">Close</button>
+    </div>
+    <div class="user-guide-content">
+      <form id="addProjectForm">
+        <div class="form-grid">
+          <div class="field full"><label for="newProjectName">Project name</label><input id="newProjectName" name="name" required maxlength="100"></div>
+          <div class="field"><label for="newProjectStart">Start date</label><input id="newProjectStart" name="start" type="date" required></div>
+          <div class="field"><label for="newProjectEnd">End date</label><input id="newProjectEnd" name="end" type="date" required></div>
+          <div class="field"><label for="newProjectBudget">Predetermined budget (US$)</label><input id="newProjectBudget" name="budget" type="number" min="0" step="0.01" required></div>
+          <div class="field full"><label for="newProjectDescription">Description</label><textarea id="newProjectDescription" name="description"></textarea></div>
+        </div>
+        <div class="form-actions">
+          <button class="btn secondary" type="button" id="cancelAddProject">Cancel</button>
+          <button class="btn" type="submit">Create project</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <dialog id="userGuideDialog" class="user-guide-dialog" aria-labelledby="userGuideTitle">
     <div class="user-guide-header">
       <div>
@@ -2396,7 +2421,7 @@
       <button class="btn secondary" type="button" id="closeUserGuide">Close</button>
     </div>
     <div class="user-guide-content">
-      <p class="user-guide-note"><strong>Prototype note:</strong> Edits update this mockup but are not saved to an account or database. Refreshing the page restores the sample data. The <strong>+ Add project</strong> control is a demonstration placeholder.</p>
+      <p class="user-guide-note"><strong>Prototype note:</strong> Edits update this mockup but are not saved to an account or database. Refreshing the page restores the sample data. Projects created with <strong>+ Add project</strong> are available for the current session.</p>
 
       <section aria-labelledby="guideSummaryHeading">
         <h3 id="guideSummaryHeading">Start from Summary</h3>
@@ -2410,7 +2435,7 @@
       <section aria-labelledby="guideProjectsHeading">
         <h3 id="guideProjectsHeading">Manage projects and tasks</h3>
         <ul>
-          <li>Choose <strong>Projects</strong>, then a project. In <strong>Project details</strong>, edit its dates, predetermined budget, delivery cost, description, and phase estimates. Phase estimates are displayed separately and are not included in total project cost.</li>
+          <li>Choose <strong>+ Add project</strong> to enter a name, dates, and predetermined budget, then open the new project from the sidebar. In <strong>Project details</strong>, edit its dates, predetermined budget, delivery cost, description, and phase estimates. Phase estimates are displayed separately and are not included in total project cost.</li>
           <li>In <strong>Task list</strong>, add or edit tasks. Set each task's earliest start date, hard end-date deadline, required labor hours, progress, priority, required capability, assigned employees, dependencies, and splitting rule.</li>
           <li>Dependencies must name tasks in the same project. Assign employees who have the required capability and enough daily and weekly availability. Task progress reduces the remaining labor hours to schedule.</li>
         </ul>
@@ -4373,21 +4398,22 @@
       schedulingResults.appendChild(employeeSummary);
     }
 
-    document.querySelectorAll(".project-button").forEach((button) => {
-      button.addEventListener("click", () => {
-        const projectKey = button.dataset.project;
-        setActiveNavigation("projects", projectKey);
-        pageTitle.textContent = projectKey === "Riverside" ? "Riverside Office" : projectInfo[projectKey].name;
-        renderProject(projectKey);
-        setProjectEdit(false);
-        taskEditorPanel.classList.remove("active");
-        taskEditorCard.style.display = "none";
-        activeTaskCard = null;
-        mainViews.forEach((view) => view.classList.toggle("active", view.id === "projects"));
-      });
-    });
+    function openProject(projectKey) {
+      setActiveNavigation("projects", projectKey);
+      pageTitle.textContent = projectKey === "Riverside" ? "Riverside Office" : projectInfo[projectKey].name;
+      renderProject(projectKey);
+      setProjectEdit(false);
+      taskEditorPanel.classList.remove("active");
+      taskEditorCard.style.display = "none";
+      activeTaskCard = null;
+      mainViews.forEach((view) => view.classList.toggle("active", view.id === "projects"));
+    }
 
-    document.querySelectorAll(".project-summary-card").forEach((card) => {
+    function attachProjectButton(button) {
+      button.addEventListener("click", () => openProject(button.dataset.project));
+    }
+
+    function attachProjectSummaryCard(card) {
       card.addEventListener("click", () => {
         const projectButton = Array.from(document.querySelectorAll(".project-button"))
           .find((button) => button.dataset.project === card.dataset.projectSummary);
@@ -4396,6 +4422,96 @@
         document.querySelector('[data-project-subview="projectDetails"]').click();
         document.getElementById("projectDetails").scrollIntoView({ behavior: "smooth", block: "start" });
       });
+    }
+
+    document.querySelectorAll(".project-button").forEach(attachProjectButton);
+    document.querySelectorAll(".project-summary-card").forEach(attachProjectSummaryCard);
+
+    const addProjectDialog = document.getElementById("addProjectDialog");
+    const addProjectForm = document.getElementById("addProjectForm");
+    const newProjectName = document.getElementById("newProjectName");
+    const newProjectStart = document.getElementById("newProjectStart");
+    const newProjectEnd = document.getElementById("newProjectEnd");
+    document.getElementById("addProjectButton").addEventListener("click", () => {
+      newProjectEnd.min = "";
+      newProjectName.setCustomValidity("");
+      newProjectEnd.setCustomValidity("");
+      addProjectDialog.showModal();
+      newProjectName.focus();
+    });
+    document.getElementById("closeAddProject").addEventListener("click", () => addProjectDialog.close());
+    document.getElementById("cancelAddProject").addEventListener("click", () => addProjectDialog.close());
+    newProjectStart.addEventListener("change", () => {
+      newProjectEnd.min = newProjectStart.value;
+      newProjectEnd.setCustomValidity("");
+    });
+
+    function uniqueProjectKey(name) {
+      const base = projectSlug(name) || "new-project";
+      const existingKeys = new Set(Object.keys(projectInfo).map(projectSlug));
+      let key = base;
+      let suffix = 2;
+      while (existingKeys.has(projectSlug(key))) key = `${base}-${suffix++}`;
+      return key;
+    }
+
+    addProjectForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const name = newProjectName.value.trim();
+      newProjectName.setCustomValidity(name ? "" : "Enter a project name.");
+      newProjectEnd.setCustomValidity(
+        newProjectStart.value && newProjectEnd.value < newProjectStart.value
+          ? "End date must be on or after the start date."
+          : ""
+      );
+      if (!addProjectForm.reportValidity()) return;
+
+      const projectKey = uniqueProjectKey(name);
+      const colors = ["#3478c8", "#c17b20", "#8057ad", "#3b9b73", "#bd3d4a", "#2f69b5"];
+      projectInfo[projectKey] = {
+        name,
+        budget: Number(addProjectForm.elements.namedItem("budget").value),
+        delivery: 0,
+        color: colors[Object.keys(projectInfo).length % colors.length],
+        start: newProjectStart.value,
+        end: newProjectEnd.value,
+        description: addProjectForm.elements.namedItem("description").value.trim(),
+        phases: []
+      };
+
+      const projectButton = document.createElement("button");
+      projectButton.className = `project-button ${projectClassName(projectKey)}`;
+      projectButton.dataset.project = projectKey;
+      projectButton.textContent = name;
+      const projectItem = document.createElement("li");
+      projectItem.appendChild(projectButton);
+      document.querySelector(".project-list").appendChild(projectItem);
+      attachProjectButton(projectButton);
+
+      const summaryCard = document.createElement("button");
+      summaryCard.className = `project-summary-card ${projectClassName(projectKey)}`;
+      summaryCard.type = "button";
+      summaryCard.dataset.projectSummary = projectKey;
+      summaryCard.setAttribute("aria-label", `Open ${name} project details`);
+      const heading = document.createElement("h3");
+      heading.className = "project-color";
+      heading.textContent = name;
+      const budget = document.createElement("p");
+      budget.textContent = `Budget: ${formatMoney(projectInfo[projectKey].budget)}`;
+      const dates = document.createElement("p");
+      dates.textContent = `${formatDate(projectInfo[projectKey].start)} – ${formatDate(projectInfo[projectKey].end)}`;
+      const tasks = document.createElement("p");
+      tasks.textContent = "0 of 0 tasks done";
+      summaryCard.append(heading, budget, dates, tasks);
+      document.querySelector(".project-summary-grid").appendChild(summaryCard);
+      attachProjectSummaryCard(summaryCard);
+
+      applyProjectColors();
+      addProjectDialog.close();
+      addProjectForm.reset();
+      newProjectEnd.min = "";
+      openProject(projectKey);
+      showToast(`${name} project created`);
     });
 
     const projectDetails = document.getElementById("projectDetails");

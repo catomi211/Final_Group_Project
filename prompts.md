@@ -375,3 +375,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** "commit and push all my changes"
 - **Changed:** Committed the remaining local changes, including the removal of the cost and scheduled-pay recovery guidance and its related specification and validation assertions.
 - **Worked:** Yes. All ten specification validation cases and accessibility checks passed; the commit was pushed to origin/main.
+
+- **Entered by:** Brittney Simagna
+- **Asked:** "the add project button is not working. fix that"
+- **Changed:** Replaced the placeholder toast with a project-creation form for the name, dates, predetermined budget, and description. New projects now appear in the sidebar and summary and open in their workspace; updated the user guide and kept the action visible on mobile.
+- **Worked:** Yes. All ten spec validation cases and accessibility checks passed. Browser checks confirmed project creation, duplicate-name handling, date validation, mobile visibility, and opening a new project from its summary card; `git diff --check` passed.
