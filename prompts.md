@@ -355,3 +355,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** "Move timeline tab to right after project details tab. DO NOT change any content simply change order ... I want the order for the tabs to be projet details first, timeline, task list, daily, calendar, by employee. Please make this change on all projects."
 - **Changed:** Reordered the shared project tab buttons to Project details, Timeline, Task list, Daily, Calendar, and By employee. Left all tab panels and content unchanged.
 - **Worked:** Yes. Browser checks confirmed that order for Riverside, Warehouse, and Clinic. All ten spec validation cases and accessibility checks passed; `git diff --check` passed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** "Please make the widgets that are avaliable on the main ribbon smaller so they only fit the text but don't take up extra space"
+- **Changed:** Removed the fixed minimum width from the main ribbon's Excel and PDF download buttons so each fits its label and normal padding. Documented this sizing expectation in spec.md.
+- **Worked:** Yes. Browser checks confirmed both buttons size to their labels. All ten spec validation cases and accessibility checks passed; `git diff --check` passed.
