@@ -2984,22 +2984,22 @@
 
     function createProjectSummaryPage(project, costs) {
       const commands = [];
-      commands.push(pdfTextAt("Project Summary", 48, 744, 26, "F2", pdfAccent));
-      commands.push(`${pdfAccent} RG 2 w 48 728 m 744 728 l S\n`);
-      commands.push(pdfSectionHeading("Project Information", 697));
-      commands.push(pdfTextAt(`Project name: ${project.name}`, 48, 673, 14, "F2"));
+      commands.push(pdfTextAt("Project Summary", 48, 564, 26, "F2", pdfAccent));
+      commands.push(`${pdfAccent} RG 2 w 48 548 m 744 548 l S\n`);
+      commands.push(pdfSectionHeading("Project Information", 516));
+      commands.push(pdfTextAt(`Project name: ${project.name}`, 48, 492, 14, "F2"));
       commands.push(pdfTextAt(
         `Project dates: ${formatDate(project.start)} - ${formatDate(project.end)}`,
         48,
-        652,
+        471,
         10,
         "F1",
         pdfMuted
       ));
-      commands.push(pdfSectionHeading("Cost Summary", 616));
+      commands.push(pdfSectionHeading("Cost Summary", 435));
 
       const errorLines = costs.ok ? [] : wrapPdfText(costs.errors.join(" "), 78);
-      const calloutTop = 590;
+      const calloutTop = 409;
       const calloutHeight = Math.max(64, 57 + errorLines.length * 11);
       const calloutBottom = calloutTop - calloutHeight;
       commands.push(`0.93 0.96 0.99 rg 48 ${calloutBottom} 696 ${calloutHeight} re f\n`);
@@ -3229,10 +3229,8 @@
       const encoder = new TextEncoder();
       const toBytes = (value) => encoder.encode(value);
       const pageMargin = 48;
-      const chartTop = 530;
-      const chartBottom = 62;
       const pageImageWidth = 792 - pageMargin * 2;
-      const pageImageHeight = chartTop - chartBottom;
+      const pageImageHeight = 612 - pageMargin * 2;
       const imageScale = Math.min(
         pageImageWidth / imageWidth,
         pageImageHeight / imageHeight
@@ -3240,11 +3238,8 @@
       const drawWidth = imageWidth * imageScale;
       const drawHeight = imageHeight * imageScale;
       const drawX = pageMargin + (pageImageWidth - drawWidth) / 2;
-      const drawY = chartBottom + (pageImageHeight - drawHeight) / 2;
-      const pageTwoContent =
-        pdfTextAt("Task Schedule", 48, 565, 18, "F2", pdfAccent)
-        + `${pdfAccent} RG 1 w 48 550 m 744 550 l S\n`
-        + `q ${drawWidth.toFixed(2)} 0 0 ${drawHeight.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm /Gantt Do Q\n`;
+      const drawY = 612 - pageMargin - drawHeight;
+      const pageTwoContent = `q ${drawWidth.toFixed(2)} 0 0 ${drawHeight.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm /Gantt Do Q\n`;
       const chunks = [toBytes("%PDF-1.4\n")];
       const offsets = [0];
       let byteLength = chunks[0].length;
