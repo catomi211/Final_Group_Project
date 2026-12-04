@@ -353,7 +353,8 @@
       projectButton.click();
       employeeForm.elements.namedItem("week").value = "2026-12-07";
       const taskCard = makeTaskCard("Riverside", "Deliver draft", "In progress", "Medium", 50, "2026-12-07", "2026-12-08", "Employee A", 40);
-      replaceTaskCards([taskCard]);
+      const secondTaskCard = makeTaskCard("Riverside", "Review drawings", "To do", "Low", 0, "2026-12-09", "2026-12-09", "Employee A", 8);
+      replaceTaskCards([taskCard, secondTaskCard]);
       taskCard.querySelector(".task-progress-slider").value = "60";
       taskCard.querySelector(".task-progress-output").textContent = "50%";
       const summaryRange = document.getElementById("summaryGanttRange");
@@ -411,6 +412,7 @@
       }
       assert(
         csv.includes("Deliver draft")
+          && csv.includes("Review drawings")
           && csv.includes("In progress")
           && csv.includes("Employee A")
           && csv.includes("12/07/26")
@@ -419,6 +421,7 @@
           && csv.includes("<Style ss:ID=\"Header\"")
           && csv.includes("<Style ss:ID=\"Currency\"")
           && csv.includes("<Style ss:ID=\"Percent\"")
+          && csv.includes("Duration (workdays)")
           && !csv.includes("Metric&quot;&gt;Value")
           && !csv.includes("Metric,Value"),
         "Case 8: downloaded Excel report must include formatted tables, dates, and progress."
@@ -551,16 +554,37 @@
       };
       try {
         const projectCases = [
-          ["Riverside", "Riverside Office Build", "Riverside planning", "2026-12-14", "2026-12-18"],
-          ["Warehouse", "Warehouse Renovation", "Warehouse planning", "2026-12-14", "2026-12-18"],
-          ["Clinic", "Northside Clinic", "Clinic planning", "2027-01-18", "2027-01-20"]
+          {
+            key: "Riverside", name: "Riverside Office Build", color: "#3478c8",
+            start: "2026-12-14", end: "2026-12-22",
+            tasks: [
+              ["Riverside planning", "2026-12-14", "2026-12-18"],
+              ["Riverside follow-up", "2026-12-21", "2026-12-22"]
+            ]
+          },
+          {
+            key: "Warehouse", name: "Warehouse Renovation", color: "#c17b20",
+            start: "2026-12-14", end: "2026-12-29",
+            tasks: [
+              ["Warehouse planning", "2026-12-14", "2026-12-18"],
+              ["Warehouse follow-up", "2026-12-23", "2026-12-29"]
+            ]
+          },
+          {
+            key: "Clinic", name: "Northside Clinic", color: "#8057ad",
+            start: "2027-01-18", end: "2027-02-03",
+            tasks: [
+              ["Clinic planning", "2027-01-18", "2027-01-20"],
+              ["Clinic follow-up", "2027-02-01", "2027-02-03"]
+            ]
+          }
         ];
-        for (const [projectKey, projectName, taskName, startDate, endDate] of projectCases) {
+        for (const { key: projectKey, name: projectName, color, start, end, tasks } of projectCases) {
           projectGanttPdfBlob = null;
           projectGanttSvgBlob = null;
-          replaceTaskCards([
+          replaceTaskCards(tasks.map(([taskName, startDate, endDate]) =>
             makeTaskCard(projectKey, taskName, "To do", "Medium", 0, startDate, endDate, "Employee A")
-          ]);
+          ));
           document.querySelector(`.project-button[data-project="${projectKey}"]`).click();
           assert(
             !document.getElementById("printProjectGantt")
@@ -592,7 +616,10 @@
           );
           assert(
             projectGanttSvg.includes(`${projectName} Gantt chart`)
-              && projectGanttSvg.includes(taskName)
+              && tasks.every(([taskName]) => projectGanttSvg.includes(taskName))
+              && projectGanttSvg.includes(`data-gantt-start="${start}"`)
+              && projectGanttSvg.includes(`data-gantt-end="${end}"`)
+              && projectGanttSvg.includes(`fill="${color}"`)
               && !/<foreignObject\b/i.test(projectGanttSvg)
               && !/<image\b/i.test(projectGanttSvg),
             `Case 8: ${projectName} Gantt PDF must contain its selected project's chart without external resources.`
@@ -644,6 +671,161 @@
         "Case 9: tasks without valid dates must be excluded."
       );
       results.case9 = "passed";
+
+      const ganttCases = [
+        {
+          key: "Riverside",
+          color: "52, 120, 200",
+          tasks: [
+            { name: "Riverside kickoff", date: "2026-12-07" },
+            { name: "Riverside closeout", date: "2026-12-18" }
+          ]
+        },
+        {
+          key: "Warehouse",
+          color: "193, 123, 32",
+          tasks: [
+            { name: "Warehouse kickoff", date: "2026-12-14" },
+            { name: "Warehouse closeout", date: "2026-12-29" }
+          ]
+        },
+        {
+          key: "Clinic",
+          color: "128, 87, 173",
+          tasks: [
+            { name: "Clinic kickoff", date: "2027-01-04" },
+            { name: "Clinic closeout", date: "2027-01-15" }
+          ]
+        }
+      ];
+      const ganttCards = ganttCases.flatMap(({ key, tasks }) =>
+        tasks.map(({ name, date }) =>
+          makeTaskCard(key, name, "To do", "Medium", 0, date, date, "Employee A")
+        )
+      );
+      replaceTaskCards(ganttCards);
+      global.renderSummaryGantt("1y");
+      global.renderSummaryDashboard();
+      for (const { key, color, tasks } of ganttCases) {
+        document.querySelector(`.project-button[data-project="${key}"]`).click();
+        const chart = document.querySelector("#ganttView .gantt");
+        const rows = Array.from(chart.querySelectorAll(".gantt-row"));
+        const expectedStart = tasks[0].date;
+        const expectedEnd = tasks[tasks.length - 1].date;
+        const projectButton = document.querySelector(`.project-button[data-project="${key}"]`);
+        const summaryCard = document.querySelector(`[data-project-summary="${key}"]`);
+        const summaryRow = document.querySelector(`#summaryGantt .summary-gantt-row.project-${key.toLowerCase()}`);
+        const dashboardRow = document.querySelector(`#summaryTaskRows .project-task-row.project-${key.toLowerCase()}`);
+        const taskCard = document.querySelector(`.task-display-card.project-${key.toLowerCase()}`);
+        const projectColor = (element) =>
+          getComputedStyle(element).getPropertyValue("--project-rgb").trim();
+        assert(
+          rows.length === tasks.length
+            && tasks.every(({ name }) => rows.some((row) => row.dataset.taskName === name))
+            && chart.dataset.ganttStart === expectedStart
+            && chart.dataset.ganttEnd === expectedEnd
+            && projectColor(projectButton) === color
+            && projectColor(summaryCard) === color
+            && summaryCard.querySelectorAll("p")[2].textContent === "0 of 2 tasks done"
+            && projectColor(taskCard) === color
+            && projectColor(dashboardRow) === color
+            && projectColor(rows[0]) === color
+            && summaryRow
+            && projectColor(summaryRow) === color,
+          `Case 10: ${key} Gantt must show every task, use its exact date range, and keep project colors consistent.`
+        );
+      }
+      const riversideProject = ganttCases[0];
+      ganttCards.push(
+        makeTaskCard("Riverside", "Riverside extension", "To do", "Medium", 0, "2026-12-21", "2026-12-21", "Employee A")
+      );
+      replaceTaskCards(ganttCards);
+      document.querySelector('.project-button[data-project="Riverside"]').click();
+      const extendedChart = document.querySelector("#ganttView .gantt");
+      assert(
+        extendedChart.querySelectorAll(".gantt-row").length === 3
+          && extendedChart.dataset.ganttStart === riversideProject.tasks[0].date
+          && extendedChart.dataset.ganttEnd === "2026-12-21"
+          && extendedChart.querySelector('[data-task-name="Riverside extension"]')
+          && document.querySelector('[data-project-summary="Riverside"] p:nth-of-type(3)').textContent === "0 of 3 tasks done",
+        "Case 10: adding a dated task must expand the range and update the displayed project task count."
+      );
+      global.renderSummaryGantt("1y");
+      global.renderSummaryDashboard();
+      const riversideSummaryBars = Array.from(
+        document.querySelectorAll("#summaryGantt .summary-gantt-row.project-riverside")
+      );
+      assert(
+        riversideSummaryBars.length === 3
+          && riversideSummaryBars.every((row) => getComputedStyle(row).getPropertyValue("--project-rgb").trim() === "52, 120, 200"),
+        "Case 10: the All-project Gantt must retain the assigned project color for all visible tasks."
+      );
+      const workbookCreateObjectURL = URL.createObjectURL;
+      const workbookRevokeObjectURL = URL.revokeObjectURL;
+      let ganttWorkbookBlob = null;
+      URL.createObjectURL = (blob) => {
+        ganttWorkbookBlob = blob;
+        return "blob:stage-six-gantt-workbook";
+      };
+      URL.revokeObjectURL = () => {};
+      try {
+        global.downloadScheduleCsv();
+        assert(ganttWorkbookBlob, "Case 10: the complete project workbook was not produced.");
+        const workbook = await ganttWorkbookBlob.text();
+        assert(
+          workbook.includes("Riverside kickoff")
+            && workbook.includes("Riverside closeout")
+            && workbook.includes("Riverside extension")
+            && workbook.includes('ss:Color="#3478C8"'),
+          "Case 10: the workbook must include all project tasks and use the project's assigned color."
+        );
+      } finally {
+        URL.createObjectURL = workbookCreateObjectURL;
+        URL.revokeObjectURL = workbookRevokeObjectURL;
+      }
+
+      const ganttPdfCreateObjectURL = URL.createObjectURL;
+      const ganttPdfRevokeObjectURL = URL.revokeObjectURL;
+      let ganttPdfBlob = null;
+      let ganttPdfSvgBlob = null;
+      URL.createObjectURL = (blob) => {
+        if (blob.type === "application/pdf") {
+          ganttPdfBlob = blob;
+          return "blob:stage-six-complete-gantt-pdf";
+        }
+        if (blob.type === "image/svg+xml;charset=utf-8") ganttPdfSvgBlob = blob;
+        return ganttPdfCreateObjectURL.call(URL, blob);
+      };
+      URL.revokeObjectURL = (url) => {
+        if (url !== "blob:stage-six-complete-gantt-pdf") ganttPdfRevokeObjectURL.call(URL, url);
+      };
+      try {
+        await global.downloadProjectGanttPdf();
+        assert(ganttPdfBlob && ganttPdfSvgBlob, "Case 10: the complete project Gantt PDF was not produced.");
+        const ganttSvg = await ganttPdfSvgBlob.text();
+        assert(
+          ganttSvg.includes("Riverside kickoff")
+            && ganttSvg.includes("Riverside closeout")
+            && ganttSvg.includes("Riverside extension")
+            && ganttSvg.includes('data-gantt-start="2026-12-07"')
+            && ganttSvg.includes('data-gantt-end="2026-12-21"')
+            && ganttSvg.includes('fill="#3478c8"'),
+          "Case 10: the project Gantt PDF must include every task, the exact date range, and project color."
+        );
+      } finally {
+        URL.createObjectURL = ganttPdfCreateObjectURL;
+        URL.revokeObjectURL = ganttPdfRevokeObjectURL;
+      }
+
+      ganttCards.push(makeTaskCard("Riverside", "Undated task", "To do", "Medium", 0, "", "", "Employee A"));
+      replaceTaskCards(ganttCards);
+      document.querySelector('.project-button[data-project="Riverside"]').click();
+      assert(
+        document.querySelectorAll("#ganttView .gantt-row").length === 3
+          && !document.querySelector('#ganttView .gantt-row[data-task-name="Undated task"]'),
+        "Case 10: tasks without valid dates must stay off the project Gantt."
+      );
+      results.case10 = "passed";
 
       const controls = Array.from(document.querySelectorAll("input, select, textarea"));
       const missingNames = controls.filter((control) =>

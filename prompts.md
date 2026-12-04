@@ -289,6 +289,11 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Entered by:** Naomi Catalan
 - **Asked:** Make the Project Summary and Task Schedule PDF pages landscape, while sizing and centering the Gantt within page margins.
 - **Changed:** Changed both PDF page media boxes to US Letter landscape (792 × 612 points), widened the summary lines and budget callout, and constrained and centered the Task Schedule Gantt within the usable landscape width and height.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Improve Gantt project colors, include every project task, dynamically fit the chart date range, improve readability, and apply the same changes to PDF and schedule downloads.
+- **Changed:** Centralized assigned project colors in project data; rendered project Gantts from all dated task cards with exact minimum/maximum dates and workday durations; updated dashboard task counts, PDFs, workbook rows/styles, and focused browser validations. Updated spec.md with the behavior and a reproducible tenth validation case.
+- **Worked:** All ten browser validation cases and accessibility checks passed, including exact task counts/date bounds/colors and complete PDF/workbook exports; `git diff --check` passed.
 - **Worked:** Static PDF checks passed: both page media boxes are US Letter landscape, Gantt fitting and centering constants are present, the validation assertion is updated, and `git diff --check` passed. Browser execution was unavailable.
 
 - **Entered by:** Naomi Catalan
