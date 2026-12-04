@@ -819,12 +819,13 @@
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       align-items: start;
-      gap: 18px;
+      gap: 20px;
     }
 
     .task-group {
       display: grid;
-      gap: 10px;
+      gap: 12px;
+      min-width: 0;
     }
 
     .task-group > h3 {
@@ -836,7 +837,8 @@
 
     .task-group-cards {
       display: grid;
-      gap: 10px;
+      gap: 14px;
+      min-width: 0;
     }
 
     .past-due-panel {
@@ -865,16 +867,21 @@
       display: flex;
       align-items: flex-start;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 12px;
+      min-width: 0;
       border-left: 4px solid var(--project-color, var(--danger));
       border-radius: 6px;
       background: #fff;
       padding: 10px 12px;
     }
 
+    .past-due-item > div { min-width: 0; }
+
     .past-due-item strong,
     .past-due-item span {
       display: block;
+      overflow-wrap: anywhere;
     }
 
     .past-due-item span {
@@ -927,12 +934,19 @@
       overflow-wrap: normal;
     }
 
-    .task-display-card .display-grid { gap: 8px; }
-    .task-display-card .display-value { padding: 8px; }
+    .task-display-card { min-width: 0; padding: 18px; }
+    .task-display-card .display-grid { gap: 10px; }
+    .task-display-card .display-value { min-width: 0; padding: 9px; }
     .task-display-card .display-value span {
       margin-bottom: 3px;
       font-size: 11px;
     }
+    .task-display-card .display-value strong { overflow-wrap: anywhere; }
+
+    .task-display-card header { flex-wrap: wrap; }
+    .task-display-card header > div { min-width: 0; flex: 1 1 180px; }
+    .task-display-card header .edit-task { flex: 0 0 auto; white-space: nowrap; }
+    .task-display-card h3 { overflow-wrap: anywhere; }
 
     .task-progress-display {
       grid-column: 1 / -1;
@@ -946,13 +960,31 @@
       grid-column: 1 / -1;
     }
 
-    .task-progress-slider {
+    .task-progress-meter {
+      display: block;
       grid-column: 1 / -1;
       width: 100%;
       min-width: 0;
+      height: 12px;
       margin: 4px 0 0;
+      border: 0;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e8edf2;
       accent-color: var(--project-color);
-      cursor: pointer;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .task-progress-meter::-webkit-progress-bar {
+      border-radius: 999px;
+      background: #e8edf2;
+    }
+
+    .task-progress-meter::-webkit-progress-value,
+    .task-progress-meter::-moz-progress-bar {
+      border-radius: 999px;
+      background: var(--project-color);
     }
 
     .task-progress-display .task-progress-output {
@@ -1083,7 +1115,18 @@
     }
 
     .task-edit-panel.active, .project-edit-panel.active { display: block; }
-    .task-edit-card { display: none; margin-top: 12px; }
+    .task-edit-card {
+      display: none;
+      width: 100%;
+      min-width: 0;
+      margin-top: 20px;
+      padding: 18px;
+    }
+
+    .task-edit-card .task-edit-panel { margin-top: 0; }
+    .task-edit-card .form-grid { gap: 16px; }
+    .task-edit-card .subtask-row > div { min-width: 0; }
+    .task-edit-card .form-actions { flex-wrap: wrap; }
 
     .assignee-field {
       min-width: 0;
@@ -1677,7 +1720,7 @@
       .span-8, .span-6, .span-4 { grid-column: span 12; }
       .summary-metrics { grid-template-columns: repeat(2, 1fr); }
       .team-workload-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .task-groups { grid-template-columns: 1fr; }
+      #taskList .task-groups { grid-template-columns: 1fr; }
       .project-summary-grid { grid-template-columns: 1fr; }
       .employee-cards { grid-template-columns: 1fr; }
       .display-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1689,6 +1732,12 @@
       .calendar-event { font-size: 9px; }
       .card-header-actions { flex-wrap: wrap; justify-content: flex-end; }
       .sort-control { flex-wrap: wrap; }
+    }
+
+    @media (min-width: 901px) and (max-width: 1100px) {
+      #taskList .task-groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #taskList .task-display-card .display-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      #taskList .task-edit-card .field.quarter { grid-column: span 6; }
     }
 
     @media (max-width: 620px) {
@@ -1720,6 +1769,12 @@
       .team-workload-grid { grid-template-columns: 1fr; }
       .summary-metrics { grid-template-columns: 1fr 1fr; }
       .display-grid { grid-template-columns: 1fr; }
+      #taskList .task-groups { grid-template-columns: 1fr; }
+      #taskList .task-display-card .display-grid { grid-template-columns: 1fr; }
+      #taskList .task-edit-card .field.quarter { grid-column: span 12; }
+      #taskList .task-edit-card .subtask-row { grid-template-columns: minmax(0, 1fr); }
+      #taskList .task-edit-card .subtask-row .remove-row { justify-self: end; }
+      #taskList .task-edit-card .form-actions > .btn { flex: 1 1 150px; }
       .project-display-overview, .project-display-dates-description { grid-template-columns: 1fr; }
       .phase-display-row { grid-template-columns: 1fr 1fr; }
       .project-dates-description { grid-template-columns: 1fr; }
@@ -2348,7 +2403,7 @@
         <h3 id="guideSummaryHeading">Start from Summary</h3>
         <ul>
           <li>Use the project cards to open a project's details. The Summary also shows past-due work, recent updates, upcoming due dates, workload, costs, and project-wide views.</li>
-          <li>Select <strong>Edit</strong> in the task table to update a task without leaving Summary. The task progress slider updates the task card, calendars, and Gantt charts immediately.</li>
+          <li>Select <strong>Edit</strong> in the task table or <strong>Edit task</strong> on a project task card to update a task. Change progress in the edit form; read-only progress indicators, calendars, and Gantt charts then reflect the saved value.</li>
           <li>Recent updates cover the previous 7 complete calendar days. Upcoming due dates cover today and the next 6 calendar days. Important tasks are overdue, high priority, or block another unfinished task.</li>
         </ul>
       </section>
@@ -4548,10 +4603,11 @@
         ? Math.min(100, Math.max(0, Math.round(progressValue)))
         : 0;
       card.dataset.taskProgress = String(progress);
-      const slider = card.querySelector(".task-progress-slider");
-      if (slider) {
-        slider.value = String(progress);
-        slider.setAttribute("aria-label", `Progress complete for ${card.dataset.taskName || "task"}`);
+      const meter = card.querySelector(".task-progress-meter");
+      if (meter) {
+        meter.value = progress;
+        meter.setAttribute("aria-label", `Progress complete for ${card.dataset.taskName || "task"}`);
+        meter.setAttribute("aria-valuetext", `${progress}% complete`);
       }
       const output = card.querySelector(".task-progress-output");
       if (output) output.textContent = `${progress}%`;
@@ -4561,7 +4617,7 @@
       return progress;
     }
 
-    function initializeTaskProgressControls() {
+    function initializeTaskProgressMeters() {
       document.querySelectorAll(".task-display-card").forEach((card) => {
         const progressField = Array.from(card.querySelectorAll(".display-grid .display-value"))
           .find((field) => field.querySelector("span")?.textContent.trim() === "Progress");
@@ -4571,19 +4627,17 @@
         progressField.classList.add("task-progress-display");
         progressField.querySelector("span").textContent = "Progress complete (%)";
         output.classList.add("task-progress-output");
-        const slider = document.createElement("input");
-        slider.className = "task-progress-slider";
-        slider.type = "range";
-        slider.min = "0";
-        slider.max = "100";
-        slider.step = "1";
-        slider.value = String(taskProgress(card));
-        slider.setAttribute("aria-label", `Progress complete for ${card.dataset.taskName || "task"}`);
-        progressField.insertBefore(slider, output);
+        const meter = document.createElement("progress");
+        meter.className = "task-progress-meter";
+        meter.max = 100;
+        meter.value = taskProgress(card);
+        meter.setAttribute("aria-label", `Progress complete for ${card.dataset.taskName || "task"}`);
+        meter.setAttribute("aria-valuetext", `${meter.value}% complete`);
+        progressField.insertBefore(meter, output);
       });
     }
 
-    initializeTaskProgressControls();
+    initializeTaskProgressMeters();
 
     function updateProjectGanttProgress() {
       const chart = document.querySelector("#ganttView .gantt");
@@ -5960,21 +6014,6 @@
     });
     document.getElementById("summaryTaskSortOrder").addEventListener("change", () => {
       sortSummaryTasks(document.getElementById("summaryTaskSort").value);
-    });
-    taskRows.addEventListener("input", (event) => {
-      const slider = event.target;
-      if (!(slider instanceof HTMLInputElement) || !slider.matches(".task-progress-slider")) return;
-      const card = slider.closest(".task-display-card");
-      if (!card) return;
-      setTaskProgress(card, slider.value);
-      clearSchedulingResults();
-      updateProjectGanttProgress();
-      renderSummaryGantt();
-      renderEmployeeTaskViews();
-      renderMonthCalendar("summary");
-      renderMonthCalendar("project", selectedProject);
-      renderCostViews(selectedProject);
-      renderSummaryDashboard();
     });
     document.getElementById("employeeSort").addEventListener("change", () => {
       updateEmployeeSortOrderLabels();

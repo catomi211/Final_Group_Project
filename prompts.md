@@ -370,3 +370,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** "Explain why cost cannot be calculated from current schedule inputs and what i need to change to make it show up. Explain the same things for Scheduled pay estimate"
 - **Changed:** Added cause-specific, visible recovery steps for unavailable project costs and scheduled pay, covering schedule conflicts, employee wages, project delivery/budget inputs, and employee week selection. Kept specific causes expandable and updated the specification and validation assertions.
 - **Worked:** Yes. All ten spec validation cases and accessibility checks passed; `git diff --check` passed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Fix overlapping and crowded Project Task List cards and edit controls, make the layout responsive, and disable progress editing in read-only views.
+- **Changed:** Improved task-card spacing, wrapping, and responsive grids; made the task editor reflow with its content; replaced read-only progress sliders with non-interactive meters and kept progress changes in the edit form. Updated the user guide, spec, and focused browser validation.
+- **Worked:** Yes. All ten spec validation cases and accessibility checks passed. Responsive browser checks at 1440px desktop, 1024px tablet, 768px tablet, and 390px mobile confirmed no task-card or edit-form overlap or horizontal overflow; `git diff --check` passed.

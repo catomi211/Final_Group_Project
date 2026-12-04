@@ -63,11 +63,17 @@
       taskUpdated: updated
     });
     card.innerHTML = `
-      <header><div><h3>${name}</h3><span class="status">${status}</span></div></header>
+      <header><div><h3>${name}</h3><span class="status">${status}</span></div><button class="btn secondary edit-task" type="button">Edit task</button></header>
       <div class="display-grid">
         <div class="display-value"><span>Priority</span><strong>${priority}</strong></div>
-        <div class="display-value"><span>Progress complete (%)</span><input class="task-progress-slider" type="range" min="0" max="100" step="1" value="${progress}" aria-label="Progress complete for ${name}"><strong class="task-progress-output">${progress}%</strong></div>
-      </div>`;
+        <div class="display-value"><span>Schedule</span><strong>${start}–${end}</strong></div>
+        <div class="display-value"><span>Labor requirement</span><strong>${hours} hours</strong></div>
+        <div class="display-value task-progress-display"><span>Progress complete (%)</span><progress class="task-progress-meter" max="100" value="${progress}" aria-label="Progress complete for ${name}" aria-valuetext="${progress}% complete"></progress><strong class="task-progress-output">${progress}%</strong></div>
+        <div class="display-value"><span>Assigned employees</span><strong>${assignee}</strong></div>
+        <div class="display-value"><span>Dependencies</span><strong>None</strong></div>
+        <div class="display-value"><span>Task splitting</span><strong>Split across employee-days</strong></div>
+      </div>
+      <p>Required capability: Project coordination · Updated ${updated}</p>`;
     return card;
   }
 
@@ -410,8 +416,22 @@
       const taskCard = makeTaskCard("Riverside", "Deliver draft", "In progress", "Medium", 50, "2026-12-07", "2026-12-08", "Employee A", 40);
       const secondTaskCard = makeTaskCard("Riverside", "Review drawings", "To do", "Low", 0, "2026-12-09", "2026-12-09", "Employee A", 8);
       replaceTaskCards([taskCard, secondTaskCard]);
-      taskCard.querySelector(".task-progress-slider").value = "60";
-      taskCard.querySelector(".task-progress-output").textContent = "50%";
+      const progressMeter = taskCard.querySelector(".task-progress-meter");
+      assert(
+        progressMeter instanceof HTMLProgressElement
+          && !taskCard.querySelector('input[type="range"]')
+          && getComputedStyle(progressMeter).pointerEvents === "none",
+        "Case 8: read-only task cards must show a non-interactive progress indicator."
+      );
+      taskCard.querySelector(".edit-task").click();
+      const taskEditForm = document.querySelector(".task-edit-form");
+      const progressInput = taskEditForm.elements.namedItem("progress");
+      assert(
+        progressInput instanceof HTMLInputElement && progressInput.type === "number",
+        "Case 8: task progress must be changed through the task edit form."
+      );
+      progressInput.value = "60";
+      taskEditForm.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
       const summaryRange = document.getElementById("summaryGanttRange");
       summaryRange.value = "1m";
       const NativeDate = global.Date;
@@ -429,7 +449,6 @@
         global.renderSummaryGantt("1m");
         global.renderMonthCalendar("summary");
         global.renderMonthCalendar("project", "Riverside");
-        taskCard.querySelector(".task-progress-slider").dispatchEvent(new Event("input", { bubbles: true }));
       } finally {
         global.Date = NativeDate;
       }
@@ -439,6 +458,7 @@
         .filter((event) => event.getAttribute("aria-label")?.includes("Deliver draft"));
       assert(
         taskCard.dataset.taskProgress === "60"
+          && progressMeter.value === 60
           && taskCard.querySelector(".task-progress-output").textContent === "60%"
           && projectBar?.textContent.trim() === "60%"
           && projectBar.style.getPropertyValue("--task-progress") === "60%"
@@ -446,7 +466,7 @@
           && summaryBar.style.getPropertyValue("--task-progress") === "60%"
           && calendarEvents.length === 2
           && calendarEvents.every((event) => event.dataset.taskProgress === "60"),
-        "Case 8: the slider, calendar, and both Gantt views must stay consistent."
+        "Case 8: the edit form, read-only meter, calendar, and both Gantt views must stay consistent."
       );
       const originalCreateObjectURL = URL.createObjectURL;
       const originalRevokeObjectURL = URL.revokeObjectURL;
