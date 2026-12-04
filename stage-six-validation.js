@@ -227,6 +227,56 @@
         global.renderSummaryDashboard();
       }
 
+      const originalTeamWeek = document.getElementById("teamWorkloadWeekDate").value;
+      try {
+        document.getElementById("chooseTeamWorkloadWeek").click();
+        assert(
+          document.getElementById("teamWorkloadWeekDialog").open,
+          "Case 18: Choose week must open the team week selector."
+        );
+        document.getElementById("teamWorkloadWeekDate").value = "2027-01-27";
+        document.getElementById("teamWorkloadWeekForm").requestSubmit();
+        assert(
+          !document.getElementById("teamWorkloadWeekDialog").open
+            && Array.from(document.querySelectorAll(".employee-card .employee-edit-form"))
+              .every((form) => form.elements.namedItem("week").value === "2027-01-25")
+            && document.getElementById("teamWorkloadWeekDate").value === "2027-01-25"
+            && document.getElementById("teamWorkloadWeekLabel").textContent.includes("Jan 25, 2027")
+            && Array.from(document.querySelectorAll("#teamWorkload .team-workload-week"))
+              .every((label) => label.textContent.includes("Jan 25, 2027"))
+            && Array.from(document.querySelectorAll("#employeeWeeklyPayResults .employee-weekly-pay-card .help"))
+              .every((label) => label.textContent.includes("Jan 25, 2027")),
+          "Case 18: selecting a date must apply that Monday-starting week to every employee and pay view."
+        );
+        results.case18 = "passed";
+      } finally {
+        synchronizeEmployeeWeek(originalTeamWeek);
+        global.renderSummaryDashboard();
+      }
+
+      const hideCompletedFilter = document.getElementById("hideCompletedSummaryTasks");
+      const initialSummaryTaskCount = document.querySelectorAll("#summaryTaskRows .project-task-row").length;
+      const initialCompletedTaskCount = document.querySelectorAll("#summaryTaskRows .project-task-row .status.done").length;
+      const initialProjectTaskCardCount = document.querySelectorAll(".task-display-card").length;
+      hideCompletedFilter.checked = true;
+      hideCompletedFilter.dispatchEvent(new Event("change", { bubbles: true }));
+      assert(
+        initialCompletedTaskCount > 0
+          && document.querySelectorAll("#summaryTaskRows .project-task-row").length
+            === initialSummaryTaskCount - initialCompletedTaskCount
+          && Array.from(document.querySelectorAll("#summaryTaskRows .project-task-row .status"))
+            .every((status) => !status.classList.contains("done"))
+          && document.querySelectorAll(".task-display-card").length === initialProjectTaskCardCount,
+        "Case 19: Hide completed tasks must remove Done rows only from the all-project table."
+      );
+      hideCompletedFilter.checked = false;
+      hideCompletedFilter.dispatchEvent(new Event("change", { bubbles: true }));
+      assert(
+        document.querySelectorAll("#summaryTaskRows .project-task-row").length === initialSummaryTaskCount,
+        "Case 19: unchecking Hide completed tasks must restore the completed rows."
+      );
+      results.case19 = "passed";
+
       const summaryCards = Array.from(document.querySelectorAll("#overview > .grid > .card"));
       const sectionToggles = Array.from(document.querySelectorAll("#overview .summary-section-toggle"));
       assert(

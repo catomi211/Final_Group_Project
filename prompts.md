@@ -400,3 +400,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Fix Summary sections that did not actually collapse; add employee deletion; keep a project schedule active until toggled off.
 - **Changed:** Made hidden Summary card bodies override their grid display styles; added employee deletion with confirmation, task unassignment, and refreshed employee/project views; retained successful schedules per project across navigation with a Clear schedule toggle. Updated the user guide, specification, and browser checks.
 - **Worked:** Yes. All seventeen specification cases and accessibility checks passed; `git diff --check` passed.
+
+- **Entered by:** Brittney Simagna
+- **Asked:** Add a Team workload week selector and a checkbox to hide completed tasks from Tasks across all projects.
+- **Changed:** Added a Choose week dialog that applies the selected Monday-starting week to every employee and their pay views; added a Hide completed tasks filter for the all-project task table. Updated the user guide, specification, and browser validation.
+- **Worked:** Yes. All nineteen specification cases and accessibility checks passed; `git diff --check` passed.

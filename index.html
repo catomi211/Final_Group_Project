@@ -364,6 +364,9 @@
     #overview > .grid > .card > .card-header { flex-wrap: wrap; }
     .summary-section-toggle { flex: 0 0 auto; }
     #overview > .grid > .card > .card-body[hidden] { display: none !important; }
+    .summary-task-filter { display: inline-flex; align-items: center; gap: 7px; color: var(--ink); }
+    .summary-task-filter input { width: 18px; min-height: 18px; accent-color: var(--blue); }
+    .team-workload-week-control { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 
     .summary-metrics {
       display: grid;
@@ -2012,6 +2015,10 @@
                         <option value="desc">Greatest to least</option>
                       </select>
                     </label>
+                    <label class="summary-task-filter" for="hideCompletedSummaryTasks">
+                      <input id="hideCompletedSummaryTasks" type="checkbox">
+                      Hide completed tasks
+                    </label>
                   </div>
                 </div>
                 <div class="card-body">
@@ -2019,6 +2026,7 @@
                     <thead><tr><th>Project</th><th>Task</th><th>Status</th><th>Priority</th><th>Due</th><th>Assigned</th><th>Action</th></tr></thead>
                     <tbody id="summaryTaskRows"></tbody>
                   </table>
+                  <p class="help" id="summaryTaskEmpty" hidden>No tasks match the current filter.</p>
                 </div>
               </div>
 
@@ -2026,7 +2034,11 @@
                 <div class="card-header">
                   <div>
                     <h3>Team workload</h3>
-                    <p class="help">Scheduled hours and pay estimates use each employee's assigned task allocations for their selected week.</p>
+                    <p class="help">Scheduled hours and pay estimates use each employee's assigned task allocations for the selected week.</p>
+                  </div>
+                  <div class="team-workload-week-control">
+                    <span class="help" id="teamWorkloadWeekLabel">Week starting: Not set</span>
+                    <button class="btn secondary" type="button" id="chooseTeamWorkloadWeek">Choose week</button>
                   </div>
                 </div>
                 <div class="card-body team-workload-grid" id="teamWorkload"></div>
@@ -2351,6 +2363,28 @@
     </div>
   </dialog>
 
+  <dialog id="teamWorkloadWeekDialog" class="user-guide-dialog" aria-labelledby="teamWorkloadWeekTitle">
+    <div class="user-guide-header">
+      <div>
+        <p class="user-guide-kicker">Team workload</p>
+        <h2 id="teamWorkloadWeekTitle">Choose the week to observe</h2>
+      </div>
+      <button class="btn secondary" type="button" id="closeTeamWorkloadWeek">Close</button>
+    </div>
+    <div class="user-guide-content">
+      <form id="teamWorkloadWeekForm">
+        <div class="field">
+          <label for="teamWorkloadWeekDate">Choose any date in the week</label>
+          <input id="teamWorkloadWeekDate" type="date" required>
+        </div>
+        <p class="help">The selected week begins Monday. The week selection will update all employee profiles and pay views.</p>
+        <div class="form-actions">
+          <button class="btn" type="submit">Apply week</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
   <dialog id="userGuideDialog" class="user-guide-dialog" aria-labelledby="userGuideTitle">
     <div class="user-guide-header">
       <div>
@@ -2365,7 +2399,7 @@
       <section aria-labelledby="guideSummaryHeading">
         <h3 id="guideSummaryHeading">Start from Summary</h3>
         <ul>
-          <li>Use the project cards to open a project's details. Use each section's Collapse or Expand button to control how much of the Summary is visible. The Summary also shows past-due work, recent updates, upcoming due dates, workload, costs, and project-wide views.</li>
+          <li>Use the project cards to open a project's details. Use each section's Collapse or Expand button to control how much of the Summary is visible. In Team workload, choose a week to update every employee's selected week and pay views. Use Hide completed tasks to filter the Tasks across all projects table.</li>
           <li>Select <strong>Edit</strong> in the task table or <strong>Edit task</strong> on a project task card to update a task. Change progress in the edit form; read-only progress indicators, calendars, and Gantt charts then reflect the saved value.</li>
           <li>Recent updates cover the previous 7 complete calendar days. Upcoming due dates cover today and the next 6 calendar days. Important tasks are overdue, high priority, or block another unfinished task.</li>
         </ul>
@@ -2689,6 +2723,7 @@
     let selectedProject = "Moroni";
     const projectSchedules = new Map();
     let currentProjectSchedule = null;
+    let selectedTeamWorkloadWeek = "";
 
     function phaseInputField(labelText, value, type, attributes = {}) {
       const wrapper = document.createElement("div");
@@ -4646,6 +4681,30 @@
       return result;
     }
 
+    function weekStartDateKey(dateValue) {
+      const date = parseDashboardDate(dateValue);
+      if (!date) return "";
+      return calendarDateKey(addDays(date, -((date.getDay() + 6) % 7)));
+    }
+
+    function synchronizeEmployeeWeek(dateValue) {
+      const weekStart = weekStartDateKey(dateValue);
+      if (!weekStart) return "";
+      selectedTeamWorkloadWeek = weekStart;
+      document.querySelectorAll(".employee-card .employee-edit-form").forEach((form) => {
+        form.elements.namedItem("week").value = weekStart;
+      });
+      document.getElementById("teamWorkloadWeekDate").value = weekStart;
+      document.getElementById("teamWorkloadWeekLabel").textContent = `Week starting: ${formatDate(weekStart)}`;
+      return weekStart;
+    }
+
+    function initializeTeamWorkloadWeek() {
+      const firstEmployeeWeek = document.querySelector(".employee-card .employee-edit-form")
+        ?.elements.namedItem("week").value;
+      synchronizeEmployeeWeek(firstEmployeeWeek || calendarDateKey(new Date()));
+    }
+
     function addMonths(date, months) {
       const result = new Date(date);
       const day = result.getDate();
@@ -5651,8 +5710,12 @@
 
     function renderSummaryTaskTable(entries) {
       const body = document.getElementById("summaryTaskRows");
+      const hideCompleted = document.getElementById("hideCompletedSummaryTasks").checked;
+      const visibleEntries = hideCompleted
+        ? entries.filter((entry) => entry.statusKey !== "done")
+        : entries;
       body.replaceChildren();
-      entries.forEach((entry) => {
+      visibleEntries.forEach((entry) => {
         const row = document.createElement("tr");
         row.className = `project-task-row ${projectClassName(entry.projectKey)}`;
         applyProjectColor(row, entry.projectKey);
@@ -5683,6 +5746,7 @@
         row.append(projectCell, taskCell, statusCell, priorityCell, dueCell, assignedCell, actionCell);
         body.appendChild(row);
       });
+      document.getElementById("summaryTaskEmpty").hidden = visibleEntries.length > 0;
       sortSummaryTasks(document.getElementById("summaryTaskSort").value);
     }
 
@@ -6253,6 +6317,7 @@
     document.addEventListener("input", (event) => {
       const target = event.target;
       const employeeForm = target.closest(".employee-edit-form");
+      if (employeeForm && target.name === "week") synchronizeEmployeeWeek(target.value);
       const employeeScheduleInput = employeeForm && (
         target.name === "name"
         || target.name === "available"
@@ -6279,6 +6344,26 @@
     });
     document.getElementById("summaryTaskSortOrder").addEventListener("change", () => {
       sortSummaryTasks(document.getElementById("summaryTaskSort").value);
+    });
+    document.getElementById("hideCompletedSummaryTasks").addEventListener("change", () => {
+      renderSummaryTaskTable(getSummaryTaskEntries().entries);
+    });
+    document.getElementById("chooseTeamWorkloadWeek").addEventListener("click", () => {
+      document.getElementById("teamWorkloadWeekDate").value = selectedTeamWorkloadWeek;
+      document.getElementById("teamWorkloadWeekDialog").showModal();
+    });
+    document.getElementById("closeTeamWorkloadWeek").addEventListener("click", () => {
+      document.getElementById("teamWorkloadWeekDialog").close();
+    });
+    document.getElementById("teamWorkloadWeekForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const weekStart = synchronizeEmployeeWeek(document.getElementById("teamWorkloadWeekDate").value);
+      if (!weekStart) {
+        showToast("Choose a valid date for the Team workload week.");
+        return;
+      }
+      document.getElementById("teamWorkloadWeekDialog").close();
+      renderSummaryDashboard();
     });
     document.getElementById("employeeSort").addEventListener("change", () => {
       updateEmployeeSortOrderLabels();
@@ -6360,6 +6445,7 @@
       form.elements.namedItem("name").value = "New Employee";
       form.elements.namedItem("wage").value = "25";
       form.elements.namedItem("experience").value = "Entry";
+      form.elements.namedItem("week").value = selectedTeamWorkloadWeek || "2026-12-07";
       form.elements.namedItem("available").value = "40";
       form.elements.namedItem("scheduled").value = "0";
       form.elements.namedItem("actual").value = "0";
@@ -6461,6 +6547,7 @@
     }
 
     renderSeedEmployeeCards();
+    initializeTeamWorkloadWeek();
     renderSeedTaskCards();
     initializeSummaryCollapsibleSections();
     updateEmployeeSortOrderLabels();

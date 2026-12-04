@@ -34,7 +34,7 @@ and the control used to enter it (number box, slider, dropdown, button).
 - **Project and task breakdown:** Show projects, tasks, and subtasks with assigned employees.
 - **Project schedule:** Show every project task with valid dates in its Gantt chart. Use the earliest task start and latest task finish as the dynamically calculated chart range, and use each project's assigned color consistently across cards, lists, dashboards, Gantt bars, and exports. Show each task's name, assigned employees, start date, finish date, duration in workdays, dependencies, and percent complete. Use a transparency gradient and percentage label on each task bar. Distinguish completed, in-progress, and upcoming tasks. Show the project start date and projected finish date using the work calendar defined in Calculations.
 - **Daily and calendar views:** Let users view tasks in a daily view, calendar, or grouped by assigned employee.
-- **Employee workload:** Show each employee's assigned hours by task and total assigned hours. Compare actual hours worked with scheduled hours for the selected week, calculate employee weekly pay from actual hours and hourly wage, and show scheduled pay as a separate estimate. Flag assignments that exceed employee availability or the 8-hour workday limit. Include an employee-specific Gantt chart of assigned tasks across all projects; visibly mark tasks whose inclusive planned date ranges overlap. The Summary must list each employee and overlapping task pair. This date-range check is not an hour-by-hour conflict check.
+- **Employee workload:** Show each employee's assigned hours by task and total assigned hours. Compare actual hours worked with scheduled hours for the selected week, calculate employee weekly pay from actual hours and hourly wage, and show scheduled pay as a separate estimate. Let users select one week for all employees from the Team workload section. Flag assignments that exceed employee availability or the 8-hour workday limit. Include an employee-specific Gantt chart of assigned tasks across all projects; visibly mark tasks whose inclusive planned date ranges overlap. The Summary must list each employee and overlapping task pair. This date-range check is not an hour-by-hour conflict check.
 - **Cost summary and budget:** Show labor cost, delivery cost, and total project cost separately. Show entered phase cost estimates separately from the calculated project total, and compare the calculated project cost with the predetermined budget.
 - **Adjustments:** Let users adjust tasks and employee assignments from the summary. When users request schedule adjustments, show feasible alternatives and their effects on project finish date, employee hours, and total cost; identify changed assumptions.
 - **Project tabs:** Provide a separate tab for each project, with subtabs for its task list (including a past-due task list), a calendar of task start and end dates, and a Gantt chart. Task cards and the task edit form must reflow without overlap at desktop, tablet, and phone sizes; long labels and values must wrap, and read-only progress indicators must not accept interaction.
@@ -77,7 +77,7 @@ The following decisions and unresolved questions document the design review:
 - **Team handoffs:** Define the deliverables, dependencies, and acceptance owner for each stage, including final integration and review.
 - ignore this
 
-## Validation (seventeen cases)
+## Validation (nineteen cases)
 
 The following hand-worked cases define exact inputs and expected outputs.
 
@@ -105,6 +105,8 @@ The following hand-worked cases define exact inputs and expected outputs.
 15. **Summary section visibility:** Collapse the "Recent updates and upcoming due dates" and "Team workload" sections. Their contents must have computed `display: none` while their headers remain visible. Expanding either section must restore its content without affecting the other section.
 16. **Employee deletion:** Canceling Delete employee must leave the employee and assignments unchanged. Confirming deletion must remove the employee from employee views and unassign them from their tasks, updating the assignment displays and dependent workload views.
 17. **Persistent project schedule:** Schedule a project, navigate to Summary and another project, then return to the scheduled project's Timeline. Its schedule results and Clear schedule button state must remain. Clicking Clear schedule must hide the results and restore the Schedule project button state.
+18. **Team workload week selection:** Choose a date in the week of January 25, 2027, from Team workload and apply it. The selected week must normalize to Monday, January 25, and update every employee's week field, Team workload card, and employee weekly pay view.
+19. **Hide completed task filter:** Check Hide completed tasks in Tasks across all projects. Rows with status Done must disappear from that table while unfinished rows remain. The checkbox must not affect other project/task views; unchecking it must restore the completed rows.
 
 ## Out of scope
 - The app must not calculate or create a budget for a project; users provide the predetermined budget.
