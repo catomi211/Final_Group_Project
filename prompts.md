@@ -282,6 +282,16 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Worked:** Yes. All nine spec validation cases passed, including aggregated task hours and cost, PDF page/image structure, and accessibility; diff checks passed.
 
 - **Entered by:** Naomi Catalan
+- **Asked:** Make the Project Summary and Task Schedule PDF pages landscape, while sizing and centering the Gantt within page margins.
+- **Changed:** Changed both PDF page media boxes to US Letter landscape (792 × 612 points), widened the summary lines and budget callout, and constrained and centered the Task Schedule Gantt within the usable landscape width and height.
+- **Worked:** Static PDF checks passed: both page media boxes are US Letter landscape, Gantt fitting and centering constants are present, the validation assertion is updated, and `git diff --check` passed. Browser execution was unavailable.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Explain the difference between scheduled and actual hours.
+- **Changed:** Explained that scheduled hours are calculated task allocations from project schedules, while actual hours are employee-entered hours worked for the selected week. Clarified that scheduled hours drive labor cost and scheduled-pay estimates, and actual hours drive actual weekly pay; no application files changed.
+- **Worked:** Yes. The existing schedule and pay implementation matches the explanation, and no code or validation behavior was changed.
+
+- **Entered by:** Naomi Catalan
 - **Asked:** Redesign the project summary PDF and simplify the schedule CSV into executive-friendly reports.
 - **Changed:** Replaced the text-heavy PDF with a two-page Letter report containing project information, a budget callout, additional estimates, and an embedded selected-project Gantt. Restructured the CSV into project metrics, estimate rows, and one consolidated row per task; updated the export regression checks and download specification.
 - **Worked:** Yes. All nine spec validation cases passed, including aggregated task hours and cost, PDF page/image structure, and accessibility; diff checks passed.

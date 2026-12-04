@@ -2979,13 +2979,13 @@
 
     function pdfSectionHeading(text, y) {
       return pdfTextAt(text, 48, y, 13, "F2", pdfAccent)
-        + `${pdfAccent} RG 0.8 w 48 ${y - 9} m 564 ${y - 9} l S\n`;
+        + `${pdfAccent} RG 0.8 w 48 ${y - 9} m 744 ${y - 9} l S\n`;
     }
 
     function createProjectSummaryPage(project, costs) {
       const commands = [];
       commands.push(pdfTextAt("Project Summary", 48, 744, 26, "F2", pdfAccent));
-      commands.push(`${pdfAccent} RG 2 w 48 728 m 564 728 l S\n`);
+      commands.push(`${pdfAccent} RG 2 w 48 728 m 744 728 l S\n`);
       commands.push(pdfSectionHeading("Project Information", 697));
       commands.push(pdfTextAt(`Project name: ${project.name}`, 48, 673, 14, "F2"));
       commands.push(pdfTextAt(
@@ -3002,7 +3002,7 @@
       const calloutTop = 590;
       const calloutHeight = Math.max(64, 57 + errorLines.length * 11);
       const calloutBottom = calloutTop - calloutHeight;
-      commands.push(`0.93 0.96 0.99 rg 48 ${calloutBottom} 516 ${calloutHeight} re f\n`);
+      commands.push(`0.93 0.96 0.99 rg 48 ${calloutBottom} 696 ${calloutHeight} re f\n`);
       commands.push(`${pdfAccent} rg 48 ${calloutBottom} 4 ${calloutHeight} re f\n`);
       commands.push(pdfTextAt("BUDGET STATUS", 64, calloutTop - 19, 8, "F2", pdfMuted));
       let budgetDetail = "Cost unavailable";
@@ -3228,13 +3228,19 @@
       const imageBytes = Uint8Array.from(atob(imageDataUrl.split(",")[1]), (character) => character.charCodeAt(0));
       const encoder = new TextEncoder();
       const toBytes = (value) => encoder.encode(value);
-      const pageImageWidth = 696;
-      const pageImageHeight = 440;
-      const imageScale = Math.min(pageImageWidth / imageWidth, pageImageHeight / imageHeight);
+      const pageMargin = 48;
+      const chartTop = 530;
+      const chartBottom = 62;
+      const pageImageWidth = 792 - pageMargin * 2;
+      const pageImageHeight = chartTop - chartBottom;
+      const imageScale = Math.min(
+        pageImageWidth / imageWidth,
+        pageImageHeight / imageHeight
+      );
       const drawWidth = imageWidth * imageScale;
       const drawHeight = imageHeight * imageScale;
-      const drawX = (792 - drawWidth) / 2;
-      const drawY = 62 + (pageImageHeight - drawHeight) / 2;
+      const drawX = pageMargin + (pageImageWidth - drawWidth) / 2;
+      const drawY = chartBottom + (pageImageHeight - drawHeight) / 2;
       const pageTwoContent =
         pdfTextAt("Task Schedule", 48, 565, 18, "F2", pdfAccent)
         + `${pdfAccent} RG 1 w 48 550 m 744 550 l S\n`
@@ -3258,7 +3264,7 @@
       addObject(3, [toBytes("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>")]);
       addObject(4, [toBytes("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>")]);
       addObject(5, [toBytes(
-        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] " +
+        "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 792 612] " +
         "/Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 6 0 R >>"
       )]);
       addObject(6, [

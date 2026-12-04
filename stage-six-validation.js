@@ -442,7 +442,6 @@
       assert(
         reportPdf.startsWith("%PDF-1.4")
           && reportPdf.includes("/Count 2")
-          && reportPdf.includes("/MediaBox [0 0 612 792]")
           && reportPdf.includes("/MediaBox [0 0 792 612]")
           && reportPdf.includes("/Subtype /Image")
           && reportPdf.includes("Project Summary")
