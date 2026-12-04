@@ -44,7 +44,7 @@ and the control used to enter it (number box, slider, dropdown, button).
 - **Header appearance:** The sticky top navigation banner must use a fully opaque solid background, with no alpha transparency, backdrop filter, blur, or glassmorphism effect. It must remain opaque while page content scrolls beneath it at every responsive size.
 - **Header controls:** Buttons in the main ribbon must size to their labels and normal padding; do not force extra minimum width.
 - **Error messages:** Errors and unavailable-state messages, including cost and scheduled-pay notices, use danger red rather than orange or project colors.
-- **Missing information and conflicts:** Explain why a schedule, project cost, or scheduled-pay estimate is unavailable and give actionable steps to correct the relevant task, employee, project, or week inputs. For cost errors, show a concise message with an expandable list of specific causes. Identify conflicting availability, task requirements, or dependencies when no feasible schedule can be produced.
+- **Missing information and conflicts:** Explain what information is missing when a schedule or cost cannot be calculated. For cost errors, show a concise message with an expandable list of specific causes. Identify conflicting availability, task requirements, or dependencies when no feasible schedule can be produced.
 
 ## Look and feel
 - Use blue and green accents, readable text, and clear labels; do not rely on color alone to communicate task status or priority.
