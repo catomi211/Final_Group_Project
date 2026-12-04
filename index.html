@@ -502,6 +502,7 @@
     }
 
     .cost-unavailable p { margin: 0; }
+    .cost-unavailable .error-guidance { margin-top: 8px; }
     .cost-unavailable ul { margin-bottom: 0; }
     .cost-unavailable details { margin-top: 8px; }
     .cost-unavailable summary { cursor: pointer; font-weight: 700; }
@@ -3894,7 +3895,97 @@
       container.appendChild(metric);
     }
 
-    function appendErrorDisclosure(container, errors) {
+    function getProjectCostRecoveryGuidance(errors) {
+      const messages = errors.map((error) => String(error).toLocaleLowerCase("en-US"));
+      const guidance = [];
+
+      if (messages.some((message) =>
+        message.includes("successful schedule") || message.includes("conflict")
+        || message.includes("dependency") || message.includes("capability")
+        || message.includes("availability")
+      )) {
+        guidance.push(
+          "Resolve the listed project schedule conflicts first: check task dates and dependencies, assign employees with the required capabilities, and adjust employee availability or task assignments. Then recalculate the schedule."
+        );
+      }
+      if (messages.some((message) =>
+        message.includes("hourly wage") || message.includes("employee wage information is unavailable")
+      )) {
+        guidance.push(
+          "In Employees > Employee profiles, enter a valid non-negative hourly wage (US$/hour) for every employee with scheduled hours; US$0/hour is valid."
+        );
+      }
+      if (messages.some((message) => message.includes("duplicated") || message.includes("missing a name"))) {
+        guidance.push(
+          "In Employees > Employee profiles, make sure every employee has a non-empty, unique name that matches their task assignments."
+        );
+      }
+      if (messages.some((message) => message.includes("delivery cost"))) {
+        guidance.push("In Project details, enter a valid non-negative delivery cost.");
+      }
+      if (messages.some((message) => message.includes("predetermined budget"))) {
+        guidance.push("In Project details, enter a valid non-negative predetermined budget.");
+      }
+      if (messages.some((message) =>
+        message.includes("reconcile") || message.includes("totals are unavailable")
+        || message.includes("supported numeric range") || message.includes("currency precision")
+      )) {
+        guidance.push(
+          "Correct the listed invalid values and recalculate the schedule. If scheduled task and employee totals still do not match, review the schedule inputs and try again."
+        );
+      }
+
+      if (!guidance.length) {
+        guidance.push("Correct the missing or invalid values listed below, then recalculate the schedule and project cost.");
+      }
+      return guidance.join(" ");
+    }
+
+    function getScheduledPayRecoveryGuidance(entry, pay) {
+      const guidance = [];
+      const scheduledErrors = pay.scheduled?.errors || [];
+
+      if (entry.scheduleErrors.length) {
+        guidance.push(
+          "To show the scheduled pay estimate, resolve the listed conflicts in the assigned project schedules, then recalculate. Scheduled hours are calculated from task assignments and are required for this estimate."
+        );
+      } else if (entry.scheduledHours === null && !entry.weekErrors.length && entry.weekStartDate) {
+        guidance.push(
+          "To show the scheduled pay estimate, make sure the assigned projects can be scheduled and that this employee has calculated task hours for the selected week; scheduled hours are not entered manually."
+        );
+      }
+      if (entry.weekErrors.length || !entry.weekStartDate) {
+        guidance.push("In Employees > Employee profiles, select a valid Week starting date for the estimate.");
+      }
+      if (scheduledErrors.some((error) => /hourly wage/i.test(error))) {
+        guidance.push(
+          "In Employees > Employee profiles, enter a valid non-negative hourly wage (US$/hour) so the scheduled pay estimate can be calculated; US$0/hour is valid."
+        );
+      }
+      if (scheduledErrors.some((error) => /scheduled hours/i.test(error))) {
+        guidance.push("Ensure calculated scheduled hours for the selected week are a valid non-negative number for this estimate.");
+      }
+      if (entry.availabilityInputErrors.length) {
+        guidance.push("Correct weekly availability to 0–168 hours and each workday's availability to 0–8 hours.");
+      }
+      if (entry.availabilityWarnings.length) {
+        guidance.push("Adjust task assignments or employee availability to resolve the listed availability overruns.");
+      }
+
+      if (!guidance.length) {
+        guidance.push(
+          "The estimate uses this employee's scheduled hours for the selected week multiplied by their hourly wage. Correct the listed employee inputs and recalculate."
+        );
+      }
+      return guidance.join(" ");
+    }
+
+    function appendErrorDisclosure(container, errors, guidance) {
+      const guidanceMessage = document.createElement("p");
+      guidanceMessage.className = "error-guidance";
+      guidanceMessage.textContent = `What to change: ${guidance}`;
+      container.appendChild(guidanceMessage);
+
       const details = document.createElement("details");
       const summary = document.createElement("summary");
       summary.textContent = "View specific errors";
@@ -3925,7 +4016,7 @@
         const message = document.createElement("p");
         message.textContent = "Cost cannot be calculated from the current schedule inputs.";
         unavailable.appendChild(message);
-        appendErrorDisclosure(unavailable, result.errors);
+        appendErrorDisclosure(unavailable, result.errors, getProjectCostRecoveryGuidance(result.errors));
         card.appendChild(unavailable);
       } else {
         const metrics = document.createElement("div");
@@ -4200,7 +4291,7 @@
                 ? "Employee availability inputs need correction."
                 : "The scheduled workload exceeds employee availability.";
           unavailable.appendChild(message);
-          appendErrorDisclosure(unavailable, errors);
+          appendErrorDisclosure(unavailable, errors, getScheduledPayRecoveryGuidance(entry, pay));
           card.appendChild(unavailable);
         }
         container.appendChild(card);
@@ -5186,7 +5277,7 @@
                 ? "Employee availability inputs need correction."
                 : "The scheduled workload exceeds employee availability.";
           warning.appendChild(message);
-          appendErrorDisclosure(warning, errors);
+          appendErrorDisclosure(warning, errors, getScheduledPayRecoveryGuidance(entry, pay));
           item.appendChild(warning);
         }
         workload.appendChild(item);

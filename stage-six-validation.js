@@ -205,6 +205,11 @@
       );
       const costMessage = document.createElement("div");
       global.renderCostCard(costMessage, "Riverside", invalidCost, false);
+      assert(
+        costMessage.querySelector(".error-guidance")?.textContent.includes("valid non-negative hourly wage")
+          && costMessage.querySelector(".error-guidance")?.textContent.includes("Employee profiles"),
+        "Case 2: cost errors must explain how to correct a missing employee wage."
+      );
       const costUnavailable = costMessage.querySelector('[role="status"]');
       document.body.appendChild(costMessage);
       const costUnavailableStyle = getComputedStyle(costUnavailable);
@@ -366,9 +371,35 @@
       assert(
         unavailablePayWidget
           && unavailablePayWidget.textContent.includes("Scheduled hours and pay may be unavailable")
+          && unavailablePayWidget.textContent.toLocaleLowerCase("en-US").includes("resolve the listed conflicts")
           && getComputedStyle(unavailablePayWidget).color === "rgb(189, 61, 74)"
           && getComputedStyle(unavailablePayWidget).borderLeftColor === "rgb(189, 61, 74)",
         "Case 7: unavailable scheduled pay must use the red error styling."
+      );
+      const unavailableWageEntry = { ...employeeEntry, wage: "", scheduleErrors: [] };
+      global.renderEmployeeWeeklyPay([unavailableWageEntry]);
+      const unavailableWageWidget = document.querySelector("#employeeWeeklyPayResults .cost-unavailable");
+      assert(
+        unavailableWageWidget
+          && unavailableWageWidget.textContent.includes("valid non-negative hourly wage")
+          && unavailableWageWidget.textContent.includes("scheduled pay estimate can be calculated")
+          && unavailableWageWidget.textContent.includes("Employee profiles"),
+        "Case 7: unavailable scheduled pay must explain how to correct the employee wage."
+      );
+      const unavailableWeekEntry = {
+        ...employeeEntry,
+        weekStartDate: null,
+        weekErrors: ["Enter a valid week starting date."],
+        scheduledHours: null,
+        scheduleErrors: []
+      };
+      global.renderEmployeeWeeklyPay([unavailableWeekEntry]);
+      const unavailableWeekWidget = document.querySelector("#employeeWeeklyPayResults .cost-unavailable");
+      assert(
+        unavailableWeekWidget
+          && unavailableWeekWidget.textContent.includes("valid Week starting date")
+          && !unavailableWeekWidget.textContent.includes("assigned projects can be scheduled"),
+        "Case 7: an invalid employee week must show week-date guidance without claiming the project schedule failed."
       );
       global.renderEmployeeWeeklyPay(employeeEntries);
       results.case7 = "passed";

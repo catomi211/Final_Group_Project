@@ -365,3 +365,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** "Make all errors messages red not orange so they are not confused with project color coding. Includes widget that say cost cannot be calculated and schedule pay estimate are not available"
 - **Changed:** Restyled shared cost/pay unavailability widgets and schedule conflict messages in danger red, removing the unused orange warning color. Added browser assertions for cost and scheduled-pay error styling and documented the requirement in spec.md.
 - **Worked:** Yes. All ten spec validation cases and accessibility checks passed; `git diff --check` passed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** "Explain why cost cannot be calculated from current schedule inputs and what i need to change to make it show up. Explain the same things for Scheduled pay estimate"
+- **Changed:** Added cause-specific, visible recovery steps for unavailable project costs and scheduled pay, covering schedule conflicts, employee wages, project delivery/budget inputs, and employee week selection. Kept specific causes expandable and updated the specification and validation assertions.
+- **Worked:** Yes. All ten spec validation cases and accessibility checks passed; `git diff --check` passed.
