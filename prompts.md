@@ -292,6 +292,11 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Worked:** Static layout checks passed for the restored summary coordinates, both landscape media boxes, top-aligned Gantt placement, and `git diff --check`. Browser verification was unavailable.
 
 - **Entered by:** Naomi Catalan
+- **Asked:** Limit the PDF Gantt to one month forward and show numeric task completion values.
+- **Changed:** Updated PDF Gantt axis logic to begin on the project start date and end one month later, filter to tasks overlapping that month, clip bars to the visible range, and add percentage-complete text to task details and bars.
+- **Worked:** Static source and whitespace checks passed for the month window, overlapping-task filter, clipped bars, and numeric completion labels. Browser verification was unavailable.
+
+- **Entered by:** Naomi Catalan
 - **Asked:** Explain the difference between scheduled and actual hours.
 - **Changed:** Explained that scheduled hours are calculated task allocations from project schedules, while actual hours are employee-entered hours worked for the selected week. Clarified that scheduled hours drive labor cost and scheduled-pay estimates, and actual hours drive actual weekly pay; no application files changed.
 - **Worked:** Yes. The existing schedule and pay implementation matches the explanation, and no code or validation behavior was changed.

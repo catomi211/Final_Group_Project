@@ -450,6 +450,7 @@
           && reportPdf.includes("BUDGET STATUS")
           && reportPdf.includes("Additional Cost Estimates")
           && reportPdf.includes("Not included in total project cost")
+          && reportPdf.includes("/MediaBox [0 0 792 612]")
           && !reportPdf.includes("ManeFrame Engineers")
           && !reportPdf.includes("Project schedule and cost summary"),
         "Case 8: the project summary PDF must be a two-page executive report with a Gantt image."

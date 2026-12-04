@@ -3084,11 +3084,23 @@
           endDay: toDay(endDate)
         };
       });
-      const dateBounds = [toDay(project.start), toDay(project.end)];
-      tasks.forEach((task) => dateBounds.push(task.startDay, task.endDay));
-      const validBounds = dateBounds.filter((value) => value !== null);
-      let axisStart = validBounds.length ? Math.min(...validBounds) : Math.floor(Date.now() / dayMilliseconds);
-      let axisEnd = validBounds.length ? Math.max(...validBounds) : axisStart + 1;
+      const projectStartDay = toDay(project.start);
+      const nowDay = Math.floor(Date.now() / dayMilliseconds);
+      let axisStart = projectStartDay ?? nowDay;
+      const startDateObject = new Date(axisStart * dayMilliseconds);
+      const monthEndObject = new Date(Date.UTC(
+        startDateObject.getUTCFullYear(),
+        startDateObject.getUTCMonth() + 1,
+        startDateObject.getUTCDate()
+      ));
+      let axisEnd = Math.floor(monthEndObject.getTime() / dayMilliseconds) - 1;
+      if (axisEnd <= axisStart) axisEnd = axisStart + 30;
+      const visibleTasks = tasks.filter((task) =>
+        task.startDay !== null
+        && task.endDay !== null
+        && task.endDay >= axisStart
+        && task.startDay <= axisEnd
+      );
       if (axisEnd <= axisStart) axisEnd = axisStart + 1;
 
       const width = 960;
@@ -3097,7 +3109,7 @@
       const trackWidth = width - left - right;
       const top = 82;
       const rowHeight = 42;
-      const height = top + Math.max(tasks.length, 1) * rowHeight + 16;
+      const height = top + Math.max(visibleTasks.length, 1) * rowHeight + 16;
       const totalDays = axisEnd - axisStart + 1;
       const svg = document.createElementNS(svgNamespace, "svg");
       svg.setAttribute("xmlns", svgNamespace);
@@ -3137,10 +3149,10 @@
         text(cursor.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }), x + 4, 54, 10, "#66788a", 600);
       }
 
-      if (!tasks.length) {
+      if (!visibleTasks.length) {
         text("No project tasks", 16, top + 24, 12, "#66788a");
       }
-      tasks.forEach((task, index) => {
+      visibleTasks.forEach((task, index) => {
         const rowY = top + index * rowHeight;
         if (index % 2 === 1) {
           add(svg, "rect", { x: 0, y: rowY, width, height: rowHeight, fill: "#f7f9fc" });
@@ -3164,8 +3176,10 @@
         }
 
         if (task.startDay === null || task.endDay === null || task.endDay < task.startDay) return;
-        const startX = left + ((task.startDay - axisStart) / totalDays) * trackWidth;
-        const endX = left + ((task.endDay + 1 - axisStart) / totalDays) * trackWidth;
+        const visibleStartDay = Math.max(task.startDay, axisStart);
+        const visibleEndDay = Math.min(task.endDay, axisEnd);
+        const startX = left + ((visibleStartDay - axisStart) / totalDays) * trackWidth;
+        const endX = left + ((visibleEndDay + 1 - axisStart) / totalDays) * trackWidth;
         const barWidth = Math.max(5, endX - startX);
         add(svg, "rect", {
           x: startX, y: rowY + 12, width: barWidth, height: 18, rx: 5,
@@ -3177,11 +3191,20 @@
             fill: "#2f69b5"
           });
         }
+        text(
+          `${task.progress}% complete`,
+          startX + barWidth / 2,
+          rowY + 25,
+          8,
+          task.progress >= 50 ? "#ffffff" : "#18324a",
+          700,
+          "middle"
+        );
       });
-      for (let index = 0; index < tasks.length; index += 1) {
-        const task = tasks[index];
+      for (let index = 0; index < visibleTasks.length; index += 1) {
+        const task = visibleTasks[index];
         if (task.startDay === null || task.endDay === null) continue;
-        [task.startDay, task.endDay + 1].forEach((day) => {
+        [Math.max(task.startDay, axisStart), Math.min(task.endDay + 1, axisEnd + 1)].forEach((day) => {
           const x = left + ((day - axisStart) / totalDays) * trackWidth;
           add(svg, "line", {
             x1: x, y1: 68, x2: x, y2: height - 8,
