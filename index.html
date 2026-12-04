@@ -1736,8 +1736,7 @@
 
     @media print {
       body { background: #fff; }
-      .sidebar, .topbar, .subtabs, #calculateProjectSchedule,
-      #printProjectGantt { display: none !important; }
+      .sidebar, .topbar, .subtabs, #calculateProjectSchedule { display: none !important; }
       .view { display: none !important; }
       #projects.view.active { display: block !important; }
       #projects .subview { display: none !important; }
@@ -2216,7 +2215,6 @@
                   <span class="help">Weeks beginning Dec 7, 2026</span>
                   <button class="btn" type="button" id="calculateProjectSchedule">Schedule project</button>
                   <button class="btn secondary" type="button" id="downloadProjectGanttPdf" aria-label="Download project Gantt PDF">Download Gantt PDF <span aria-hidden="true">⬇</span></button>
-                  <button class="btn secondary" type="button" id="printProjectGantt">Print Gantt</button>
                 </div>
               </div>
               <p class="visually-hidden" id="schedulingAnnouncement" role="status" aria-live="polite"></p>
@@ -2406,7 +2404,7 @@
         <h3 id="guideCostsHeading">Understand costs and downloads</h3>
         <ul>
           <li>Labor cost is scheduled employee hours multiplied by each employee's hourly wage. Total project cost adds delivery cost; the app compares it with, but never changes, the predetermined budget.</li>
-          <li>Download the selected project's formatted Excel schedule and cost summary or PDF using the buttons in the page header. The Excel workbook includes styled summary, estimate, and task worksheets with filters and consistent number formatting. Use <strong>Download PDF</strong> on the Summary's All-project Gantt chart to save its current range, or use <strong>Download Gantt PDF</strong> on a project's Timeline tab to export that project's Gantt chart. The Timeline tab also offers <strong>Print Gantt</strong>.</li>
+          <li>Download the selected project's formatted Excel schedule and cost summary or PDF using the buttons in the page header. The Excel workbook includes styled summary, estimate, and task worksheets with filters and consistent number formatting. Use <strong>Download PDF</strong> on the Summary's All-project Gantt chart to save its current range, or use <strong>Download Gantt PDF</strong> on a project's Timeline tab to export that project's Gantt chart.</li>
           <li>If cost is unavailable, review the displayed message and its expandable list of causes. A missing wage can prevent cost calculation without making a valid schedule unavailable.</li>
         </ul>
       </section>
@@ -5757,7 +5755,6 @@
     document.getElementById("downloadSchedulePdf").addEventListener("click", downloadSchedulePdf);
     document.getElementById("downloadProjectGanttPdf").addEventListener("click", downloadProjectGanttPdf);
     document.getElementById("downloadSummaryGanttPdf").addEventListener("click", downloadSummaryGanttPdf);
-    document.getElementById("printProjectGantt").addEventListener("click", () => window.print());
 
     document.addEventListener("input", (event) => {
       if (event.target.closest("#projectEditForm, .task-edit-form, .employee-edit-form")) {

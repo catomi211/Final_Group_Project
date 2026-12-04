@@ -282,6 +282,11 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Worked:** Yes. All nine spec validation cases passed, including aggregated task hours and cost, PDF page/image structure, and accessibility; diff checks passed.
 
 - **Entered by:** Naomi Catalan
+- **Asked:** "Remove the print gnatt option from the timeline blurb from all project menus. LEAVE the dowload gnatt pdf option"
+- **Changed:** Removed the Print Gantt Timeline button, its print handler, and the user-guide mention while keeping the Gantt PDF download. Updated spec.md and added regression assertions for all project Timelines.
+- **Worked:** All nine browser validation cases and accessibility checks passed; the tests confirmed Print Gantt is absent and the PDF download remains available for each project. `git diff --check` passed.
+
+- **Entered by:** Naomi Catalan
 - **Asked:** Make the Project Summary and Task Schedule PDF pages landscape, while sizing and centering the Gantt within page margins.
 - **Changed:** Changed both PDF page media boxes to US Letter landscape (792 × 612 points), widened the summary lines and budget callout, and constrained and centered the Task Schedule Gantt within the usable landscape width and height.
 - **Worked:** Static PDF checks passed: both page media boxes are US Letter landscape, Gantt fitting and centering constants are present, the validation assertion is updated, and `git diff --check` passed. Browser execution was unavailable.

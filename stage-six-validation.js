@@ -562,6 +562,15 @@
             makeTaskCard(projectKey, taskName, "To do", "Medium", 0, startDate, endDate, "Employee A")
           ]);
           document.querySelector(`.project-button[data-project="${projectKey}"]`).click();
+          assert(
+            !document.getElementById("printProjectGantt")
+              && !document.body.innerText.includes("Print Gantt"),
+            `Case 8: ${projectName} Timeline must not offer a Print Gantt option.`
+          );
+          assert(
+            document.getElementById("downloadProjectGanttPdf"),
+            `Case 8: ${projectName} Timeline must retain its Gantt PDF download option.`
+          );
           await global.downloadProjectGanttPdf();
           assert(projectGanttPdfBlob, `Case 8: ${projectName} Gantt PDF was not produced.`);
           const projectGanttPdf = await projectGanttPdfBlob.text();
