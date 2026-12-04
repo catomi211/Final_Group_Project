@@ -350,3 +350,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Redesign the project summary PDF and simplify the schedule CSV into executive-friendly reports.
 - **Changed:** Replaced the text-heavy PDF with a two-page Letter report containing project information, a budget callout, additional estimates, and an embedded selected-project Gantt. Restructured the CSV into project metrics, estimate rows, and one consolidated row per task; updated the export regression checks and download specification.
 - **Worked:** Yes. All nine spec validation cases passed, including aggregated task hours and cost, PDF page/image structure, and accessibility; diff checks passed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** "Move timeline tab to right after project details tab. DO NOT change any content simply change order ... I want the order for the tabs to be projet details first, timeline, task list, daily, calendar, by employee. Please make this change on all projects."
+- **Changed:** Reordered the shared project tab buttons to Project details, Timeline, Task list, Daily, Calendar, and By employee. Left all tab panels and content unchanged.
+- **Worked:** Yes. Browser checks confirmed that order for Riverside, Warehouse, and Clinic. All ten spec validation cases and accessibility checks passed; `git diff --check` passed.
