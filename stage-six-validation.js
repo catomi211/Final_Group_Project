@@ -180,6 +180,63 @@
       } else {
         document.querySelector(`.nav-button[data-view="${activeView}"]`)?.click();
       }
+
+      const gidEmployee = employees.find((card) =>
+        card.querySelector(".employee-edit-form").elements.namedItem("name").value === "Gid"
+      );
+      const gidForm = gidEmployee.querySelector(".employee-edit-form");
+      const originalGidWeek = gidForm.elements.namedItem("week").value;
+      try {
+        gidForm.elements.namedItem("week").value = "2027-01-25";
+        document.querySelector('.project-button[data-project="Bountiful"]').click();
+        document.querySelector('[data-project-subview="ganttView"]').click();
+        document.getElementById("calculateProjectSchedule").click();
+        const gidWorkloadCard = Array.from(document.querySelectorAll("#teamWorkload .team-workload-card"))
+          .find((card) => card.querySelector("strong")?.textContent === "Gid");
+        const gidPayCard = Array.from(document.querySelectorAll("#employeeWeeklyPayResults .employee-weekly-pay-card"))
+          .find((card) => card.querySelector("h3")?.textContent === "Gid");
+        assert(
+          !document.getElementById("schedulingResults").hidden
+            && gidForm.elements.namedItem("scheduled").value === "14.24"
+            && gidEmployee.dataset.scheduledHours === "14.24"
+            && gidWorkloadCard?.textContent.includes("Scheduled: 14.24 hours")
+            && gidWorkloadCard.textContent.includes("US$1,352.80")
+            && gidPayCard?.textContent.includes("14.24 hours")
+            && gidPayCard.textContent.includes("US$1,352.80"),
+          "Case 11: scheduling Bountiful must refresh Gid's weekly hours from allocations across projects."
+        );
+        results.case11 = "passed";
+      } finally {
+        gidForm.elements.namedItem("week").value = originalGidWeek;
+        global.renderSummaryDashboard();
+      }
+
+      const summaryCards = Array.from(document.querySelectorAll("#overview > .grid > .card"));
+      const sectionToggles = Array.from(document.querySelectorAll("#overview .summary-section-toggle"));
+      assert(
+        sectionToggles.length === summaryCards.length
+          && sectionToggles.every((toggle) => {
+            const body = document.getElementById(toggle.getAttribute("aria-controls"));
+            return body && summaryCards.some((card) => card.contains(body)) && toggle.hasAttribute("aria-expanded");
+          }),
+        "Case 12: every top-level Summary section must have an accessible collapse control."
+      );
+      const sectionToggle = sectionToggles[0];
+      const sectionBody = document.getElementById(sectionToggle.getAttribute("aria-controls"));
+      const sectionWasExpanded = sectionToggle.getAttribute("aria-expanded") === "true";
+      if (sectionWasExpanded) sectionToggle.click();
+      assert(
+        sectionToggle.getAttribute("aria-expanded") === "false" && sectionBody.hidden,
+        "Case 12: collapsing a Summary section must hide its body."
+      );
+      sectionToggle.click();
+      assert(
+        sectionToggle.getAttribute("aria-expanded") === "true" && !sectionBody.hidden,
+        "Case 12: expanding a Summary section must restore its body."
+      );
+      if (!sectionWasExpanded) sectionToggle.click();
+      results.case12 = "passed";
+
       const laborEmployees = [employee("Captain Moroni"), employee("Pahoran")];
       const laborSchedule = schedule(laborEmployees, [task("Task A", 12, ["Captain Moroni", "Pahoran"])]);
       const hoursByEmployee = Object.fromEntries(laborSchedule.employeeTotals.map((item) => [item.employeeName, item.scheduledHours]));
@@ -873,6 +930,141 @@
         "Case 10: tasks without valid dates must stay off the project Gantt."
       );
       results.case10 = "passed";
+
+      document.querySelector('.project-button[data-project="Moroni"]').click();
+      document.querySelector('[data-project-subview="taskList"]').click();
+      const taskCountBeforeDeleteTest = document.querySelectorAll(".task-display-card").length;
+      document.getElementById("addTask").click();
+      const taskToDelete = activeTaskCard;
+      const taskToDeleteForm = taskEditorForm;
+      taskToDeleteForm.elements.namedItem("name").value = "Task selected for deletion";
+      taskToDeleteForm.elements.namedItem("start").value = "2026-12-21";
+      taskToDeleteForm.elements.namedItem("end").value = "2026-12-21";
+      taskToDeleteForm.elements.namedItem("dependency").value = "None";
+      taskToDeleteForm.requestSubmit();
+      const dependentTask = document.getElementById("addTask");
+      dependentTask.click();
+      const dependentTaskCard = activeTaskCard;
+      taskEditorForm.elements.namedItem("name").value = "Task that depends on deleted task";
+      taskEditorForm.elements.namedItem("start").value = "2026-12-22";
+      taskEditorForm.elements.namedItem("end").value = "2026-12-22";
+      taskEditorForm.elements.namedItem("dependency").value = "Task selected for deletion";
+      taskEditorForm.requestSubmit();
+      taskToDelete.querySelector(".edit-task").click();
+      let taskDeleteConfirmation = "";
+      const originalConfirm = window.confirm;
+      try {
+        window.confirm = (message) => {
+          taskDeleteConfirmation = message;
+          return false;
+        };
+        document.getElementById("deleteTask").click();
+        assert(
+          taskToDelete.isConnected
+            && taskDeleteConfirmation.includes("1 dependent task will retain a missing dependency"),
+          "Case 13: task deletion must be cancelable and warn when another task depends on it."
+        );
+        window.confirm = () => true;
+        document.getElementById("deleteTask").click();
+        assert(
+          !taskToDelete.isConnected
+            && dependentTaskCard.isConnected
+            && dependentTaskCard.dataset.taskDependency === "Task selected for deletion"
+            && document.querySelectorAll(".task-display-card").length === taskCountBeforeDeleteTest + 1,
+          "Case 13: confirming task deletion must remove only that task and retain the dependent task."
+        );
+        results.case13 = "passed";
+      } finally {
+        window.confirm = originalConfirm;
+      }
+
+      const deleteProjectName = "Validation Delete Project";
+      let deleteProjectKey = "";
+      const projectCountBeforeDeleteTest = Object.keys(projectInfo).length;
+      const projectDeleteConfirm = window.confirm;
+      try {
+        document.getElementById("addProjectButton").click();
+        const addProjectForm = document.getElementById("addProjectForm");
+        addProjectForm.elements.namedItem("name").value = deleteProjectName;
+        addProjectForm.elements.namedItem("start").value = "2027-06-01";
+        addProjectForm.elements.namedItem("end").value = "2027-06-02";
+        addProjectForm.elements.namedItem("budget").value = "0";
+        addProjectForm.elements.namedItem("description").value = "";
+        addProjectForm.requestSubmit();
+        deleteProjectKey = Object.keys(projectInfo).find((key) => projectInfo[key].name === deleteProjectName);
+        assert(
+          deleteProjectKey
+            && document.querySelector(`.project-button[data-project="${deleteProjectKey}"]`)
+            && document.querySelector(`[data-project-summary="${deleteProjectKey}"]`),
+          "Case 14: the temporary project must be created before deletion is tested."
+        );
+        document.querySelector('[data-project-subview="taskList"]').click();
+        document.getElementById("addTask").click();
+        const projectTaskToDelete = activeTaskCard;
+        document.querySelector(".cancel-task-edit").click();
+        document.querySelector('[data-project-subview="projectDetails"]').click();
+        document.querySelector(".edit-toggle").click();
+        let projectDeleteConfirmation = "";
+        window.confirm = (message) => {
+          projectDeleteConfirmation = message;
+          return false;
+        };
+        document.getElementById("deleteProject").click();
+        assert(
+          Object.prototype.hasOwnProperty.call(projectInfo, deleteProjectKey)
+            && projectDeleteConfirmation.includes("and its 1 task"),
+          "Case 14: project deletion must be cancelable and identify its tasks."
+        );
+        window.confirm = () => true;
+        document.getElementById("deleteProject").click();
+        assert(
+          !Object.prototype.hasOwnProperty.call(projectInfo, deleteProjectKey)
+            && !document.querySelector(`.project-button[data-project="${deleteProjectKey}"]`)
+            && !document.querySelector(`[data-project-summary="${deleteProjectKey}"]`)
+            && !projectTaskToDelete.isConnected
+            && document.querySelectorAll(".project-button").length === projectCountBeforeDeleteTest
+            && document.querySelector("#summary").classList.contains("active")
+            && document.querySelectorAll(".project-button.active").length === 0,
+          "Case 14: confirming project deletion must remove its task and navigation entries and return to Summary."
+        );
+        const remainingProjectEntries = Object.entries(projectInfo);
+        let lastProjectConfirmationRequested = false;
+        try {
+          remainingProjectEntries.slice(1).forEach(([key]) => delete projectInfo[key]);
+          window.confirm = () => {
+            lastProjectConfirmationRequested = true;
+            return true;
+          };
+          document.getElementById("deleteProject").click();
+          assert(
+            Object.keys(projectInfo).length === 1
+              && Object.prototype.hasOwnProperty.call(projectInfo, remainingProjectEntries[0][0])
+              && !lastProjectConfirmationRequested,
+            "Case 14: deleting the final project must be blocked before confirmation."
+          );
+        } finally {
+          Object.assign(projectInfo, Object.fromEntries(remainingProjectEntries));
+        }
+        results.case14 = "passed";
+      } finally {
+        window.confirm = projectDeleteConfirm;
+        document.getElementById("addProjectDialog").close();
+        const remainingDeleteProjectKey = deleteProjectKey || Object.keys(projectInfo)
+          .find((key) => projectInfo[key].name === deleteProjectName);
+        if (remainingDeleteProjectKey && Object.prototype.hasOwnProperty.call(projectInfo, remainingDeleteProjectKey)) {
+          delete projectInfo[remainingDeleteProjectKey];
+          Array.from(document.querySelectorAll(".project-button"))
+            .find((button) => button.dataset.project === remainingDeleteProjectKey)
+            ?.closest("li")
+            ?.remove();
+          Array.from(document.querySelectorAll(".project-summary-card"))
+            .find((card) => card.dataset.projectSummary === remainingDeleteProjectKey)
+            ?.remove();
+          document.querySelectorAll(".task-display-card").forEach((card) => {
+            if (card.classList.contains(`project-${remainingDeleteProjectKey.toLowerCase()}`)) card.remove();
+          });
+        }
+      }
 
       const controls = Array.from(document.querySelectorAll("input, select, textarea"));
       const missingNames = controls.filter((control) =>

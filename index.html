@@ -351,6 +351,19 @@
       background: var(--green);
     }
 
+    .btn.danger {
+      border-color: var(--danger);
+      background: var(--danger);
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      opacity: .6;
+    }
+
+    #overview > .grid > .card > .card-header { flex-wrap: wrap; }
+    .summary-section-toggle { flex: 0 0 auto; }
+
     .summary-metrics {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -2090,6 +2103,7 @@
                         <div class="card-body" id="phaseRows"></div>
                       </div>
                       <div class="form-actions">
+                        <button class="btn danger" id="deleteProject" type="button">Delete project</button>
                         <button class="btn secondary cancel-edit" type="button" data-edit-target="projectEditPanel">Cancel</button>
                         <button class="btn" type="submit">Save project details</button>
                       </div>
@@ -2149,7 +2163,7 @@
                             </div>
                             <button class="btn secondary add-subtask" type="button">+ Add subtask</button>
                           </div>
-                          <div class="form-actions"><button class="btn secondary cancel-task-edit" type="button">Cancel</button><button class="btn" type="submit">Save task</button></div>
+                          <div class="form-actions"><button class="btn danger" id="deleteTask" type="button">Delete task</button><button class="btn secondary cancel-task-edit" type="button">Cancel</button><button class="btn" type="submit">Save task</button></div>
                         </form>
                       </div>
                     </article>
@@ -2350,7 +2364,7 @@
       <section aria-labelledby="guideSummaryHeading">
         <h3 id="guideSummaryHeading">Start from Summary</h3>
         <ul>
-          <li>Use the project cards to open a project's details. The Summary also shows past-due work, recent updates, upcoming due dates, workload, costs, and project-wide views.</li>
+          <li>Use the project cards to open a project's details. Use each section's Collapse or Expand button to control how much of the Summary is visible. The Summary also shows past-due work, recent updates, upcoming due dates, workload, costs, and project-wide views.</li>
           <li>Select <strong>Edit</strong> in the task table or <strong>Edit task</strong> on a project task card to update a task. Change progress in the edit form; read-only progress indicators, calendars, and Gantt charts then reflect the saved value.</li>
           <li>Recent updates cover the previous 7 complete calendar days. Upcoming due dates cover today and the next 6 calendar days. Important tasks are overdue, high priority, or block another unfinished task.</li>
         </ul>
@@ -2359,8 +2373,8 @@
       <section aria-labelledby="guideProjectsHeading">
         <h3 id="guideProjectsHeading">Manage projects and tasks</h3>
         <ul>
-          <li>Choose <strong>+ Add project</strong> to enter a name, dates, and predetermined budget, then open the new project from the sidebar. In <strong>Project details</strong>, edit its dates, predetermined budget, delivery cost, description, and phase estimates. Phase estimates are displayed separately and are not included in total project cost.</li>
-          <li>In <strong>Task list</strong>, add or edit tasks. Set each task's earliest start date, hard end-date deadline, required labor hours, progress, priority, required capability, assigned employees, dependencies, and splitting rule.</li>
+          <li>Choose <strong>+ Add project</strong> to enter a name, dates, and predetermined budget, then open the new project from the sidebar. In <strong>Project details</strong>, edit its dates, predetermined budget, delivery cost, description, and phase estimates. Use <strong>Delete project</strong> in the edit form to remove a project and all its tasks; at least one project must remain. Phase estimates are displayed separately and are not included in total project cost.</li>
+          <li>In <strong>Task list</strong>, add or edit tasks. Set each task's earliest start date, hard end-date deadline, required labor hours, progress, priority, required capability, assigned employees, dependencies, and splitting rule. Use <strong>Delete task</strong> in the task editor to remove a task; dependent tasks will keep their dependency and may then produce schedule conflicts.</li>
           <li>Dependencies must name tasks in the same project. Assign employees who have the required capability and enough daily and weekly availability. Task progress reduces the remaining labor hours to schedule.</li>
         </ul>
       </section>
@@ -2377,7 +2391,7 @@
       <section aria-labelledby="guideScheduleHeading">
         <h3 id="guideScheduleHeading">Create and review a schedule</h3>
         <ul>
-          <li>Open the project's <strong>Timeline</strong> tab and select <strong>Schedule project</strong>. The schedule uses Monday through Friday, excludes U.S. federal holidays, and limits work to each employee's availability, up to 8 hours per workday.</li>
+          <li>Open the project's <strong>Timeline</strong> tab and select <strong>Schedule project</strong>. The schedule uses Monday through Friday, excludes U.S. federal holidays, and limits work to each employee's availability, up to 8 hours per workday. Employee scheduled hours, workload, and pay estimates refresh from the task allocations.</li>
           <li>Ready tasks are scheduled by priority, deadline, and task order. Dependent work begins on the next workday after its dependencies finish. This scheduling method is deterministic but does not guarantee a globally optimal finish date.</li>
           <li>Review any listed schedule conflicts. Check project and task date ranges, task assignments and capabilities, employee availability, and dependency names or cycles. Use the <strong>Daily</strong> and <strong>By employee</strong> tabs to review assignments.</li>
         </ul>
@@ -5697,6 +5711,32 @@
       if (document.getElementById("employeeSort").value === "scheduled") sortEmployeeCards();
     }
 
+    function initializeSummaryCollapsibleSections() {
+      document.querySelectorAll("#overview > .grid > .card").forEach((card, index) => {
+        const header = card.querySelector(":scope > .card-header");
+        const body = card.querySelector(":scope > .card-body");
+        const heading = header?.querySelector("h2, h3");
+        if (!header || !body || !heading) return;
+
+        if (!body.id) body.id = `summary-section-body-${index + 1}`;
+        const toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "btn secondary summary-section-toggle";
+        toggle.textContent = "Collapse";
+        toggle.setAttribute("aria-expanded", "true");
+        toggle.setAttribute("aria-controls", body.id);
+        toggle.setAttribute("aria-label", `Collapse ${heading.textContent.trim()}`);
+        toggle.addEventListener("click", () => {
+          const expanded = toggle.getAttribute("aria-expanded") === "true";
+          body.hidden = expanded;
+          toggle.setAttribute("aria-expanded", String(!expanded));
+          toggle.textContent = expanded ? "Expand" : "Collapse";
+          toggle.setAttribute("aria-label", `${expanded ? "Expand" : "Collapse"} ${heading.textContent.trim()}`);
+        });
+        header.appendChild(toggle);
+      });
+    }
+
     function formatMoney(value) {
       if (value === "" || value === null || value === undefined) return "Not set";
       const amount = Number(value);
@@ -5967,6 +6007,40 @@
         activeTaskCard = null;
       }
 
+      if (button.matches("#deleteTask")) {
+        if (!activeTaskCard) return;
+        const taskCard = activeTaskCard;
+        const taskName = taskCard.dataset.taskName;
+        const projectClass = Array.from(taskCard.classList)
+          .find((className) => Object.keys(projectInfo).some((projectKey) => projectClassName(projectKey) === className));
+        if (!projectClass) {
+          showToast("Unable to identify the project for this task.");
+          return;
+        }
+        const dependentTasks = Array.from(document.querySelectorAll(`.task-display-card.${projectClass}`))
+          .filter((card) => (card.dataset.taskDependency || "")
+            .split(",")
+            .map((dependency) => dependency.trim())
+            .includes(taskName));
+        const dependencyWarning = dependentTasks.length
+          ? ` ${dependentTasks.length} dependent ${dependentTasks.length === 1 ? "task will" : "tasks will"} retain a missing dependency and may not schedule.`
+          : "";
+        if (!window.confirm(`Delete "${taskName}"?${dependencyWarning} This cannot be undone.`)) return;
+
+        taskCard.remove();
+        activeTaskCard = null;
+        taskEditorPanel.classList.remove("active");
+        taskEditorCard.style.display = "none";
+        clearSchedulingResults();
+        renderProject(selectedProject);
+        renderSummaryGantt();
+        renderSummaryDashboard();
+        renderEmployeeTaskViews();
+        renderMonthCalendar("summary");
+        showToast(`${taskName} task deleted`);
+        return;
+      }
+
       if (button.matches(".edit-employee")) button.closest(".employee-card").classList.add("is-editing");
       if (button.matches(".cancel-employee-edit")) button.closest(".employee-card").classList.remove("is-editing");
 
@@ -6028,6 +6102,50 @@
       showToast("Project details updated in this mockup");
     });
 
+    document.getElementById("deleteProject").addEventListener("click", () => {
+      if (Object.keys(projectInfo).length <= 1) {
+        showToast("At least one project must remain. Add another project before deleting this one.");
+        return;
+      }
+
+      const projectKey = selectedProject;
+      const project = projectInfo[projectKey];
+      const projectClass = projectClassName(projectKey);
+      const projectTasks = Array.from(document.querySelectorAll(".task-display-card"))
+        .filter((card) => card.classList.contains(projectClass));
+      const taskLabel = projectTasks.length === 1 ? "task" : "tasks";
+      if (!window.confirm(`Delete "${project.name}" and its ${projectTasks.length} ${taskLabel}? This cannot be undone.`)) {
+        return;
+      }
+
+      Array.from(document.querySelectorAll(".project-button"))
+        .find((button) => button.dataset.project === projectKey)
+        ?.closest("li")
+        ?.remove();
+      Array.from(document.querySelectorAll(".project-summary-card"))
+        .find((card) => card.dataset.projectSummary === projectKey)
+        ?.remove();
+      projectTasks.forEach((card) => card.remove());
+      delete projectInfo[projectKey];
+
+      const fallbackProjectKey = Object.keys(projectInfo)[0];
+      currentProjectSchedule = null;
+      clearSchedulingResults();
+      activeTaskCard = null;
+      taskEditorPanel.classList.remove("active");
+      taskEditorCard.style.display = "none";
+      renderProject(fallbackProjectKey);
+      setProjectEdit(false);
+      mainViews.forEach((view) => view.classList.toggle("active", view.id === "summary"));
+      setActiveNavigation("summary");
+      pageTitle.textContent = titles.summary;
+      renderSummaryGantt();
+      renderSummaryDashboard();
+      renderEmployeeTaskViews();
+      renderMonthCalendar("summary");
+      showToast(`${project.name} project deleted`);
+    });
+
     taskEditorForm.addEventListener("submit", (event) => {
       event.preventDefault();
       if (!activeTaskCard) return;
@@ -6041,6 +6159,7 @@
     document.getElementById("calculateProjectSchedule").addEventListener("click", () => {
       const result = SchedulingEngine.scheduleProject(collectProjectSchedulingInput(selectedProject));
       renderSchedulingResult(result);
+      renderSummaryDashboard();
     });
     document.getElementById("dailyScheduleDate").addEventListener("change", renderDailySchedule);
     document.getElementById("downloadScheduleCsv").addEventListener("click", downloadScheduleCsv);
@@ -6252,6 +6371,7 @@
 
     renderSeedEmployeeCards();
     renderSeedTaskCards();
+    initializeSummaryCollapsibleSections();
     updateEmployeeSortOrderLabels();
     sortEmployeeCards();
     renderMonthCalendar("summary");

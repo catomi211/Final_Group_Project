@@ -390,3 +390,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** "now create the data in that is needed to make everything work. Don't change anything with the program. It's just the mock information about employeers and projects. Adjust start and end dates so that they were all in the future rather in the past"
 - **Changed:** Filled the remaining Nephihah, Bountiful, and Zarahemla task owners, statuses, progress, priorities, and dependencies; updated all project and task start/end dates to future dates and kept the changes limited to mock data.
 - **Worked:** Yes. All ten specification cases and accessibility checks passed. All four project schedules calculated with no conflicts; 37 tasks had future dates, assigned owners, and valid dependencies; `git diff --check` passed.
+
+- **Entered by:** Brittney Simagna
+- **Asked:** Make Schedule project update employee scheduled hours; allow Summary sections to collapse and expand; add project and task deletion controls.
+- **Changed:** Refresh employee workload and pay summaries after scheduling; add accessible Summary disclosure buttons; add confirmed project/task deletion with dependent-task warnings and protection against deleting the final project. Updated the user guide, specification, and browser validation cases.
+- **Worked:** Yes. All fourteen specification cases and accessibility checks passed; `git diff --check` passed.
