@@ -327,6 +327,11 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Worked:** Browser export generated a valid PDF blob (222,801 bytes) with an embedded image; the SVG included the chart task and gradients, with no foreignObject or external image. All nine validation cases and accessibility checks passed after updating the test to restore its original navigation state. No html2canvas or jsPDF integration is used.
 
 - **Entered by:** Naomi Catalan
+- **Asked:** "Implement the same style of dowlonable pdf for each specific project timeline. I want the result pdf to be very similar but with the specific gnatt for each project"
+- **Changed:** Added a Timeline download button and project-specific PDF export using the selected project's Gantt data and existing image-PDF generator. The export uses that project's entered task dates so unschedulable projects can still be exported; it adds a title/date range and fits the chart onto one landscape Letter page within 48-point margins. Added regression checks for all three projects, PDF dimensions, chart content, and margins; documented the behavior in spec.md.
+- **Worked:** All nine browser validation cases and accessibility checks passed, including landscape single-page PDFs for all three projects with chart images inside the required margins. `git diff --check` passed.
+
+- **Entered by:** Naomi Catalan
 - **Asked:** Explain the difference between scheduled and actual hours.
 - **Changed:** Explained that scheduled hours are calculated task allocations from project schedules, while actual hours are employee-entered hours worked for the selected week. Clarified that scheduled hours drive labor cost and scheduled-pay estimates, and actual hours drive actual weekly pay; no application files changed.
 - **Worked:** Yes. The existing schedule and pay implementation matches the explanation, and no code or validation behavior was changed.

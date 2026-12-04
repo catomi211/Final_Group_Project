@@ -486,7 +486,8 @@
       const downloadButtons = [
         ["downloadScheduleCsv", "Excel ⬇", "Download Excel"],
         ["downloadSchedulePdf", "PDF ⬇", "Download PDF"],
-        ["downloadSummaryGanttPdf", "PDF ⬇", "Download PDF"]
+        ["downloadSummaryGanttPdf", "PDF ⬇", "Download PDF"],
+        ["downloadProjectGanttPdf", "Download Gantt PDF ⬇", "Download project Gantt PDF"]
       ];
       assert(
         downloadButtons.every(([id, label, accessibleName]) => {
@@ -531,6 +532,66 @@
       } finally {
         URL.createObjectURL = summaryGanttOriginalCreateObjectURL;
         URL.revokeObjectURL = summaryGanttOriginalRevokeObjectURL;
+      }
+      const projectGanttOriginalCreateObjectURL = URL.createObjectURL;
+      const projectGanttOriginalRevokeObjectURL = URL.revokeObjectURL;
+      const projectGanttPdfUrl = "blob:stage-six-project-gantt-pdf";
+      let projectGanttPdfBlob = null;
+      let projectGanttSvgBlob = null;
+      URL.createObjectURL = (blob) => {
+        if (blob.type === "application/pdf") {
+          projectGanttPdfBlob = blob;
+          return projectGanttPdfUrl;
+        }
+        if (blob.type === "image/svg+xml;charset=utf-8") projectGanttSvgBlob = blob;
+        return projectGanttOriginalCreateObjectURL.call(URL, blob);
+      };
+      URL.revokeObjectURL = (url) => {
+        if (url !== projectGanttPdfUrl) projectGanttOriginalRevokeObjectURL.call(URL, url);
+      };
+      try {
+        const projectCases = [
+          ["Riverside", "Riverside Office Build", "Riverside planning", "2026-12-14", "2026-12-18"],
+          ["Warehouse", "Warehouse Renovation", "Warehouse planning", "2026-12-14", "2026-12-18"],
+          ["Clinic", "Northside Clinic", "Clinic planning", "2027-01-18", "2027-01-20"]
+        ];
+        for (const [projectKey, projectName, taskName, startDate, endDate] of projectCases) {
+          projectGanttPdfBlob = null;
+          projectGanttSvgBlob = null;
+          replaceTaskCards([
+            makeTaskCard(projectKey, taskName, "To do", "Medium", 0, startDate, endDate, "Employee A")
+          ]);
+          document.querySelector(`.project-button[data-project="${projectKey}"]`).click();
+          await global.downloadProjectGanttPdf();
+          assert(projectGanttPdfBlob, `Case 8: ${projectName} Gantt PDF was not produced.`);
+          const projectGanttPdf = await projectGanttPdfBlob.text();
+          const projectGanttSvg = await projectGanttSvgBlob.text();
+          const imageTransform = projectGanttPdf.match(/q ([\d.]+) 0 0 ([\d.]+) ([\d.]+) ([\d.]+) cm \/Chart Do Q/);
+          const [, drawWidth, drawHeight, drawX, drawY] = imageTransform || [];
+          assert(
+            projectGanttPdf.includes("/Count 1")
+              && projectGanttPdf.includes("/MediaBox [0 0 792.00 612.00]")
+              && projectGanttPdf.includes("/Subtype /Image"),
+            `Case 8: ${projectName} Gantt PDF must be a single-page landscape PDF with a chart image.`
+          );
+          assert(
+            Number(drawX) >= 48
+              && Number(drawY) >= 48
+              && Number(drawX) + Number(drawWidth) <= 744
+              && Number(drawY) + Number(drawHeight) <= 564,
+            `Case 8: ${projectName} Gantt chart must fit within page margins; image transform was ${imageTransform?.[0] || "missing"}.`
+          );
+          assert(
+            projectGanttSvg.includes(`${projectName} Gantt chart`)
+              && projectGanttSvg.includes(taskName)
+              && !/<foreignObject\b/i.test(projectGanttSvg)
+              && !/<image\b/i.test(projectGanttSvg),
+            `Case 8: ${projectName} Gantt PDF must contain its selected project's chart without external resources.`
+          );
+        }
+      } finally {
+        URL.createObjectURL = projectGanttOriginalCreateObjectURL;
+        URL.revokeObjectURL = projectGanttOriginalRevokeObjectURL;
       }
       results.case8 = "passed";
 

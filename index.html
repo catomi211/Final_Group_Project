@@ -2215,6 +2215,7 @@
                 <div class="card-header-actions">
                   <span class="help">Weeks beginning Dec 7, 2026</span>
                   <button class="btn" type="button" id="calculateProjectSchedule">Schedule project</button>
+                  <button class="btn secondary" type="button" id="downloadProjectGanttPdf" aria-label="Download project Gantt PDF">Download Gantt PDF <span aria-hidden="true">⬇</span></button>
                   <button class="btn secondary" type="button" id="printProjectGantt">Print Gantt</button>
                 </div>
               </div>
@@ -2405,7 +2406,7 @@
         <h3 id="guideCostsHeading">Understand costs and downloads</h3>
         <ul>
           <li>Labor cost is scheduled employee hours multiplied by each employee's hourly wage. Total project cost adds delivery cost; the app compares it with, but never changes, the predetermined budget.</li>
-          <li>Download the selected project's formatted Excel schedule and cost summary or PDF using the buttons in the page header. The Excel workbook includes styled summary, estimate, and task worksheets with filters and consistent number formatting. Use <strong>Download PDF</strong> on the Summary's All-project Gantt chart to save its current range, or use <strong>Print Gantt</strong> on the Timeline tab.</li>
+          <li>Download the selected project's formatted Excel schedule and cost summary or PDF using the buttons in the page header. The Excel workbook includes styled summary, estimate, and task worksheets with filters and consistent number formatting. Use <strong>Download PDF</strong> on the Summary's All-project Gantt chart to save its current range, or use <strong>Download Gantt PDF</strong> on a project's Timeline tab to export that project's Gantt chart. The Timeline tab also offers <strong>Print Gantt</strong>.</li>
           <li>If cost is unavailable, review the displayed message and its expandable list of causes. A missing wage can prevent cost calculation without making a valid schedule unavailable.</li>
         </ul>
       </section>
@@ -3348,6 +3349,45 @@
       return svg;
     }
 
+    function createProjectTimelinePdfSvg(schedule, project) {
+      const source = createProjectGanttSvg(schedule, project);
+      const svgNamespace = "http://www.w3.org/2000/svg";
+      const width = Number(source.getAttribute("width"));
+      const sourceHeight = Number(source.getAttribute("height"));
+      const headerHeight = 48;
+      const height = sourceHeight + headerHeight;
+      const svg = document.createElementNS(svgNamespace, "svg");
+      svg.setAttribute("xmlns", svgNamespace);
+      svg.setAttribute("width", String(width));
+      svg.setAttribute("height", String(height));
+      svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+      const add = (tag, attributes, value) => {
+        const element = document.createElementNS(svgNamespace, tag);
+        Object.entries(attributes).forEach(([name, attributeValue]) => element.setAttribute(name, String(attributeValue)));
+        if (value) element.textContent = value;
+        svg.appendChild(element);
+        return element;
+      };
+      add("rect", { x: 0, y: 0, width, height, fill: "#ffffff" });
+      add("text", {
+        x: 16, y: 22, fill: "#18324a", "font-family": "Arial, sans-serif",
+        "font-size": 16, "font-weight": 700
+      }, `${project.name} Gantt chart`);
+      add("text", {
+        x: 16, y: 39, fill: "#66788a", "font-family": "Arial, sans-serif",
+        "font-size": 10
+      }, `Project dates: ${formatDate(project.start)} – ${formatDate(project.end)}`);
+      add("line", {
+        x1: 16, y1: 44, x2: width - 16, y2: 44,
+        stroke: "#dbe4ec", "stroke-width": 1
+      });
+      const content = document.createElementNS(svgNamespace, "g");
+      content.setAttribute("transform", `translate(0 ${headerHeight})`);
+      while (source.firstChild) content.appendChild(source.firstChild);
+      svg.appendChild(content);
+      return svg;
+    }
+
     async function rasterizeSvgToJpeg(svg, scale = 3) {
       const width = Number(svg.getAttribute("width"));
       const height = Number(svg.getAttribute("height"));
@@ -3453,7 +3493,7 @@
       return new Blob(chunks, { type: "application/pdf" });
     }
 
-    function createImagePdfDocument(imageDataUrl, imageWidth, imageHeight, pageWidth, pageHeight) {
+    function createImagePdfDocument(imageDataUrl, imageWidth, imageHeight, pageWidth, pageHeight, margin = 0) {
       const imageBytes = Uint8Array.from(atob(imageDataUrl.split(",")[1]), (character) => character.charCodeAt(0));
       const encoder = new TextEncoder();
       const toBytes = (value) => encoder.encode(value);
@@ -3468,7 +3508,16 @@
           byteLength += part.length;
         });
       };
-      const pageContent = toBytes(`q ${pageWidth.toFixed(2)} 0 0 ${pageHeight.toFixed(2)} 0 0 cm /Chart Do Q`);
+      const availableWidth = pageWidth - margin * 2;
+      const availableHeight = pageHeight - margin * 2;
+      const imageScale = Math.min(availableWidth / imageWidth, availableHeight / imageHeight);
+      const drawWidth = margin ? imageWidth * imageScale : pageWidth;
+      const drawHeight = margin ? imageHeight * imageScale : pageHeight;
+      const drawX = margin ? (pageWidth - drawWidth) / 2 : 0;
+      const drawY = margin ? pageHeight - margin - drawHeight : 0;
+      const pageContent = toBytes(
+        `q ${drawWidth.toFixed(2)} 0 0 ${drawHeight.toFixed(2)} ${drawX.toFixed(2)} ${drawY.toFixed(2)} cm /Chart Do Q`
+      );
 
       addObject(1, [toBytes("<< /Type /Catalog /Pages 2 0 R >>")]);
       addObject(2, [toBytes("<< /Type /Pages /Kids [3 0 R] /Count 1 >>")]);
@@ -3721,6 +3770,37 @@
         triggerFileDownload(pdf, `${projectDownloadFilename(project)}_schedule_cost_summary.pdf`);
       } catch (error) {
         showToast(`Could not create the project summary PDF: ${error.message || "Report rendering failed."}`);
+      }
+    }
+
+    async function downloadProjectGanttPdf() {
+      const project = projectInfo[selectedProject];
+      const projectClass = `project-${selectedProject.toLowerCase()}`;
+      const taskSchedules = Array.from(document.querySelectorAll(".task-display-card"))
+        .filter((card) => card.classList.contains(projectClass))
+        .map((card) => ({
+          name: card.dataset.taskName,
+          startDate: card.dataset.taskStart || "",
+          endDate: card.dataset.taskEnd || ""
+        }))
+        .filter((task) => {
+          const start = Date.parse(`${task.startDate}T00:00:00Z`);
+          const end = Date.parse(`${task.endDate}T00:00:00Z`);
+          return Number.isFinite(start) && Number.isFinite(end) && end >= start;
+        });
+      try {
+        const chartImage = await rasterizeSvgToJpeg(createProjectTimelinePdfSvg({ taskSchedules }, project));
+        const pdf = createImagePdfDocument(
+          chartImage.dataUrl,
+          chartImage.width,
+          chartImage.height,
+          792,
+          612,
+          48
+        );
+        triggerFileDownload(pdf, `${projectDownloadFilename(project)}_gantt.pdf`);
+      } catch (error) {
+        showToast(`Could not download the project Gantt PDF: ${error.message || "Chart rendering failed."}`);
       }
     }
 
@@ -5675,6 +5755,7 @@
     document.getElementById("dailyScheduleDate").addEventListener("change", renderDailySchedule);
     document.getElementById("downloadScheduleCsv").addEventListener("click", downloadScheduleCsv);
     document.getElementById("downloadSchedulePdf").addEventListener("click", downloadSchedulePdf);
+    document.getElementById("downloadProjectGanttPdf").addEventListener("click", downloadProjectGanttPdf);
     document.getElementById("downloadSummaryGanttPdf").addEventListener("click", downloadSummaryGanttPdf);
     document.getElementById("printProjectGantt").addEventListener("click", () => window.print());
 
