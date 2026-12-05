@@ -405,3 +405,8 @@ Kyson Puzey | Asked to add more detail to Out of Scope with three simple stateme
 - **Asked:** Add a Team workload week selector and a checkbox to hide completed tasks from Tasks across all projects.
 - **Changed:** Added a Choose week dialog that applies the selected Monday-starting week to every employee and their pay views; added a Hide completed tasks filter for the all-project task table. Updated the user guide, specification, and browser validation.
 - **Worked:** Yes. All nineteen specification cases and accessibility checks passed; `git diff --check` passed.
+
+- **Entered by:** Naomi Catalan
+- **Asked:** Make a README file with similar input as the in-app user guide.
+- **Changed:** Created `README.md` with setup instructions, prototype behavior, Summary navigation, project and task inputs, scheduling rules, cost calculations, employee workload and pay, downloads, and input reminders based on the User Guide.
+- **Worked:** Yes. The README was created and `git diff --check` passed. The browser validation script was available, but browser execution was denied by the user's tool permission prompt, and Node.js is unavailable outside the browser environment.
