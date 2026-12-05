@@ -122,8 +122,8 @@ The following hand-worked cases define exact inputs and expected outputs.
 5. **Dashboard and employee workload:** Build the summary page, past-due, recent, and upcoming task lists, status and priority graphs, important-task list, employee profiles, weekly actual-versus-scheduled hours and pay, workload monitors, and dashboard task and assignment editing.
 6. **Integration and final validation:** Run all validation cases. Complete the user manual, missing-input and conflict messages, units and date formatting, accessible status and priority indicators, and responsive phone layouts.
 
-## Team Workflow
-- Building Stages 1 and 2 - Brittney
-- Building Stages 3 and 4 - Naomi
-- Building Stages 5 and 6 - Kyson
-- Finishing touches and revisions - everybody
+## Team Workflow and Group Member Contributions 
+- Building Stages 1 and 2 - Brittney built both stages and checked validation cases. This included input and project data and the base schedulign engine.
+- Building Stages 3 and 4 - Naomi built both stages and checked validation cases. This included cost and budget monitoring and adding tabs for file dowloads and formatting those downloads.
+- Building Stages 5 and 6 - Kyson built both stages and checked validation cases. This included creating and refining employee dashboards specficially their profiles and tasks. Also, included running final validation cases and making a user guide. 
+- Finishing touches and revisions - Everybody checked their portions for functioning and validation cases, made sure files dowloaded properly and looked professionaly formatted, and chose project information to input into the system. 
