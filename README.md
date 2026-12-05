@@ -23,7 +23,7 @@ Then open `http://localhost:8000/` in a browser.
 - The app never creates or changes a project's predetermined budget.
 
 ## Start with Summary
-
+![alt text](image.png)
 The Summary is the default view. It includes:
 
 - Project cards for opening project details
@@ -43,6 +43,7 @@ Use **Collapse** or **Expand** to control Summary sections. Use **Edit** in the 
 In Team workload, choose **Choose week** to apply a Monday-starting week to every employee profile and pay view. Use **Hide completed tasks** to filter completed rows out of the Tasks across all projects table.
 
 ## Manage projects
+![alt text](image-1.png)
 
 Choose **+ Add project** to enter:
 
@@ -65,6 +66,8 @@ Select a project in the left sidebar to open it. The project workspace contains:
 Deleting a project removes that project's tasks. The app keeps at least one project and requires confirmation before deletion.
 
 ## Manage tasks
+![alt text](image-2.png)
+![alt text](image-3.png)
 
 Use **+ Add task** or **Edit task** to enter the following values:
 
@@ -87,6 +90,7 @@ Use **+ Add task** or **Edit task** to enter the following values:
 Dependencies must name tasks in the same project. Assigned employees must have the required capability and enough availability. Task progress reduces the remaining labor-hours requirement.
 
 ## Schedule a project
+![alt text](image-4.png)
 
 Open a project's **Timeline** tab and choose **Schedule project**.
 
@@ -117,6 +121,7 @@ Project cost is calculated from scheduled employee hours and hourly wages:
 Costs are shown in US dollars and rounded to the nearest cent. Missing or invalid hourly wages can make labor cost unavailable while preserving a valid schedule. Review the displayed error and expandable causes to identify the missing information.
 
 ## Manage employees
+![alt text](image-5.png)
 
 Choose **Employees** to view, add, edit, or delete employee profiles.
 
